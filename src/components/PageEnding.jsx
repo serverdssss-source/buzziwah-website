@@ -7,29 +7,25 @@ const footerSections = [
   {
     title: 'SERVICES',
     links: [
-      { label: 'Performance Marketing', href: '/performance-marketing' },
       { label: 'Social Media Management', href: '/social-media' },
-      { label: 'Website Development', href: '/website-development' },
+      { label: 'Performance Marketing', href: '/performance-marketing' },
       { label: 'Branding and Re-branding', href: '/branding' },
-    ],
-  },
-  {
-    title: 'ABOUT',
-    links: [
-      { label: 'Our Story', href: '/about' },
-      { label: 'Benefits', href: '/about' },
-      { label: 'Team', href: '/about' },
-      { label: 'Careers', href: '/about' },
+      { label: 'Website Development', href: '/website-development' },
+      { label: 'Video Production', href: '/video-production' },
+      { label: 'Search Engine Optimization', href: '/seo' },
+      { label: 'Influencer Marketing', href: '/influencer-marketing' },
+      { label: 'Content Solution', href: '/content-solution' },
     ],
   },
   {
     title: 'NAVIGATION',
     links: [
-      { label: 'Content Solution', href: '/content-solution' },
-      { label: 'Video Production', href: '/video-production' },
-      { label: 'Search Engine Optimization', href: '/seo' },
-      { label: 'Influencer Marketing', href: '/influencer-marketing' },
+      { label: 'Home', href: '/' },
+      { label: 'About Us', href: '/about' },
+      { label: 'All Services', href: '/services' },
+      { label: 'Case Studies', href: '/case-studies' },
       { label: 'Blogs & Insights', href: '/blogs' },
+      { label: 'Careers', href: '/careers' },
     ],
   },
   {
@@ -65,6 +61,22 @@ const FooterOnly = () => (
         gap: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
+      }
+
+      /* Services: one wide column with its links split into two columns */
+      .site-footer .fz-panel .footer-col--wide {
+        grid-column: span 2;
+      }
+
+      .site-footer .fz-panel .footer-col--wide ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+      }
+
+      @media (max-width: 480px) {
+        .site-footer .fz-panel .footer-col--wide ul {
+          grid-template-columns: 1fr;
+        }
       }
 
       .site-footer .fz-panel .footer-col {
@@ -176,7 +188,7 @@ const FooterOnly = () => (
       }
     `}</style>
     <div className="footer-grid">      {footerSections.map((section) => (
-        <div className="footer-col" key={section.title}>
+        <div className={`footer-col${section.links.length > 6 ? ' footer-col--wide' : ''}`} key={section.title}>
           <h4>{section.title}</h4>
           <ul>
             {section.links.map((link) => (

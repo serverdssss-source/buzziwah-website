@@ -97,6 +97,35 @@ const Home = () => {
     };
   }, []);
 
+  // Links like /#faq: the sections above load in stages and push the target down, so keep scrolling to it
+  // until the layout settles (about 2.5s), unless the visitor starts scrolling themselves
+  React.useEffect(() => {
+    let timer;
+    let stopped = false;
+    const stop = () => { stopped = true; clearTimeout(timer); };
+    const go = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return;
+      stopped = false;
+      let tries = 0;
+      const tick = () => {
+        if (stopped) return;
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ block: 'start' });
+        if (++tries < 10) timer = setTimeout(tick, 250);
+      };
+      tick();
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    ['wheel', 'touchstart', 'keydown'].forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => {
+      stop();
+      window.removeEventListener('hashchange', go);
+      ['wheel', 'touchstart', 'keydown'].forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, []);
+
   React.useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
     setIsMobile(mq.matches);

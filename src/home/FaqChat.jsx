@@ -65,6 +65,7 @@ export default function FaqChat({
     <section className="fq-section" id="faq" aria-labelledby="fq-title">
       <style>{`
         .fq-section {
+          scroll-margin-top: 90px; /* clear the fixed navbar when linked to as /#faq */
           padding: 120px 5vw 130px;
           background: #f5f5f3;
           color: #0b0b0f;
