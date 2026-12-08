@@ -1,244 +1,409 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+const VIDEO_SRC = '/clientlogos/nearby-studio-tour.mp4';
+const BILLBOARD_SRC = '/nbs-billboard.webp';
+const BILLBOARD_RATIO = 1366 / 768;
 
+// The billboard's screen inside the image, measured in % of the image (so the video stays locked to it
+// at every size)
+const SCREEN = { left: 19.912, top: 20.182, width: 60.322, height: 55.729 };
+
+const MADE_IN_HOUSE = ['Podcasts', 'Reels', 'Ad films', 'Product shoots', 'Brand films', 'Photo shoots', 'Interviews'];
+
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+const smooth = (t) => t * t * (3 - 2 * t);
+
+// Play only while on screen (saves battery/CPU)
+const playWhenVisible = (el) => {
+  if (!el || el.dataset.watched) return;
+  el.dataset.watched = '1';
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) el.play().catch(() => {});
+      else el.pause();
+    },
+    { threshold: 0.1 }
+  );
+  io.observe(el);
+};
+
+// "Why we win at content": a full-screen billboard scene with the studio video playing on its screen.
+// Scrolling (while pinned) shrinks the scene up towards the top, then the copy rises in below it.
 const NearbyStudioSection = () => {
   const sectionRef = useRef(null);
-  const videoWrapperRef = useRef(null);
-  const canvasRef = useRef(null);
+  const sceneRef = useRef(null);
+  const copyRef = useRef(null);
 
   useEffect(() => {
-    // Skip GSAP scroll scrub on mobile — saves CPU on every scroll frame
-    if (window.innerWidth < 768) return;
+    const section = sectionRef.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
 
-    let ctx = gsap.context(() => {
-      gsap.fromTo(videoWrapperRef.current,
-        { scale: 0.7, opacity: 0.4, y: 100 },
-        {
-          scale: 1,
-          opacity: 1,
-          y: 0,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: videoWrapperRef.current,
-            start: "top 95%",
-            end: "center 60%",
-            scrub: 1,
-          }
-        }
+    const update = () => {
+      frame = 0;
+      const scene = sceneRef.current;
+      const copy = copyRef.current;
+      if (!scene || !copy) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pin = section.querySelector('.win-pin');
+      const scrollable = pin.offsetHeight - vh;
+      const p = reduce ? 1 : clamp01(-pin.getBoundingClientRect().top / Math.max(scrollable, 1));
+
+      // Start: scene covers the screen on landscape, full width on portrait (screen never cropped)
+      const portrait = vw < vh;
+      // (portrait: zoomed so the screen spans ~90% of the width; only empty wall is cropped)
+      const baseW = portrait ? vw / ((SCREEN.width + 6) / 100) : Math.max(vw, vh * BILLBOARD_RATIO);
+      // End: smaller, near the top, leaving room for the copy below
+      const top = 88;
+      // End size: whatever height is left after the copy block (+ gaps), so the text and button always fit
+      const gap = 24;
+      const room = vh - top - copy.offsetHeight - gap - 28;
+      const endW = Math.max(
+        Math.min(portrait ? vw * 0.92 : vw * 0.62, room * BILLBOARD_RATIO),
+        Math.min(vw * 0.5, 240)
       );
-    }, sectionRef);
+      const shrink = smooth(clamp01(p / 0.55));
+      const w = baseW + (endW - baseW) * shrink;
+      const startY = (vh - baseW / BILLBOARD_RATIO) / 2;
+      const endY = portrait ? top + 10 : top;
+      const y = startY + (endY - startY) * shrink;
+      scene.style.width = `${w.toFixed(1)}px`;
+      scene.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
+      scene.style.borderRadius = `${(22 * shrink).toFixed(1)}px`;
 
-    return () => ctx.revert();
-  }, []);
+      // Copy rises in below the shrunken billboard
+      const reveal = smooth(clamp01((p - 0.42) / 0.35));
+      copy.style.top = `${(endY + endW / BILLBOARD_RATIO + gap).toFixed(1)}px`;
+      copy.style.opacity = reveal.toFixed(3);
+      copy.style.transform = `translate3d(-50%, ${((1 - reveal) * 40).toFixed(1)}px, 0)`;
+      copy.style.pointerEvents = reveal > 0.5 ? 'auto' : 'none';
 
-  // Volumetric Canvas Smoke/Mist Particle Engine
-  useEffect(() => {
-    if (window.innerWidth < 768) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animationFrameId;
-
-    const resizeCanvas = () => {
-      canvas.width = canvas.parentElement.offsetWidth;
-      canvas.height = canvas.parentElement.offsetHeight;
-    };
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    class SmokeParticle {
-      constructor() {
-        this.reset(true);
-      }
-
-      reset(init = false) {
-        this.x = Math.random() * canvas.width;
-        this.y = init ? Math.random() * canvas.height : canvas.height + Math.random() * 120;
-        this.vx = (Math.random() - 0.5) * 0.35;
-        this.vy = -Math.random() * 0.4 - 0.15; // Slow upward drift
-        this.baseRadius = Math.random() * 140 + 90; // Large cloud radius
-        this.radius = this.baseRadius;
-        this.alpha = 0;
-        this.maxAlpha = Math.random() * 0.11 + 0.03; // Soft, ambient look
-        this.fadeInSpeed = Math.random() * 0.004 + 0.002;
-        this.fadeOutSpeed = Math.random() * 0.003 + 0.001;
-        this.isFadingIn = true;
-
-        // Custom theme colors (Brand Purple & Brand Lime Green)
-        const isPurple = Math.random() > 0.5;
-        this.color = isPurple ? '139, 92, 246' : '173, 250, 59';
-      }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.radius += 0.12; // Gradual expansion
-
-        if (this.isFadingIn) {
-          this.alpha += this.fadeInSpeed;
-          if (this.alpha >= this.maxAlpha) {
-            this.alpha = this.maxAlpha;
-            this.isFadingIn = false;
-          }
-        } else {
-          this.alpha -= this.fadeOutSpeed;
-          if (this.alpha <= 0) {
-            this.reset(false);
-          }
-        }
-
-        // Restart particle if boundaries exceeded
-        if (this.x < -this.radius || this.x > canvas.width + this.radius || this.y < -this.radius) {
-          this.reset(false);
-        }
-      }
-
-      draw() {
-        ctx.save();
-        const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
-        grad.addColorStop(0, `rgba(${this.color}, ${this.alpha})`);
-        grad.addColorStop(0.5, `rgba(${this.color}, ${this.alpha * 0.35})`);
-        grad.addColorStop(1, `rgba(${this.color}, 0)`);
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    const particleCount = 10; // Reduced from 24 for performance
-    const particles = Array.from({ length: particleCount }, () => new SmokeParticle());
-
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
-      animationFrameId = requestAnimationFrame(render);
+      // Dark room around the billboard fades to the site's off-white as it shrinks
+      section.style.setProperty('--room', shrink.toFixed(3));
     };
 
-    render();
-
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative w-full py-24 sm:py-32 bg-[#050508] flex flex-col items-center justify-center text-center px-4 sm:px-8 overflow-hidden z-10">
-      
-      {/* Self-contained CSS styles for background auras and Canvas layout */}
+    <section ref={sectionRef} className="win-section" aria-labelledby="win-title">
       <style>{`
-        @keyframes pulseGlowSlow {
-          0%, 100% {
-            transform: translate(0, 0) scale(1);
-            opacity: 0.8;
-          }
-          50% {
-            transform: translate(40px, -30px) scale(1.15);
-            opacity: 1;
+        .win-section {
+          --room: 0;
+          position: relative;
+          background: #f5f5f5;
+        }
+
+        /* tall track; the sticky viewport stays pinned while scrolling through it */
+        .win-pin {
+          position: relative;
+          height: 280vh;
+        }
+
+        .win-sticky {
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          height: 100svh;
+          overflow: hidden;
+          background: #14181c;
+        }
+
+        /* off-white layer fading in over the dark room as the billboard shrinks */
+        .win-sticky::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(55% 45% at 50% 30%, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0) 70%),
+            linear-gradient(180deg, #f5f5f5 0%, #f8f8f7 55%, #eeeeee 100%);
+          opacity: var(--room);
+        }
+
+        /* image + video share one box with the image's aspect ratio */
+        .win-scene {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          aspect-ratio: 1366 / 768;
+          overflow: hidden;
+          background: #14181c;
+          box-shadow: 0 40px 90px -30px rgba(11, 11, 15, calc(0.6 * var(--room)));
+          will-change: transform, width;
+        }
+
+        .win-scene > img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+
+        .win-screen {
+          position: absolute;
+          overflow: hidden;
+          background: #000;
+        }
+
+        .win-screen video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        /* Editorial copy under the billboard: headline + purple line on the left, body bottom-right */
+        .win-copy {
+          position: absolute;
+          left: 50%;
+          width: min(1720px, 90vw);
+          color: #0b0b0f;
+          text-align: center;
+          opacity: 0;
+          will-change: transform, opacity;
+        }
+
+        .win-title {
+          margin: 0;
+          font-size: clamp(36px, min(4.6vw, 8vh), 84px);
+          line-height: 1;
+          letter-spacing: -0.035em;
+        }
+
+        /* sized to stay within the width of the headline above */
+        .win-sub {
+          margin: 6px 0 0;
+          font-size: clamp(16px, min(2.15vw, 3.7vh), 40px);
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+          background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 60%, #5b21b6 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        .bg-black .win-title,
+        .bg-black .win-sub {
+          font-weight: 800 !important;
+        }
+
+        .win-body {
+          max-width: 760px;
+          margin: 22px auto 0;
+          font-size: clamp(16px, min(1.55vw, 2.6vh), 26px);
+          line-height: 1.3;
+          text-align: center;
+          color: #0b0b0f;
+        }
+
+        /* one line on desktop */
+        @media (min-width: 1025px) {
+          .win-body {
+            max-width: none;
+            white-space: nowrap;
           }
         }
 
-        @keyframes pulseGlowReverse {
-          0%, 100% {
-            transform: translate(0, 0) scale(1);
-            opacity: 0.8;
+        .win-cta-row {
+          display: flex;
+          justify-content: center;
+          margin-top: 18px;
+        }
+
+        .win-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 14px 28px;
+          border-radius: 999px;
+          background: #0b0b0f;
+          color: #fff;
+          font-size: 15px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: background 0.2s, color 0.2s, gap 0.2s;
+        }
+
+        .win-cta:hover {
+          background: #adfa3b;
+          color: #0b0b0f;
+          gap: 14px;
+        }
+
+        /* ── Gen Z layer ── */
+        .win-hl {
+          position: relative;
+          z-index: 0;
+          background: none;
+          color: inherit;
+          white-space: nowrap;
+        }
+
+        .win-hl::before {
+          content: '';
+          position: absolute;
+          left: -0.05em;
+          right: -0.04em;
+          bottom: 0.05em;
+          height: 0.42em;
+          z-index: -1;
+          border-radius: 6px;
+          background: #adfa3b;
+          transform: rotate(-1.5deg);
+        }
+
+        /* outline + hard shadow appear as the billboard shrinks into a card */
+        .win-scene {
+          outline: 2.5px solid rgba(11, 11, 15, var(--room));
+          box-shadow: calc(9px * var(--room)) calc(9px * var(--room)) 0 rgba(11, 11, 15, var(--room)) !important;
+        }
+
+        .win-cta {
+          border: 2.5px solid #0b0b0f !important;
+          border-radius: 12px !important;
+          background: #8b5cf6 !important;
+          color: #fff !important;
+          box-shadow: 5px 5px 0 #0b0b0f;
+          transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+        }
+
+        .win-cta:hover {
+          transform: translate(-2px, -2px);
+          box-shadow: 7px 7px 0 #0b0b0f;
+        }
+
+        .win-cta:active {
+          transform: translate(3px, 3px);
+          box-shadow: 2px 2px 0 #0b0b0f;
+        }
+
+        .win-strip-item i {
+          border: 2px solid #fff;
+        }
+
+        /* ── Strip of what the studio makes, after the pinned scene ── */
+        .win-strip {
+          position: relative;
+          padding: 18px 0;
+          background: #0b0b0f;
+          overflow: hidden;
+        }
+
+        .win-strip-track {
+          display: flex;
+          width: max-content;
+          animation: win-marquee 26s linear infinite;
+        }
+
+        .win-strip-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 26px;
+          padding-right: 26px;
+          font-size: clamp(22px, 2.4vw, 36px);
+          font-weight: 800;
+          color: #fff;
+          white-space: nowrap;
+        }
+
+        .win-strip-item i {
+          width: 14px;
+          height: 14px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #adfa3b, #83cd15);
+        }
+
+        .win-strip-item:nth-child(even) {
+          color: #8b5cf6;
+        }
+
+        @keyframes win-marquee {
+          to { transform: translateX(-50%); }
+        }
+
+        @media (max-width: 768px) {
+          .win-pin {
+            height: 240vh;
           }
-          50% {
-            transform: translate(-40px, 30px) scale(1.1);
-            opacity: 1;
+
+          .win-title {
+            font-size: 7.6vw; /* fits on one line */
+            white-space: nowrap;
+          }
+
+          .win-sub {
+            font-size: 6vw;
+          }
+
+          .win-body {
+            margin-top: 18px;
+            font-size: 16px;
           }
         }
 
-        .ambient-aurora-glow-1 {
-          animation: pulseGlowSlow 20s infinite ease-in-out;
-        }
-
-        .ambient-aurora-glow-2 {
-          animation: pulseGlowReverse 24s infinite ease-in-out;
+        @media (prefers-reduced-motion: reduce) {
+          .win-strip-track {
+            animation: none;
+          }
         }
       `}</style>
 
-      {/* Volumetric Particle Canvas Layer */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-0" />
-
-      {/* Shifting background brand auras */}
-      <div className="ambient-aurora-glow-1 absolute top-1/4 left-1/4 w-[350px] sm:w-[650px] h-[350px] sm:h-[650px] bg-purple-700/20 blur-[130px] rounded-full pointer-events-none z-0" style={{ willChange: 'transform' }} />
-      <div className="ambient-aurora-glow-2 absolute bottom-1/4 right-1/4 w-[350px] sm:w-[650px] h-[350px] sm:h-[650px] bg-[#adfa3b]/12 blur-[130px] rounded-full pointer-events-none z-0" style={{ willChange: 'transform' }} />
-
-      {/* Header Text */}
-      <div className="relative z-10 max-w-3xl mx-auto mb-10 sm:mb-16">
-        <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full border border-white/20 bg-white/5 text-[9px] sm:text-xs uppercase tracking-[0.25em] sm:tracking-[0.35em] text-white/70 mb-4 sm:mb-5">
-          In-House Production
-        </span>
-        <h2 className="text-2xl sm:text-[2.4rem] md:text-[2.8rem] leading-tight font-black text-white uppercase font-['Geom'] mb-4 sm:mb-6 retro-4">
-          Why we win at content
-        </h2>
-        <div className="text-sm sm:text-xl text-white/70 leading-relaxed max-w-xl mx-auto px-4">
-          <p className="font-semibold text-white text-base sm:text-xl mb-2 sm:mb-3">
-            Because it’s not outsourced. <span className="text-[#adfa3b]">It’s built in-house.</span>
-          </p>
-          <p className="text-xs sm:text-base text-white/60 font-bold">
-            With our own studio and production team, we create everything—from podcasts and reels to ads that actually perform.
-          </p>
-        </div>
-      </div>
-
-      {/* Video Container with Animation Ref */}
-      <div 
-        ref={videoWrapperRef}
-        className="relative z-10 w-full max-w-6xl mx-auto rounded-[2rem] overflow-hidden shadow-[0_20px_100px_rgba(0,0,0,0.8)] border border-white/10 group group-hover:border-white/20 transition-colors duration-500 bg-[#07030f] origin-center"
-      >
-        
-        <video 
-          className="w-full h-auto object-cover transition-transform duration-1000 group-hover:scale-105"
-          src="/clientlogos/nearby-studio-tour.mp4"
-          ref={(el) => {
-            if (!el) return;
-            const io = new IntersectionObserver(([entry]) => {
-              if (entry.isIntersecting) { el.play().catch(() => {}); }
-              else { el.pause(); }
-            }, { threshold: 0.25 });
-            io.observe(el);
-          }}
-          loop
-          muted
-          playsInline
-          preload="none"
-        />
-        
-        {/* Dark gradient overlay so the logo and button pop */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
-        
-        {/* Logo and Button overlay on top of video */}
-        <div className="absolute bottom-0 left-0 w-full p-4 sm:p-12 flex flex-row items-center justify-between gap-4 z-20">
-          <img 
-            src="/clientlogos/Nearby studio_white.webp" 
-            alt="Nearby Studio Logo" 
-            width="224"
-            height="64"
-            className="w-24 sm:w-56 object-contain"
-            style={{ height: 'auto' }}
-          />
-          <a 
-            href="https://nearbystudio.in/" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-4 sm:px-8 py-2.5 sm:py-4 bg-white text-black font-bold uppercase tracking-[0.1em] text-[9px] sm:text-sm rounded-full hover:bg-zinc-200 hover:scale-105 transition-all duration-300 shadow-[0_0_40px_rgba(255,255,255,0.2)] whitespace-nowrap"
+      <div className="win-pin">
+      <div className="win-sticky">
+        <div className="win-scene" ref={sceneRef}>
+          <img src={BILLBOARD_SRC} alt="" width="1920" height="1079" decoding="async" />
+          <div
+            className="win-screen"
+            style={{
+              left: `${SCREEN.left}%`,
+              top: `${SCREEN.top}%`,
+              width: `${SCREEN.width}%`,
+              height: `${SCREEN.height}%`,
+            }}
           >
-            Know More <span className="hidden sm:inline">&nbsp;about Studio</span>
-          </a>
+            <video src={VIDEO_SRC} ref={playWhenVisible} loop muted playsInline preload="none" aria-label="Nearby Studio tour" />
+          </div>
+        </div>
+
+        <div className="win-copy" ref={copyRef}>
+          <h2 id="win-title" className="win-title">Why we win at <mark className="win-hl">content.</mark></h2>
+          <p className="win-sub">Because it&rsquo;s not outsourced. It&rsquo;s built in-house.</p>
+          <p className="win-body">
+            With our own studio and production team, we create everything - from podcasts and reels to ads that
+            actually perform.
+          </p>
+          <div className="win-cta-row">
+            <a className="win-cta" href="https://nearbystudio.in/" target="_blank" rel="noopener noreferrer">
+              Know more about the studio <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </div>
+      </div>
 
+      {/* <div className="win-strip" aria-label="What we make in-house">
+        <div className="win-strip-track">
+          {[0, 1].map((copy) =>
+            MADE_IN_HOUSE.map((item) => (
+              <span key={`${copy}-${item}`} className="win-strip-item" aria-hidden={copy === 1}>
+                {item} <i />
+              </span>
+            ))
+          )}
+        </div>
+      </div> */}
     </section>
   );
 };

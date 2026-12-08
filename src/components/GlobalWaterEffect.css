@@ -11,38 +11,6 @@
 }
 
 /* 🌧️ Falling Rain Drops */
-.global-water-drop {
-  position: absolute;
-  top: -30px;
-  width: 3.5px;
-  height: 38px;
-  background: linear-gradient(to bottom, rgba(173, 250, 59, 0), rgba(173, 250, 59, 0.45));
-  border-radius: 99px;
-  pointer-events: none;
-  filter: blur(0.4px);
-  animation: global-water-fall linear forwards;
-}
-
-@keyframes global-water-fall {
-  0% {
-    top: -30px;
-    opacity: 0;
-    transform: scaleY(0.6);
-  }
-  15% {
-    opacity: 1;
-    transform: scaleY(1.1);
-  }
-  85% {
-    opacity: 1;
-    transform: scaleY(1.1);
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
-    transform: scaleY(0.5);
-  }
-}
 
 /* 🌊 Ripple Splashdowns and User Clicks */
 .global-water-ripple {

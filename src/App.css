@@ -6,7 +6,7 @@
   margin: 0;
   padding: 0;
   text-align: left;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip (not hidden) so position: sticky keeps working */
 }
 
 body {
@@ -27,92 +27,12 @@ h1, h2, h3, h4, h5, h6 {
   100% { transform: translateX(-50%); }
 }
 
-.aaaa-animate {
-  animation: aaaa-scroll 45s linear infinite;
-}
-
 .font-geom {
   font-family: 'Geom', sans-serif;
 }
 
 .font-google-sans {
   font-family: 'Google Sans', 'Product Sans', sans-serif;
-}
-
-.gradient-geom {
-  background: radial-gradient(circle at 0% 0%, #8b5cf6, #5520aa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.team-card {
-  position: relative;
-}
-
-.team-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.team-img.hover {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.team-card:hover .team-img.hover {
-  opacity: 1;
-}
-
-.flipbk-section {
-  padding: 80px 20px 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 100%;
-  gap: 24px;
-}
-
-.flipbk-container {
-  position: relative;
-  width: min(520px, 90vw);
-  height: 520px;
-  perspective: 1200px;
-  margin: 0 auto;
-  align-self: center;
-}
-
-.flipbk-page {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transition: transform 0.7s ease;
-  transform-style: preserve-3d;
-}
-
-.flipbk-front,
-.flipbk-back {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  border-radius: 18px;
-  backface-visibility: hidden;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.2);
-}
-
-.flipbk-front {
-  background-color: #ffffff;
-}
-
-.flipbk-back {
-  transform: rotateY(180deg);
 }
 
 .flipbk-flip {
@@ -130,94 +50,3 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 0 18px 18px 0;
   background-color: rgba(0, 0, 0, 0.08);
 }
-
-.flipbk-controls {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  align-items: center;
-}
-
-.flipbk-section button {
-  border: 1px solid rgba(17, 17, 17, 0.15);
-  background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
-  color: #111111;
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.12);
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.flipbk-section button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(17, 17, 17, 0.2);
-  background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
-}
-
-.flipbk-section button:active {
-  transform: translateY(0);
-  box-shadow: 0 8px 18px rgba(17, 17, 17, 0.16);
-}
-
-.flipbk-cover {
-  background-color: #ffcb63;
-  font-family: calibri;
-  text-align: left;
-  padding: 0 30px;
-}
-
-.flipbk-cover h1 {
-  color: #fff;
-  margin-top: 40px;
-}
-
-.flipbk-cover p {
-  color: rgba(0, 0, 0, 0.8);
-  font-size: 14px;
-}
-
-@media (max-width: 920px) {
-  .flipbk-container {
-    height: 460px;
-  }
-}
-
-.mgmt-card { text-align: center; }
-
-.mgmt-card-img-wrap {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  aspect-ratio: 4/3;
-}
-
-.mgmt-card-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.5s ease;
-}
-
-.mgmt-card-img-wrap:hover img { transform: scale(1.08); }
-
-.mgmt-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(91,33,182,0.8) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  border-radius: 16px;
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-}
-
-.mgmt-card-img-wrap:hover .mgmt-card-overlay { opacity: 1; }
-
-.mgmt-overlay-text { color: #fff; text-align: left; }
-.mgmt-overlay-text h3 { font-family: 'Geom', sans-serif; font-size: 14px; font-weight: 700; margin: 0 0 2px; letter-spacing: 0.05em; }
-.mgmt-overlay-text p { font-size: 12px; opacity: 0.85; margin: 0; }

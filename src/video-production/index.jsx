@@ -1,814 +1,612 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { FaVideo, FaFilm, FaCamera, FaMicrophone, FaPlay, FaEdit, FaPalette, FaLightbulb, FaRocket } from 'react-icons/fa';
-import { IoSparkles } from 'react-icons/io5';
-import { MdVideoLibrary } from 'react-icons/md';
-import '../home/Home.css';
+/* eslint-disable react/prop-types */
+import { useRef, useState, useEffect } from 'react';
+
+// Video Production page, following the content plan:
+// Production Solutions hero (showreel) → Making Content Look Right → In-House Studio (Nearby Studio)
+// → Production by Buzziwah (work showcase).
 
 /* ══════════════════════════════════════════════════════
-   COUNT-UP HOOK
+   SHARED STYLE (matches the homepage, About and Case Studies pages:
+   brand purple, black outlines with hard shadows, dark pill labels, stickers)
 ══════════════════════════════════════════════════════ */
-const useCountUp = (end, duration = 1800) => {
-  const [count, setCount] = useState(0);
-  const [inView, setInView] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect(); } }, { threshold: 0.3 });
-    obs.observe(el); return () => obs.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!inView) return;
-    let s; const step = ts => { if (!s) s = ts; const p = Math.min((ts - s) / duration, 1); const e = 1 - Math.pow(1 - p, 3); setCount(Math.floor(end * e)); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }, [inView, end, duration]);
-  return [ref, count];
-};
+const CARD = 'rounded-[clamp(20px,2.4vw,30px)] border-2 border-[#0b0b0f] shadow-[8px_8px_0_#0b0b0f]';
 
-/* ══════════════════════════════════════════════════════
-   STATS STRIP
-══════════════════════════════════════════════════════ */
-const VPStatsStrip = () => {
-  const stats = [
-    { end: 600, suffix: '+', label: 'Videos Produced' },
-    { end: 50, suffix: 'M+', label: 'Total Views' },
-    { end: 600, suffix: 'sqft', label: 'In-House Studio' },
-    { end: 98, suffix: '%', label: 'On-Time Delivery' },
-    { end: 6, suffix: 'x', label: 'Avg Engagement Lift' },
-  ];
-  return (
-    <div style={{ background: '#060811', borderTop: '1px solid rgba(173,250,59,0.18)', borderBottom: '1px solid rgba(173,250,59,0.18)', padding: '22px 5%', overflow: 'hidden', position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(168,85,247,0.06) 0%, rgba(173,250,59,0.04) 50%, rgba(168,85,247,0.06) 100%)', pointerEvents: 'none' }} />
-      <div style={{ display: 'flex', gap: 'clamp(24px,4vw,60px)', justifyContent: 'center', flexWrap: 'wrap', maxWidth: '1100px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-        {stats.map((s, i) => {
-          const [ref, count] = useCountUp(s.end, 1600 + i * 200);
-          return (
-            <div key={i} ref={ref} style={{ textAlign: 'center', minWidth: '90px' }}>
-              <div style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(26px,3.5vw,44px)', color: '#adfa3b', letterSpacing: '0.03em', lineHeight: 1, textShadow: '0 0 20px rgba(173,250,59,0.3)' }}>
-                {count}{s.suffix}
-              </div>
-              <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.18em', marginTop: '4px', fontWeight: 600 }}>
-                {s.label}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+// small dark pill label (like the client pills on Case Studies)
+const Pill = ({ children, className = '' }) => (
+  <span className={`inline-block rounded-full bg-[#2e1065] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white ${className}`}>
+    {children}
+  </span>
+);
 
-/* ══════════════════════════════════════════════════════
-   YOUTUBE API + PLAYER
-══════════════════════════════════════════════════════ */
-let ytApiPromise = null;
-const loadYoutubeApi = () => {
-  if (ytApiPromise) return ytApiPromise;
-  ytApiPromise = new Promise((resolve) => {
-    if (window.YT && window.YT.Player) { resolve(window.YT); return; }
-    const existingScript = document.getElementById('youtube-iframe-api');
-    if (existingScript) { window.onYouTubeIframeAPIReady = () => resolve(window.YT); return; }
-    const tag = document.createElement('script');
-    tag.id = 'youtube-iframe-api';
-    tag.src = 'https://www.youtube.com/iframe_api';
-    const firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { if (prevReady) prevReady(); resolve(window.YT); };
-  });
-  return ytApiPromise;
-};
+// tilted sticker with outline + hard shadow
+const Sticker = ({ children, className = '' }) => (
+  <span className={`inline-block rounded-full border-2 border-[#0b0b0f] px-3.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] shadow-[3px_3px_0_#0b0b0f] ${className}`}>
+    {children}
+  </span>
+);
 
-const CustomYoutubePlayer = ({ videoId, title, height = '100%' }) => {
-  const playerRef = useRef(null);
-  const [isMuted, setIsMuted] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const playerId = useRef(`yt-player-${Math.random().toString(36).substr(2, 9)}`);
-
-  useEffect(() => {
-    let active = true;
-    loadYoutubeApi().then((YT) => {
-      if (!active) return;
-      playerRef.current = new YT.Player(playerId.current, {
-        events: {
-          onReady: (event) => { if (!active) return; event.target.mute(); event.target.playVideo(); setIsMuted(true); setIsPlaying(true); },
-          onStateChange: (event) => { if (!active) return; setIsPlaying(event.data === 1); }
-        }
-      });
-    });
-    return () => { active = false; if (playerRef.current && playerRef.current.destroy) playerRef.current.destroy(); };
-  }, [videoId]);
-
-  const toggleMute = (e) => {
-    e.stopPropagation();
-    if (!playerRef.current) return;
-    try { if (isMuted) { playerRef.current.unMute(); setIsMuted(false); } else { playerRef.current.mute(); setIsMuted(true); } } catch (err) {}
-  };
-
-  const togglePlay = () => {
-    if (!playerRef.current) return;
-    try { if (isPlaying) { playerRef.current.pauseVideo(); setIsPlaying(false); } else { playerRef.current.playVideo(); setIsPlaying(true); } } catch (err) {}
-  };
-
-  return (
-    <div style={{ position: 'relative', width: '100%', height, background: '#000', borderRadius: 'inherit', overflow: 'hidden' }}>
-      <iframe
-        id={playerId.current}
-        src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0&showinfo=0&autoplay=1&mute=1&playsinline=1&loop=1&playlist=${videoId}`}
-        title={title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
-      />
-      <div onClick={togglePlay} style={{ position: 'absolute', inset: 0, cursor: 'pointer', zIndex: 1 }} />
-      <button onClick={toggleMute} type="button" style={{ position: 'absolute', bottom: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '50%', backgroundColor: 'rgba(0,0,0,0.75)', border: '1px solid rgba(255,255,255,0.25)', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', zIndex: 2, color: '#fff', padding: 0 }}
-        onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#7c3aed'; }}
-        onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.75)'; }}
-      >
-        {isMuted ? (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="1" y1="1" x2="23" y2="23" /><path d="M9 9v6a3 3 0 0 0 3 3h1.586l4.707 4.707A1 1 0 0 0 20 22V4a1 1 0 0 0-1.707-.707L13.586 8H12a3 3 0 0 0-3 3z" />
-          </svg>
-        ) : (
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
-          </svg>
-        )}
-      </button>
-    </div>
-  );
-};
-
-/* ══════════════════════════════════════════════════════
-   FAQ
-══════════════════════════════════════════════════════ */
-const vpFaqs = [
-  { q: 'What video production services does Buzziwah Studio offer?', a: 'We offer end-to-end video production including lyrical videos, ad films, reels, corporate videos, political campaign videos, and celebrity bio videos.' },
-  { q: 'How long does it take to produce a video?', a: 'Timelines vary by project. A reel or lyrical video typically takes 3–5 days, while a full ad film can take 1–2 weeks depending on complexity and shoot requirements.' },
-  { q: 'Do you handle both shooting and editing?', a: 'Yes. We manage the complete pipeline — concept, scripting, shoot coordination, editing, color grading, and final delivery.' },
-  { q: 'What brands have you worked with?', a: 'We have worked with Fitness Factory, Samrat Restaurant, Movi Garage, HearFon, Little Kidz, EK Entertainers, Garuda Motion Pictures, and many more.' },
-  { q: 'Can you create videos for social media platforms?', a: 'Absolutely. We produce platform-optimized content for Instagram Reels, YouTube Shorts, Facebook, and LinkedIn — all formatted for maximum reach and engagement.' },
-  { q: 'How do I get started with a video project?', a: "Simply reach out via our contact page or click 'Get Started'. We'll schedule a brief call to understand your vision and put together a custom production plan." },
-];
-
-const VPFaqCard = ({ item, idx }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={`faq-card ${open ? 'open' : ''}`}>
-      <button className="faq-question" type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span>{`${idx + 1}. ${item.q}`}</span>
-        <span className="faq-arrow">⌄</span>
-      </button>
-      <div className="faq-answer">{item.a}</div>
-    </div>
-  );
-};
+const H2 = ({ children, className = '' }) => (
+  <h2 className={`m-0 text-[length:clamp(34px,5vw,72px)] font-extrabold leading-[0.95] tracking-[-0.04em] ${className}`}>{children}</h2>
+);
 
 /* ══════════════════════════════════════════════════════
    1. HERO SECTION — Banner + Showreel
 ══════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════
+   1. HERO
+══════════════════════════════════════════════════════ */
 const VPHeroSection = () => {
+  const ref = useRef(null);
+  // white photo: dark navbar logo while the hero sits under the navbar
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => document.body.classList.toggle('nav-on-light', e.isIntersecting), {
+      rootMargin: '0px 0px -90% 0px',
+    });
+    io.observe(ref.current);
+    return () => {
+      io.disconnect();
+      document.body.classList.remove('nav-on-light');
+    };
+  }, []);
+
   return (
-    <section style={{
-      position: 'relative',
-      background: 'linear-gradient(160deg, #07030f 0%, #0d0621 50%, #060811 100%)',
-      paddingTop: 'calc(76px + 4rem)',
-      paddingBottom: '5rem',
-      overflow: 'hidden',
-    }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
-        @keyframes vpHeroGlow { 0%,100%{opacity:0.6} 50%{opacity:1} }
-        @keyframes vpFloat { 0%,100%{transform:translateY(0)rotate(var(--r,0deg))} 50%{transform:translateY(-12px)rotate(var(--r,0deg))} }
-      `}</style>
-
-      {/* BG glows */}
-      <div style={{ position: 'absolute', top: '-10%', left: '-5%', width: '55%', height: '70%', background: 'radial-gradient(circle, rgba(124,58,237,0.28) 0%, transparent 70%)', filter: 'blur(80px)', pointerEvents: 'none', animation: 'vpHeroGlow 10s ease-in-out infinite' }} />
-      <div style={{ position: 'absolute', bottom: '-5%', right: '-5%', width: '50%', height: '60%', background: 'radial-gradient(circle, rgba(173,250,59,0.18) 0%, transparent 70%)', filter: 'blur(80px)', pointerEvents: 'none', animation: 'vpHeroGlow 13s ease-in-out infinite 2s' }} />
-
-      {/* Floating badges */}
-      {[
-        { label: '🎬 AD FILMS', x: '3%', y: '18%', '--r': '-6deg', delay: '0s', bg: '#adfa3b', col: '#060811' },
-        { label: '📽️ REELS', x: '87%', y: '20%', '--r': '5deg', delay: '1s', bg: 'rgba(124,58,237,0.85)', col: '#fff' },
-        { label: '🎙️ PODCASTS', x: '4%', y: '72%', '--r': '4deg', delay: '0.6s', bg: 'rgba(255,255,255,0.06)', col: '#adfa3b' },
-        { label: '📸 SHOOTS', x: '85%', y: '74%', '--r': '-4deg', delay: '1.8s', bg: 'rgba(173,250,59,0.1)', col: '#adfa3b' },
-      ].map((b, i) => (
-        <div key={i} style={{ position: 'absolute', left: b.x, top: b.y, background: b.bg, color: b.col, fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: '11px', letterSpacing: '0.18em', padding: '5px 12px', borderRadius: '6px', border: '1px solid rgba(173,250,59,0.2)', '--r': b['--r'], animation: `vpFloat 8s ease-in-out infinite`, animationDelay: b.delay, pointerEvents: 'none', zIndex: 2, whiteSpace: 'nowrap', backdropFilter: 'blur(8px)' }}>
-          {b.label}
-        </div>
-      ))}
-
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(20px,5vw,48px)', position: 'relative', zIndex: 3 }}>
-        {/* Label */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.28em', textTransform: 'uppercase', color: '#adfa3b', padding: '6px 18px', border: '1px solid rgba(173,250,59,0.2)', borderRadius: '999px', background: 'rgba(173,250,59,0.06)', display: 'inline-block' }}>
-            ✦ PRODUCTION SOLUTIONS ✦
-          </span>
-        </div>
-
-        {/* Main heading */}
-        <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-          <h1 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(52px,9vw,110px)', lineHeight: 0.88, margin: 0, letterSpacing: '0.02em' }}>
-            <span className="sr-only">Video Production Agency in Bengaluru: </span>
-            <span style={{ color: '#adfa3b', WebkitTextStroke: '2px white', display: 'block' }}>CONTENT IS KING.</span>
-            <span style={{ color: 'transparent', WebkitTextStroke: '2px #a855f7', display: 'block' }}>PRODUCTION IS CROWN.</span>
-          </h1>
-        </div>
-        <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 'clamp(14px,1.6vw,18px)', maxWidth: '600px', margin: '0 auto 48px', lineHeight: 1.7, letterSpacing: '0.01em' }}>
+    <section ref={ref} className="relative overflow-hidden bg-[#dfdddd] pt-[clamp(96px,8vw,124px)] text-center text-[#0b0b0f]">
+      <div className="relative z-10 px-[5vw]">
+        <h1 className="m-0 mt-5 text-[length:clamp(34px,6vw,96px)] font-extrabold uppercase leading-[0.9] tracking-[-0.045em]">
+          <span className="sr-only">Video Production Agency in Bengaluru: </span>
+          <span className="block">Content is king.</span>
+          <span className="block text-[#8b5cf6]">Production is crown.</span>
+        </h1>
+        <p className="mx-auto mb-0 mt-5 max-w-[620px] text-[length:clamp(15px,1.4vw,19px)] font-medium leading-relaxed text-[#4e4e63]">
           Combine creative direction with strong execution so every piece of content looks right, feels right, and works right.
         </p>
+      </div>
+      {/* full-width studio photo below the text; its plain top wall slides up behind the text and fades into the
+          section colour, so the set itself is never covered */}
+      <img
+        src="/video-production/hero-studio-new.webp"
+        alt="Buzziwah podcast and video studio set"
+        width="1536"
+        height="1024"
+        fetchPriority="high"
+        className="relative z-0 -mt-[clamp(10px,2vw,32px)] block h-auto w-full object-cover object-[50%_66%] [mask-image:linear-gradient(to_bottom,transparent,#000_22%)] sm:aspect-[5/2] max-sm:-mt-6"
+      />
+    </section>
+  );
+};
 
-        {/* Showreel video */}
-        <div style={{ borderRadius: '24px', overflow: 'hidden', aspectRatio: '16/9', border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(173,250,59,0.08)', maxWidth: '960px', margin: '0 auto' }}>
-          <CustomYoutubePlayer videoId="NgMFaxvs5rE" title="Buzziwah Showreel" height="100%" />
+/* ══════════════════════════════════════════════════════
+   1b. SHOWREEL — centred in a brand-purple band between the hero and the next section
+══════════════════════════════════════════════════════ */
+const SHOWREEL_ID = 'NgMFaxvs5rE';
+
+// one giant line of text, repeated and drifting sideways behind the video
+const BigLine = ({ text, className = '', reverse = false }) => (
+  <div aria-hidden="true" className={`flex w-max whitespace-nowrap ${className}`} style={{ animation: `vp-drift 38s linear infinite${reverse ? ' reverse' : ''}` }}>
+    {[0, 1].map((k) => (
+      <span key={k} className="pr-[0.4em]">
+        {text} {text} {text}
+      </span>
+    ))}
+  </div>
+);
+
+// send a command to the YouTube player inside the iframe (needs enablejsapi=1)
+const ytCommand = (iframe, func) => iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+
+const VPShowreel = () => {
+  const boxRef = useRef(null);
+  const frameRef = useRef(null);
+  const cursorRef = useRef(null);
+  const [mounted, setMounted] = useState(false); // player loads once the section comes near the screen
+  const [muted, setMuted] = useState(true);
+  const [hover, setHover] = useState(false);
+  const [paused, setPaused] = useState(false); // paused by the viewer with the pause button
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
+
+  // load the player once the section is near the screen
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setMounted(true), { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // stop as soon as it scrolls (mostly) off screen; play again when it comes back, unless the viewer paused it
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) ytCommand(frameRef.current, 'pauseVideo');
+        else if (!pausedRef.current) ytCommand(frameRef.current, 'playVideo');
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const togglePause = () => {
+    ytCommand(frameRef.current, paused ? 'playVideo' : 'pauseVideo');
+    setPaused(!paused);
+  };
+
+  const toggleSound = () => {
+    ytCommand(frameRef.current, muted ? 'unMute' : 'mute');
+    ytCommand(frameRef.current, 'playVideo');
+    setPaused(false);
+    setMuted(!muted);
+  };
+
+  // the circle follows the mouse while it's over the video
+  const onMove = (e) => {
+    const box = boxRef.current.getBoundingClientRect();
+    cursorRef.current.style.transform = `translate(${e.clientX - box.left}px, ${e.clientY - box.top}px) translate(-50%, -50%)`;
+  };
+
+  return (
+    <section className="relative overflow-hidden bg-[#8b5cf6] py-[clamp(56px,7vw,110px)]">
+      <style>{`@keyframes vp-drift { to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) { [style*="vp-drift"] { animation: none !important; } }`}</style>
+
+      {/* giant text behind the video */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-[length:clamp(72px,14vw,220px)] font-extrabold uppercase leading-[0.95] tracking-[-0.05em]">
+        <BigLine text="Lights · Camera · Content ✦" className="text-white" />
+        <BigLine text="We turn ideas into real marketing output ·" className="text-white/[0.14]" reverse />
+      </div>
+
+      {/* the video: plays muted on loop; click for sound */}
+      <div className="relative mx-auto w-[min(1000px,70vw)] max-md:w-[88vw]">
+        <div
+          ref={boxRef}
+          onMouseMove={onMove}
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          className="relative aspect-video overflow-hidden rounded-[clamp(16px,2vw,28px)] bg-black shadow-[0_40px_80px_-40px_rgba(20,6,50,0.7)] [transform:translateZ(0)] md:cursor-none"
+        >
+          <img src="/video-production/posters/showreel.webp" alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          {mounted && (
+            <iframe
+              ref={frameRef}
+              title="Buzziwah showreel"
+              src={`https://www.youtube.com/embed/${SHOWREEL_ID}?autoplay=1&mute=1&loop=1&playlist=${SHOWREEL_ID}&controls=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1`}
+              className="absolute left-1/2 top-1/2 h-[112%] w-[112%] -translate-x-1/2 -translate-y-1/2 border-none"
+              allow={IFRAME_ALLOW}
+            />
+          )}
+          {/* click layer: toggles sound */}
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={muted ? 'Turn the showreel sound on' : 'Mute the showreel'}
+            className="absolute inset-0 z-10 border-none bg-transparent p-0 md:cursor-none"
+          >
+            {/* touch screens: fixed circle in the corner */}
+            <span className="absolute bottom-[6%] right-[5%] grid h-14 w-14 place-items-center rounded-full bg-[#0b0b0f] text-white md:hidden">
+              {muted ? <SoundOnIcon /> : <MuteIcon />}
+            </span>
+          </button>
+          {/* pause / play */}
+          <button
+            type="button"
+            onClick={togglePause}
+            onMouseEnter={() => setHover(false)}
+            onMouseLeave={() => setHover(true)}
+            aria-label={paused ? 'Play the showreel' : 'Pause the showreel'}
+            className="absolute bottom-[clamp(10px,1.6vw,20px)] left-[clamp(10px,1.6vw,20px)] z-30 flex cursor-pointer items-center gap-2 rounded-full border-none bg-black/70 px-4 py-2 text-[12px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur transition-colors hover:bg-[#adfa3b] hover:text-[#0b0b0f]"
+          >
+            {paused ? (
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                <rect x="6" y="4.5" width="4" height="15" rx="1" />
+                <rect x="14" y="4.5" width="4" height="15" rx="1" />
+              </svg>
+            )}
+            {paused ? 'Play' : 'Pause'}
+          </button>
+          {/* mouse-following circle */}
+          <span
+            ref={cursorRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute left-0 top-0 z-20 grid h-[84px] w-[84px] place-items-center rounded-full bg-[#0b0b0f] text-white transition-[opacity,scale] duration-200 max-md:hidden ${hover ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
+            style={{ transform: 'translate(-200px, -200px)' }}
+          >
+            {muted ? <SoundOnIcon /> : <MuteIcon />}
+          </span>
         </div>
       </div>
     </section>
   );
 };
+
+// play triangle placed so its centroid (not its bounding box) sits at the circle's centre
+const SoundOnIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-[36%] w-[36%] fill-current" aria-hidden="true">
+    <path d="M8.5 5.2v13.6a1 1 0 0 0 1.5.86l10.5-6.8a1 1 0 0 0 0-1.72L10 4.34a1 1 0 0 0-1.5.86z" transform="translate(-2.2 0)" />
+  </svg>
+);
+const MuteIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-[38%] w-[38%] fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 9.5v5h4l5 4.5v-14l-5 4.5H3z" fill="currentColor" />
+    <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+  </svg>
+);
 
 /* ══════════════════════════════════════════════════════
    2. SERVICES SECTION — Making Content Look Right
 ══════════════════════════════════════════════════════ */
-const VPServicesSection = () => {
-  const services = [
-    { icon: <FaFilm />, text: 'Brand Films & Corporate Videos' },
-    { icon: <FaPlay />, text: 'Ad Films & Performance Creatives' },
-    { icon: <MdVideoLibrary />, text: 'Reels & Short-form Content' },
-    { icon: <FaMicrophone />, text: 'Podcast Production' },
-    { icon: <FaCamera />, text: 'Product & Service Shoots' },
-    { icon: <FaVideo />, text: 'Social Media Content Shoots' },
-    { icon: <FaEdit />, text: 'Scriptwriting & Creative Direction' },
-    { icon: <FaLightbulb />, text: 'Shoot Planning & Execution' },
-    { icon: <FaEdit />, text: 'Video Editing & Post-Production' },
-    { icon: <FaPalette />, text: 'Motion Graphics & Visual Enhancements' },
-  ];
-
-  return (
-    <section style={{ background: 'linear-gradient(145deg, #06040e 0%, #0d0621 50%, #06040e 100%)', padding: 'clamp(60px,8vw,100px) clamp(20px,5vw,48px)' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {/* Header */}
-        <div style={{ marginBottom: '48px' }}>
-          <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.25em', color: '#a855f7', textTransform: 'uppercase', display: 'block', marginBottom: '12px' }}>✦ WHAT WE DO ✦</span>
-          <h2 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(32px,5vw,62px)', color: '#fff', WebkitTextStroke: '2px rgba(168,85,247,0.5)', letterSpacing: '0.04em', lineHeight: 0.9, margin: '0 0 14px' }}>
-            Making Content <span style={{ color: '#adfa3b', WebkitTextStroke: '2px white' }}>Look Right</span>
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 'clamp(14px,1.5vw,16px)', maxWidth: '560px', lineHeight: 1.7 }}>
-            From high-impact commercials to scroll-stopping short-form media — we handle the entire concept-to-delivery lifecycle.
-          </p>
-        </div>
-
-        {/* Services grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '14px' }}>
-          {services.map((s, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '16px 20px', borderRadius: '16px', background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)', transition: 'all 0.25s' }}
-              onMouseEnter={e => { e.currentTarget.style.border = '1px solid rgba(168,85,247,0.35)'; e.currentTarget.style.background = 'rgba(168,85,247,0.06)'; }}
-              onMouseLeave={e => { e.currentTarget.style.border = '1px solid rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.025)'; }}
-            >
-              <span style={{ color: '#a855f7', fontSize: '16px', flexShrink: 0 }}>{s.icon}</span>
-              <span style={{ color: 'rgba(255,255,255,0.75)', fontSize: '13px', fontWeight: 600, lineHeight: 1.4 }}>{s.text}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+// Hand-drawn doodles (64x64, loose wobbly strokes) — one per service
+const DOODLES = {
+  // clapperboard
+  film: ['M10 26.5c14-.8 30-.4 44 .6l-.8 25.6c-14 .9-28.6.6-42.6-.4z', 'M10.4 26.2l1.6-9.6c13.4-2.8 27.3-5.2 40.6-6.6l1.4 9.4', 'M20 15.4l5.6 9.8M31.6 13.2l5.4 10.4M43 11.6l5.2 10', 'M16 36.5c9.5-.6 21-.4 31.5.4M16.4 44c7.4-.4 15-.2 22.6.2'],
+  // megaphone
+  ad: ['M12 27.5c2-.5 4-.6 6-.4l-.4 11.2c-2 .4-4 .2-5.8-.4-1.5-3.3-1.4-7.2.2-10.4z', 'M18 27.2c8.6-3.6 17-8.6 24.6-14.4 1.4 12.6 1.6 25.4.4 38-7.6-5.2-16-9.6-25-12.6', 'M21.4 38.6l3.2 11.6c1.4.8 3.6.6 4.8-.6l-1.6-9.4', 'M49 22.6c2.6-1.4 5-3.2 7-5.4M50.4 32.6c2.8.2 5.4.2 8 0M49.4 42c2.4 1.6 4.6 3.6 6.6 5.8'],
+  // phone with play
+  reel: ['M21 8.6c7.6-.8 15.2-.6 22.8.4 1.2 15.6 1.4 31.4.4 47-7.8.8-15.6.6-23.4-.4-1.4-15.6-1.4-31.4.2-47z', 'M28.2 26.4c4.4 2 8.6 4.4 12.4 7.2-3.8 2.8-8 5.2-12.4 7.2-.6-4.8-.6-9.6 0-14.4z', 'M29 13.4c2-.2 4-.2 6 0', 'M30.4 50.2c1.2-.4 2.4-.4 3.6 0'],
+  // microphone
+  mic: ['M25 13.2c3.6-4.8 10.6-4.8 14.2-.2 2.4 6.4 2.4 13.2.2 19.6-3.8 4.2-10.6 4.2-14.4 0-2.4-6.4-2.4-13.2 0-19.4z', 'M18.4 29.4c.4 8.4 6.4 13.8 13.8 14 7.4-.2 13.4-5.8 13.6-14', 'M32.2 43.8l-.2 9.4M23.6 54.2c5.8-.6 11.6-.6 17.2.2', 'M26.4 20.4c3.6-.4 7.4-.4 11 .2M26.2 25.6c3.8-.2 7.6-.2 11.4.2'],
+  // camera
+  camera: ['M9.6 24c14.8-1.4 29.8-1.6 44.8-.2.8 8.8.8 17.6-.2 26.4-14.8 1.2-29.6 1.2-44.4-.2-1-8.6-1-17.4-.2-26z', 'M23.8 23.4l3.4-7.4c3.6-.6 7.2-.6 10.8.2l3.2 7.4', 'M32.2 29.6c5.4.2 8.8 3.6 8.6 8.2-.2 4.6-3.8 7.6-8.6 7.6-4.8-.2-8.4-3.4-8.4-8 .2-4.4 3.6-7.8 8.4-7.8z', 'M45.4 29c1.4-.2 2.8-.2 4.2.2'],
+  // phone with heart
+  social: ['M21 8.6c7.6-.8 15.2-.6 22.8.4 1.2 15.6 1.4 31.4.4 47-7.8.8-15.6.6-23.4-.4-1.4-15.6-1.4-31.4.2-47z', 'M32.4 40.6c-4.6-3.4-8.4-6.6-8.2-10.6.2-3.4 4.4-5.2 8-1.6 3.6-3.6 8-1.8 8.2 1.6.2 4-3.6 7.2-8 10.6z', 'M29 13.4c2-.2 4-.2 6 0', 'M46.6 18.4c2.6-1.6 5.4-2.8 8.4-3.4M47.8 26c2.8.2 5.6.6 8.2 1.4'],
+  // pen writing a squiggle
+  script: ['M38.8 9.8c2.8-1.2 5.8 1.2 6.4 4.2L26.6 41.6l-7.8 3.2 1.2-8.4z', 'M34.6 14.8c2.4.6 4.4 2.2 5.8 4.4', 'M8.6 54.4c4.6-4.8 8.4-.2 12.4-3.8 4.2-3.6 7.6 2.4 12 .2 4.6-2.4 8.2.8 12.4-.6 3-1 6-1.6 9-1.2'],
+  // checklist
+  plan: ['M15 9.8c11.6-1 23.2-.8 34.6.4.8 14.8.8 29.6-.2 44.4-11.4.8-23 .8-34.4-.2-1-14.8-1-29.8 0-44.6z', 'M20.6 20.4l2.8 3 5-6', 'M32 20.4c4.2-.2 8.6-.2 12.6.2', 'M20.6 31.4l2.8 3 5-6', 'M32 31.6c4.2-.2 8.6-.2 12.6.2', 'M21 43.4c1.6-.2 3.4-.2 5 .2M32 43.2c3-.2 6-.2 9 .2'],
+  // scissors cutting a film strip
+  edit: ['M14.2 15.2c3.6-1.6 7.4.6 7.6 4.2.2 3.4-3 5.8-6.6 5.2-3.4-.6-4.8-6.8-1-9.4z', 'M14.2 39.4c3.6-1.6 7.4.6 7.6 4.2.2 3.4-3 5.8-6.6 5.2-3.4-.6-4.8-6.8-1-9.4z', 'M20.4 23.6l17.4 11M20.4 41.4l17.6-11.6', 'M38.6 24.4c6-.6 12-.4 17.8.4l-.4 15.4c-6 .6-12 .6-17.8-.2', 'M44.2 24.6l-.4 15.8M50.2 24.8l-.2 15.4'],
+  // sparkle swirl
+  motion: ['M31.6 9.4c1.4 8 4.8 11.4 12.6 12.8-7.8 1.6-11.2 5-12.6 12.8-1.6-7.8-5-11.2-12.8-12.8 7.8-1.4 11.2-4.8 12.8-12.8z', 'M45.4 37.4c.8 4.4 2.6 6.2 7 7-4.4.8-6.2 2.6-7 7-.8-4.4-2.6-6.2-7-7 4.4-.8 6.2-2.6 7-7z', 'M9.4 50.4c3.4-6.6 9-9.4 14.8-7.4 4 1.4 3.6 6.4-.4 6.6-3.8.2-4.6-5.2.2-8.4'],
 };
 
-/* ══════════════════════════════════════════════════════
-   3. STUDIO SECTION — In-House + Nearby Studio
-══════════════════════════════════════════════════════ */
-const VPStudioSection = () => {
-  return (
-    <section style={{ background: 'linear-gradient(145deg, #0a0614 0%, #130824 50%, #0a0614 100%)', padding: 'clamp(60px,8vw,100px) clamp(20px,5vw,48px)' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.25em', color: '#adfa3b', textTransform: 'uppercase', display: 'block', marginBottom: '12px' }}>✦ INFRASTRUCTURE ✦</span>
-          <h2 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(32px,5vw,62px)', color: '#adfa3b', WebkitTextStroke: '2px white', letterSpacing: '0.04em', lineHeight: 0.9, margin: 0 }}>
-            BUILT TO PRODUCE
-          </h2>
-        </div>
-
-        {/* Comparison table */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: '0', borderRadius: '28px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.07)', boxShadow: '0 32px 80px rgba(0,0,0,0.6)' }}>
-
-          {/* LEFT — Other Studios */}
-          <div style={{ background: 'linear-gradient(145deg, #0e0c18, #130f20)', padding: 'clamp(28px,4vw,44px)', borderRight: '1px solid rgba(255,255,255,0.06)', display: 'flex', flexDirection: 'column', gap: '28px' }}>
-            <div>
-              <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.28em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', display: 'block', marginBottom: '10px' }}>TYPICAL STUDIOS</span>
-              <h3 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(22px,2.8vw,34px)', color: 'rgba(255,255,255,0.25)', WebkitTextStroke: '1px rgba(255,255,255,0.12)', letterSpacing: '0.06em', lineHeight: 1, margin: 0 }}>
-                OTHERS
-              </h3>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {[
-                { label: 'Equipment', val: 'Basic DSLR / entry-level rigs' },
-                { label: 'Studio Space', val: 'Single room, limited set options' },
-                { label: 'Lighting', val: 'Generic softboxes only' },
-                { label: 'Greenroom', val: 'Often unavailable' },
-                { label: 'Booking', val: 'Rigid fixed schedules' },
-                { label: 'Support', val: 'Crew not included' },
-                { label: 'Turnaround', val: 'Slow, 3–5 day buffer' },
-                { label: 'Live Broadcast', val: 'Not supported' },
-              ].map((row, i) => (
-                <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                  <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.18em', color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase' }}>{row.label}</span>
-                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: 'rgba(239,68,68,0.6)' }}>✕</span>
-                    {row.val}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* RIGHT — Nearby Studio */}
-          <div style={{ background: 'linear-gradient(145deg, #16092e, #1f0b3a)', padding: 'clamp(28px,4vw,44px)', display: 'flex', flexDirection: 'column', gap: '28px', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: '-40px', right: '-40px', width: '200px', height: '200px', background: 'radial-gradient(circle, rgba(173,250,59,0.12), transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', bottom: '-60px', left: '-40px', width: '180px', height: '180px', background: 'radial-gradient(circle, rgba(168,85,247,0.1), transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
-
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.28em', color: '#adfa3b', textTransform: 'uppercase', display: 'block', marginBottom: '10px' }}>✦ CO-WORKING PARTNER</span>
-              <h3 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(22px,2.8vw,34px)', color: '#adfa3b', WebkitTextStroke: '1.5px white', letterSpacing: '0.06em', lineHeight: 1, margin: '0 0 6px' }}>
-                NEARBY STUDIO
-              </h3>
-              <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px', lineHeight: 1.6, margin: 0 }}>
-                Scale-on-demand production with premium infrastructure.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', position: 'relative', zIndex: 1 }}>
-              {[
-                { label: 'Equipment', val: 'Premium RED & Arri cinema rigs' },
-                { label: 'Studio Space', val: 'Multi-set soundstages, flexible configs' },
-                { label: 'Lighting', val: 'Pro-grade light grid, full rig control' },
-                { label: 'Greenroom', val: 'Comfortable, dedicated talent rooms' },
-                { label: 'Booking', val: 'Flexible slots, on-demand scheduling' },
-                { label: 'Support', val: 'Full crew & production team on-site' },
-                { label: 'Turnaround', val: 'Fast-track, same-day options available' },
-                { label: 'Live Broadcast', val: 'Full live-stream setup supported' },
-              ].map((row, i) => (
-                <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 14px', borderRadius: '12px', background: 'rgba(173,250,59,0.04)', border: '1px solid rgba(173,250,59,0.12)' }}>
-                  <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.18em', color: 'rgba(173,250,59,0.5)', textTransform: 'uppercase' }}>{row.label}</span>
-                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.75)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '11px', color: '#adfa3b' }}>✓</span>
-                    {row.val}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div style={{ position: 'relative', zIndex: 1, marginTop: 'auto' }}>
-              <a
-                href="https://nearbystudio.in/studios"
-                target="_blank"
-                rel="noreferrer"
-                style={{ display: 'block', width: '100%', padding: '16px', textAlign: 'center', fontFamily: "'Montserrat',sans-serif", fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#000', background: '#adfa3b', borderRadius: '14px', textDecoration: 'none', transition: 'all 0.25s', boxShadow: '0 8px 28px rgba(173,250,59,0.25)' }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#a855f7'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(168,85,247,0.35)'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#adfa3b'; e.currentTarget.style.color = '#000'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(173,250,59,0.25)'; }}
-              >
-                Book Studio Space →
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* ══════════════════════════════════════════════════════
-   4. ALTERNATING SHOWCASE — Production by Buzziwah
-══════════════════════════════════════════════════════ */
-const productions = [
-  {
-    tag: 'AD FILMS & PERFORMANCE CREATIVES',
-    title: 'HearFon Healthcare',
-    desc: 'High-impact ad film crafted for HearFon — blending emotional storytelling with direct response execution to drive leads and brand recall.',
-    client: 'HearFon · Feat: Swathi Rajkumar',
-    videoId: 'FO7aj_EiAuo',
-    accent: '#adfa3b',
-  },
-  {
-    tag: 'BRAND FILMS & FITNESS',
-    title: 'Fitness Factory',
-    desc: 'Cinematic brand film for Bengaluru\'s leading fitness brand — featuring Yash Shetty, Sudhi & Vardhan. Shot and edited in-house by Buzziwah.',
-    client: 'Fitness Factory · Feat: Yash Shetty',
-    videoId: 'NgMFaxvs5rE',
-    accent: '#a855f7',
-  },
-  {
-    tag: 'CELEBRITY BIO FILMS',
-    title: 'Dr. Ramesh Aravind',
-    desc: 'A high-production biography film for Dr. Ramesh Aravind — actor, director, and speaker. Premium cinematic treatment for South Indian cinema.',
-    client: 'Dr. Ramesh Aravind · Actor · Director',
-    videoId: 'sN5mGM2XepE',
-    accent: '#adfa3b',
-  },
-  {
-    tag: 'CORPORATE & BRAND FILMS',
-    title: 'Life at Pace',
-    desc: 'Corporate brand video capturing the fast-paced spirit of industry leaders. Produced for C-suite executives with a focus on authenticity and authority.',
-    client: 'Life at Pace · Corporate',
-    videoId: 'Y7xG75PWweE',
-    accent: '#a855f7',
-  },
-  {
-    tag: 'PROMO & EVENT VIDEOS',
-    title: 'Rajyotsava Promo',
-    desc: 'Cultural celebration video for Karnataka Rajyotsava featuring Little Kidz — vibrant, emotional, and built for maximum shareability.',
-    client: 'Little Kidz · Karnataka Rajyotsava',
-    videoId: 'J2XUohFcjuk',
-    accent: '#adfa3b',
-  },
-  {
-    tag: 'AUTOMOTIVE & BRAND PROMO',
-    title: 'Movi Garage',
-    desc: 'Cinematic promo video for Movi Garage — premium automotive branding executed with high-production visuals and dynamic motion work.',
-    client: 'Movi Garage · Premium Auto',
-    videoId: 'WzCfJau2NeU',
-    accent: '#a855f7',
-  },
-  {
-    tag: 'POLITICAL AD FILMS',
-    title: 'Campaign Ad Film',
-    desc: 'Precisely crafted political ad film featuring Priya Shatamarshan — strategic messaging, strong visuals, and audience-focused storytelling.',
-    client: 'Feat: Priya Shatamarshan',
-    videoId: 'H3yMzPU5yrM',
-    accent: '#adfa3b',
-  },
-  {
-    tag: 'LYRICAL & MUSIC VIDEOS',
-    title: 'Lyrical Showcase',
-    desc: 'Transforming music into emotion through visuals, motion typography, and story — one lyric at a time. A showcase of our video editing artistry.',
-    client: 'Buzziwah Music Division',
-    videoId: 'wtNWlT8TJfU',
-    accent: '#a855f7',
-  },
+const SERVICES = [
+  { doodle: 'film', text: 'Brand Films & Corporate Videos' },
+  { doodle: 'ad', text: 'Ad Films & Performance Creatives' },
+  { doodle: 'reel', text: 'Reels & Short-form Content' },
+  { doodle: 'mic', text: 'Podcast Production' },
+  { doodle: 'camera', text: 'Product & Service Shoots' },
+  { doodle: 'social', text: 'Social Media Content Shoots' },
+  { doodle: 'script', text: 'Scriptwriting & Creative Direction' },
+  { doodle: 'plan', text: 'Shoot Planning & Execution' },
+  { doodle: 'edit', text: 'Video Editing & Post-Production' },
+  { doodle: 'motion', text: 'Motion Graphics & Visual Enhancements' },
 ];
 
-const VPProductionRow = ({ item, index }) => {
-  const reversed = index % 2 !== 0;
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+// draws itself in (stroke animation) when `drawn` turns true
+const Doodle = ({ name, drawn = true, delay = 0, className = '' }) => (
+  <svg viewBox="0 0 64 64" className={`fill-none stroke-current ${className}`} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {DOODLES[name].map((d, j) => (
+      <path
+        key={d}
+        d={d}
+        pathLength="1"
+        strokeDasharray="1"
+        style={{ strokeDashoffset: drawn ? 0 : 1, transition: `stroke-dashoffset 700ms ease-out ${drawn ? delay + j * 120 : 0}ms` }}
+      />
+    ))}
+  </svg>
+);
+// card looks, cycled (like the art cards in the reference: each one its own colour block)
+const CASCADE_TONES = [
+  'bg-[#2e1065] text-white',
+  'bg-[#adfa3b] text-[#0b0b0f]',
+  'bg-white text-[#0b0b0f]',
+  'bg-[#8b5cf6] text-white',
+  'bg-[#f3eeff] text-[#0b0b0f]',
+];
 
+// one row of 5 overlapping cards stepping down from top-left to bottom-right.
+// Closed: all five stacked in one spot with card 5 in front; open: card 5 leaves first, then 4, 3, 2.
+const Cascade = ({ items, offset, open }) => (
+  <div className="relative h-[clamp(250px,24vw,330px)]">
+    {items.map((sv, i) => {
+      const k = i + offset;
+      const delay = open ? (items.length - 1 - i) * 110 : i * 50;
+      return (
+        <div
+          key={sv.text}
+          className={`group absolute flex aspect-[4/5] w-[clamp(130px,12.5vw,176px)] flex-col justify-between rounded-[clamp(16px,1.6vw,22px)] p-[clamp(12px,1.2vw,16px)] shadow-[0_18px_40px_-18px_rgba(46,16,101,0.55)] ${CASCADE_TONES[k % CASCADE_TONES.length]}`}
+          style={{
+            left: open ? `${i * 19}%` : '0%',
+            top: open ? `${i * 11}%` : '0%',
+            zIndex: i + 1, // later cards always in front, so card 5 tops the stack
+            rotate: `${k % 2 ? 2 : -2}deg`,
+            transition: `left 700ms cubic-bezier(0.22,1,0.36,1) ${delay}ms, top 700ms cubic-bezier(0.22,1,0.36,1) ${delay}ms, translate 300ms, rotate 300ms`,
+          }}
+        >
+          <div className="flex items-start justify-between">
+            <Doodle name={sv.doodle} drawn={open} delay={delay + 500} className="h-[clamp(48px,4.6vw,66px)] w-[clamp(48px,4.6vw,66px)]" />
+            <span className="text-[11px] font-extrabold tracking-[0.12em] opacity-60">{String(k + 1).padStart(2, '0')}</span>
+          </div>
+          <span className={`text-[length:clamp(12px,1.05vw,15px)] font-extrabold uppercase leading-[1.1] tracking-[-0.01em] ${i < items.length - 1 ? 'max-w-[72%]' : ''}`}>{sv.text}</span>
+        </div>
+      );
+    })}
+  </div>
+);
+
+// "What we do": heading on the left, the 10 services as two diagonal rows of cards on the right
+const VPServicesSection = () => {
+  const cardsRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  // fan the cards out each time the section comes into view, tuck them back when it leaves
   useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.15 });
-    obs.observe(el); return () => obs.disconnect();
+    const el = cardsRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOpen(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => setOpen(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
-
-  const textBlock = (
-    <div style={{
-      flex: '1 1 min(100%, 400px)',
-      minWidth: 0,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      gap: '18px',
-      opacity: visible ? 1 : 0,
-      transform: visible ? 'translateX(0)' : `translateX(${reversed ? '40px' : '-40px'})`,
-      transition: 'opacity 0.7s ease, transform 0.7s ease',
-      position: 'relative',
-      zIndex: 2,
-    }}>
-      <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.25em', color: item.accent, textTransform: 'uppercase', padding: '5px 14px', border: `1px solid ${item.accent}30`, background: `${item.accent}10`, borderRadius: '999px', display: 'inline-block', width: 'fit-content' }}>
-        {item.tag}
-      </span>
-      <h2 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(32px,4vw,56px)', color: '#fff', WebkitTextStroke: `2px ${item.accent}`, letterSpacing: '0.04em', lineHeight: 0.9, margin: 0, wordBreak: 'break-word' }}>
-        {item.title}
-      </h2>
-      <div style={{ width: '40px', height: '3px', background: item.accent, borderRadius: '2px' }} />
-      <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(13px,1.4vw,15px)', lineHeight: 1.75, margin: 0 }}>
-        {item.desc}
-      </p>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: `1px solid ${item.accent}20`, width: 'fit-content' }}>
-        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: item.accent, flexShrink: 0, boxShadow: `0 0 8px ${item.accent}` }} />
-        <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '11px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{item.client}</span>
-      </div>
-    </div>
-  );
-
-  const videoBlock = (
-    <div style={{
-      flex: '1 1 min(100%, 520px)',
-      minWidth: 0,
-      opacity: visible ? 1 : 0,
-      transform: visible ? 'translateX(0) scale(1)' : `translateX(${reversed ? '-40px' : '40px'}) scale(0.97)`,
-      transition: 'opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s',
-      position: 'relative',
-      zIndex: 1,
-    }}>
-      <div style={{ borderRadius: '20px', overflow: 'hidden', aspectRatio: '16/10', border: `1px solid ${item.accent}20`, boxShadow: `0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04)` }}>
-        <CustomYoutubePlayer videoId={item.videoId} title={item.title} height="100%" />
-      </div>
-    </div>
-  );
-
   return (
-    <div ref={ref} style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: 'clamp(28px,5vw,64px)',
-      alignItems: 'center',
-      flexDirection: reversed ? 'row-reverse' : 'row',
-      padding: 'clamp(48px,6vw,80px) 0',
-      borderBottom: '1px solid rgba(255,255,255,0.05)',
-    }}>
-      {textBlock}
-      {videoBlock}
-    </div>
-  );
-};
-
-const VPAlternatingShowcase = () => {
-  const [ytActiveIdx, setYtActiveIdx] = useState(0);
-
-  const ytVideos = [
-    { id: 'S4Gp6JwiJWU', label: 'Organic Video A' },
-    { id: 'XT1aAmrhdtk', label: 'Organic Video B' }
-  ];
-
-  return (
-    <section className="relative overflow-hidden px-6 py-20 sm:px-10 lg:py-28" style={{ background: '#070312' }}>
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
-        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(173,250,59,0.1) 0%, transparent 50%)'
-      }} />
-
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        {/* Section Header */}
-        <div className="mb-16 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#a855f7] mb-3">Portfolio Showcase</p>
-          <h2 className="font-['Montserrat'] text-[clamp(28px,4vw,52px)] font-black uppercase text-white leading-tight">
-            Production by <span className="text-[#adfa3b] italic">Buzziwah</span>
-          </h2>
-          <p className="mt-4 max-w-xl text-white/50 text-sm sm:text-base leading-relaxed mx-auto">
-            A look at the cinematic work, performance-driven creatives, and premium content we've built for our partners.
-          </p>
-          <div className="h-[2px] w-24 bg-[#a855f7] mx-auto mt-6 rounded-full" />
-        </div>
-
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-20 font-sans">
-          
-          {/* ST-01: Landscape Showcase Videos - Aanya Hospital (Col span 3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-01 // LANDSCAPE SHOWCASE</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                Aanya Hospital Landscape Showcase
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                High-fidelity cinematic landscape showcase capturing the advanced medical infrastructure and premium patient care environment of Aanya Hospital.
-              </p>
-            </div>
-            <div className="w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative bg-black">
-              <iframe 
-                title="Aanya Hospital Landscape Showcase"
-                src="https://www.youtube.com/embed/9DsV_IDSHvM?autoplay=1&mute=1&playlist=9DsV_IDSHvM&loop=1"
-                className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          </div>
-
-          {/* ST-02: Podcast Shoots - LilBeez (Col span 3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-02 // PODCAST SHOOTS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                LilBeez Podcast Shoots
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Expert multi-camera podcast production and post-production creative editing for LilBeez, built to capture attention and organic thought authority.
-              </p>
-            </div>
-            <div className="w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative bg-black">
-              <iframe 
-                title="LilBeez Podcast Shoots"
-                src="https://www.youtube.com/embed/WtMC0Vj6fYo?autoplay=1&mute=1&playlist=WtMC0Vj6fYo&loop=1"
-                className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          </div>
-
-          {/* ST-03: YouTube Videos (Col span 4) */}
-          <div className="lg:col-span-4 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-03 // YOUTUBE PRODUCTION</span>
-                <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
-                  {ytVideos.map((item, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setYtActiveIdx(idx)}
-                      className={`px-3 py-1 rounded text-[8px] font-mono tracking-widest font-black uppercase transition-all ${
-                        ytActiveIdx === idx ? 'bg-[#adfa3b] text-black' : 'text-white/60 hover:text-white'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                High-Retention YouTube Content
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Cinematic, search-optimized educational campaigns designed to drive viewer retention and high engagement rates.
-              </p>
-            </div>
-            <div className="w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative bg-black">
-              <iframe 
-                key={ytActiveIdx}
-                title={ytVideos[ytActiveIdx].label}
-                src={`https://www.youtube.com/embed/${ytVideos[ytActiveIdx].id}?autoplay=1&mute=1&playlist=${ytVideos[ytActiveIdx].id}&loop=1`}
-                className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          </div>
-
-          {/* ST-04: Ad Films & Performance Creatives - HearFon, Lilbeez (Col span 2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-04 // AD COMMERCIALS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                Performance Ad Films
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                High-impact commercial ad films produced for HearFon and Lilbeez, blending emotional triggers with solid performance marketing metrics.
-              </p>
-            </div>
-            <div className="w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative bg-black">
-              <iframe 
-                title="Performance Ad Films"
-                src="https://www.youtube.com/embed/XTkG1AfAcP0?autoplay=1&mute=1&playlist=XTkG1AfAcP0&loop=1"
-                className="w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          </div>
-
-          {/* ST-05: AI-powered Content Production (Col span 2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-05 // AI PRODUCTION</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                AI-Powered Content
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                A showcase of our advanced AI-driven visual content generation and marketing asset automation.
-              </p>
-            </div>
-            {/* Phone player mockup */}
-            <div className="w-full h-[240px] bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center p-1.5">
-              <video 
-                src="/SERICES CONTENTS/AI_CONTENT.mp4"
-                className="w-full h-full rounded-xl object-contain bg-black"
-                controls
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
-            </div>
-          </div>
-
-          {/* ST-06: Model & Product Photoshoots (Col span 2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-06 // PHOTOSHOOTS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                Model & Product Shoots
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Cinematic model showcases, high-fidelity lifestyle photoshoots, and product campaigns for Kovedaa and Fitness Factory.
-              </p>
-            </div>
-            {/* Phone player mockup */}
-            <div className="w-full h-[240px] bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center p-1.5">
-              <video 
-                src="/SERICES CONTENTS/PHOTOSHOOT_REEL.mp4"
-                className="w-full h-full rounded-xl object-contain bg-black"
-                controls
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
-            </div>
-          </div>
-
-          {/* ST-07: Explainer Videos (Col span 2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-07 // EXPLAINER VIDEOS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                Explainer Videos
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Motion graphics-heavy, highly educational explainer videos structured for rapid message comprehension.
-              </p>
-            </div>
-            {/* Phone player mockup */}
-            <div className="w-full h-[240px] bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center p-1.5">
-              <video 
-                src="/SERICES CONTENTS/EXPLAINER_REEL.mp4"
-                className="w-full h-full rounded-xl object-contain bg-black"
-                controls
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
-            </div>
-          </div>
-
-          {/* ST-08: BTS & Green Screen Productions (Col span 6) */}
-          <div className="lg:col-span-6 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-08 // BTS & GREEN SCREEN</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors">
-                Social Media Shoots & Green Screen Productions
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                A behind-the-scenes look at our multi-camera shoots, professional chroma keying setups, and visual effects workflow.
-              </p>
-            </div>
-            {/* Auto Scrolling Studio Tour */}
-            <div className="w-full h-[280px] rounded-2xl overflow-hidden border border-white/15 bg-black relative group shadow-2xl">
-              <video 
-                src="/clientlogos/nearby-studio-tour.mp4"
-                className="w-full h-full object-cover bg-black"
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/40 pointer-events-none" />
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[8px] font-mono tracking-[0.25em] text-[#adfa3b] bg-black/80 border border-[#adfa3b]/30 px-4 py-1.5 rounded-full">
-                STUDIO WORKFLOW PORTAL
-              </div>
-            </div>
-          </div>
-
-        </div>
+  <section className="overflow-hidden bg-[#f5f3ee] px-[5vw] py-[clamp(70px,9vw,130px)] text-[#0b0b0f]">
+    <div className="mx-auto grid max-w-[1320px] items-center gap-[clamp(36px,5vw,72px)] lg:grid-cols-[0.8fr_1.2fr]">
+      <div>
+        <Pill>✦ What we do ✦</Pill>
+        <H2 className="mt-5 !text-[length:clamp(40px,5.6vw,84px)] uppercase">
+          Making content <span className="text-[#8b5cf6]">look right</span>
+        </H2>
+        <span className="mt-6 inline-block -rotate-2 rounded-full border-2 border-[#0b0b0f] bg-[#adfa3b] px-4 py-1 text-[13px] font-extrabold uppercase tracking-[0.12em] shadow-[3px_3px_0_#0b0b0f]">
+          10 services · one team
+        </span>
       </div>
-    </section>
+      <div ref={cardsRef} className="flex flex-col gap-[clamp(8px,1.4vw,20px)] max-sm:hidden">
+        <Cascade items={SERVICES.slice(0, 5)} offset={0} open={open} />
+        <Cascade items={SERVICES.slice(5)} offset={5} open={open} />
+      </div>
+      {/* phones: a simple 2-column grid */}
+      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:hidden">
+        {SERVICES.map((sv, k) => (
+          <li key={sv.text} className={`flex flex-col gap-3 rounded-[16px] p-3 shadow-[0_14px_30px_-16px_rgba(46,16,101,0.55)] ${CASCADE_TONES[k % CASCADE_TONES.length]}`}>
+            <Doodle name={sv.doodle} className="h-12 w-12" />
+            <span className="text-[13px] font-extrabold uppercase leading-tight">{sv.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
   );
 };
 
 /* ══════════════════════════════════════════════════════
-   5. CASE STUDY CTA
+   3. IN-HOUSE STUDIO — Nearby Studio
 ══════════════════════════════════════════════════════ */
-const VPCaseCTA = () => {
-  return (
-    <section style={{ background: '#090518', padding: 'clamp(60px,8vw,100px) clamp(20px,5vw,48px)', overflow: 'hidden', position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, rgba(173,250,59,0.05) 0%, transparent 60%)', pointerEvents: 'none' }} />
-      <div style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
-        <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.25em', color: '#adfa3b', textTransform: 'uppercase', display: 'block', marginBottom: '16px' }}>✦ PROJECT INSIGHTS ✦</span>
-        <h2 style={{ fontFamily: "'Bebas Neue',Impact,sans-serif", fontSize: 'clamp(36px,6vw,72px)', color: '#fff', WebkitTextStroke: '2px rgba(173,250,59,0.4)', letterSpacing: '0.04em', lineHeight: 0.9, margin: '0 0 20px' }}>
-          LET'S GET YOUR BRAND RIGHT.
-        </h2>
-        <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 'clamp(14px,1.5vw,16px)', lineHeight: 1.7, maxWidth: '560px', margin: '0 auto 40px' }}>
-          Ready to create content that positions your brand, builds trust, and converts audiences into customers?
+const STUDIO_USES = ['Model Photoshoots', 'Creative Product Shoots', 'Podcast Setups', 'Green Screen Productions', 'Social Media Content Shoots'];
+
+const VPStudioSection = () => (
+  <section className="bg-[#8b5cf6] px-[5vw] py-[clamp(70px,9vw,130px)]">
+    <div className="mx-auto grid max-w-[1200px] items-stretch gap-[clamp(16px,2vw,28px)] lg:grid-cols-[1.15fr_1fr]">
+      {/* story */}
+      <div className={`flex flex-col justify-center bg-[#fbfaff] p-[clamp(24px,3.6vw,56px)] text-[#0b0b0f] ${CARD}`}>
+        <Sticker className="w-fit -rotate-2 bg-[#adfa3b]">✦ Infrastructure</Sticker>
+        <H2 className="mt-5 uppercase">
+          In-house studio, <span className="text-[#8b5cf6]">built</span> to produce
+        </H2>
+        <p className="mb-0 mt-5 text-[length:clamp(16px,1.4vw,19px)] leading-relaxed text-[#4e4e63]">
+          With our in-house studio and production team, backed by strong executional expertise, we turn ideas into real
+          marketing output.
         </p>
-        <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="/case-studies" style={{ display: 'inline-block', padding: '16px 36px', borderRadius: '999px', fontFamily: "'Montserrat',sans-serif", fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#000', background: '#adfa3b', textDecoration: 'none', transition: 'all 0.25s' }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#a855f7'; e.currentTarget.style.color = '#fff'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = '#adfa3b'; e.currentTarget.style.color = '#000'; }}
-          >
-            Know More →
-          </a>
-          <a href="/contact" style={{ display: 'inline-block', padding: '16px 36px', borderRadius: '999px', fontFamily: "'Montserrat',sans-serif", fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#fff', border: '2px solid rgba(168,85,247,0.6)', textDecoration: 'none', transition: 'all 0.25s' }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#a855f7'; e.currentTarget.style.borderColor = '#a855f7'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'rgba(168,85,247,0.6)'; }}
-          >
-            Get In Touch
-          </a>
+        <p className="mb-0 mt-4 text-[length:clamp(16px,1.4vw,19px)] leading-relaxed text-[#4e4e63]">
+          Operating from a <strong className="text-[#0b0b0f]">600 sq. ft. studio floor by Sripada Studios</strong>, we are
+          equipped to handle a wide range of content needs.
+        </p>
+      </div>
+
+      {/* Nearby Studio */}
+      <div className={`flex flex-col gap-6 bg-[#2e1065] p-[clamp(24px,3.6vw,56px)] text-white ${CARD}`}>
+        <img src="/clientlogos/Nearby studio_white.webp" alt="Nearby Studio" width="190" height="66" className="block h-auto w-[clamp(140px,14vw,190px)]" />
+        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+          {STUDIO_USES.map((u) => (
+            <li key={u} className="flex items-center gap-3 rounded-[14px] bg-white/[0.08] px-4 py-3 text-[15px] font-semibold">
+              <span aria-hidden="true" className="text-[#adfa3b]">✓</span>
+              {u}
+            </li>
+          ))}
+        </ul>
+        <a
+          href="https://nearbystudio.in/studios"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-auto block rounded-full border-2 border-[#0b0b0f] bg-[#adfa3b] px-6 py-4 text-center text-[13px] font-extrabold uppercase tracking-[0.12em] text-[#0b0b0f] no-underline shadow-[4px_4px_0_#0b0b0f] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-white"
+        >
+          Book Studio Space →
+        </a>
+      </div>
+    </div>
+  </section>
+);
+
+/* ══════════════════════════════════════════════════════
+   4. PRODUCTION BY BUZZIWAH — work showcase
+══════════════════════════════════════════════════════ */
+const IFRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+
+/* Work shown on the monitor. yt = YouTube id(s), mp4 = local video; area = desktop grid placement
+   (row-start / col-start / row-end / col-end on a 5-column, 7-row screen grid). */
+const IG = 'https://www.instagram.com/reel/';
+const WORK = [
+  { key: 'title', area: '3/2/4/5' },
+  { key: 'aanya', cat: 'Landscape Showcase Videos', title: 'Aanya Hospital', yt: ['9DsV_IDSHvM'], area: '1/2/3/5', wide: true },
+  { key: 'ai', cat: 'AI-powered Content Production', title: 'AI Content', mp4: '/SERICES CONTENTS/AI_CONTENT.mp4', poster: 'ai-content', ig: `${IG}DYJLwFPTsm9/`, area: '1/1/4/2' },
+  { key: 'explainer', cat: 'Explainer Videos', title: 'Explainers', mp4: '/SERICES CONTENTS/EXPLAINER_REEL.mp4', poster: 'explainer-reel', ig: `${IG}DYewg7PqhXM/`, area: '1/5/4/6' },
+  { key: 'lilbeez', cat: 'Podcast Shoots', title: 'LilBeez', yt: ['WtMC0Vj6fYo'], area: '4/1/6/3', wide: true },
+  { key: 'youtube', cat: 'YouTube Videos', title: 'Long-form YouTube', yt: ['S4Gp6JwiJWU', 'XT1aAmrhdtk'], area: '4/3/6/5', wide: true },
+  { key: 'photo', cat: 'Photoshoots', title: 'Model / Product / Lifestyle', clients: 'Fitness Factory, Kovedaa', mp4: '/SERICES CONTENTS/PHOTOSHOOT_REEL.mp4', poster: 'photoshoot-reel', ig: `${IG}DWDGshoyamF/`, area: '4/5/7/6' },
+  { key: 'cta', area: '7/5/8/6' },
+  { key: 'ads', cat: 'Ad Films & Performance Creatives', title: 'Ad Films', clients: 'HearFon, Lilbeez', yt: ['XTkG1AfAcP0'], area: '6/1/8/3', wide: true },
+  { key: 'bts', cat: 'Social Media Content Shoots', title: 'BTS & Green Screen Productions', mp4: '/clientlogos/nearby-studio-tour.mp4', poster: 'studio-tour-410', area: '6/3/8/5', wide: true },
+];
+
+const coverOf = (w) => (w.poster ? `/video-production/posters/${w.poster}.webp` : `https://i.ytimg.com/vi/${w.yt[0]}/hqdefault.jpg`);
+
+// Pop-up player for a tile
+const WorkModal = ({ w, onClose }) => {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  const portrait = !!w.mp4 && !w.wide;
+  return (
+    <div role="dialog" aria-modal="true" aria-label={w.title} className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className={`relative w-full ${portrait ? 'max-w-[min(420px,48vh)]' : 'max-w-[1100px]'}`} onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-white">
+          <div>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-[#adfa3b]">{w.cat}</span>
+            <span className="block text-[20px] font-extrabold">{w.title}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {w.yt && w.yt.length > 1 && (
+              <div className="flex gap-1 rounded-full border-2 border-white/30 p-1">
+                {w.yt.map((id, i) => (
+                  <button key={id} type="button" onClick={() => setIdx(i)} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase ${idx === i ? 'bg-[#adfa3b] text-[#0b0b0f]' : 'text-white/80'}`}>
+                    Video {i + 1}
+                  </button>
+                ))}
+              </div>
+            )}
+            {w.ig && (
+              <a href={w.ig} target="_blank" rel="noreferrer" className="text-[13px] font-bold text-white underline decoration-2 underline-offset-4">
+                Instagram ↗
+              </a>
+            )}
+            <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#0b0b0f] bg-[#adfa3b] text-[18px] font-bold text-[#0b0b0f]">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div className={`overflow-hidden rounded-[18px] border-2 border-white/20 bg-black ${portrait ? 'aspect-[9/16]' : 'aspect-video'}`}>
+          {w.yt ? (
+            <iframe key={w.yt[idx]} title={w.title} src={`https://www.youtube.com/embed/${w.yt[idx]}?autoplay=1&playsinline=1&rel=0`} className="h-full w-full border-none" allow={IFRAME_ALLOW} allowFullScreen />
+          ) : (
+            <video src={w.mp4} poster={coverOf(w)} className="h-full w-full bg-black object-contain" controls autoPlay playsInline />
+          )}
         </div>
       </div>
+    </div>
+  );
+};
+
+/* "Production by Buzziwah": a wall of rounded video covers in five organically placed columns (each column its
+   own tile size and starting height). Any tile opens the pop-up player. */
+const VIDEOS = WORK.filter((w) => w.title && (w.yt || w.mp4));
+const byKey = (k) => VIDEOS.find((w) => w.key === k);
+// Every video on the wall appears exactly once (the showreel isn't here: it already plays near the top of the page).
+// The two long-form YouTube videos each get their own tile.
+const WALL = [
+  [byKey('aanya'), byKey('ai')],
+  [byKey('explainer'), byKey('lilbeez')],
+  [byKey('bts')],
+  [{ ...byKey('youtube'), key: 'youtube1', yt: ['S4Gp6JwiJWU'] }, byKey('photo')],
+  [byKey('ads'), { ...byKey('youtube'), key: 'youtube2', yt: ['XT1aAmrhdtk'] }],
+];
+// per column: tile shape and how far down the column starts (organic, uneven placement)
+const WALL_COLS = [
+  // rise: how far below the column starts (px), delay and duration (ms) of its slide up
+  { aspect: 'aspect-[5/7]', top: 'sm:mt-[clamp(80px,15vw,250px)]', rise: 260, delay: 120, dur: 1000 },
+  { aspect: 'aspect-[3/4]', top: '', rise: 420, delay: 0, dur: 1150 },
+  // the studio-tour video is 60:29 (non-square pixels), so the tile uses that shape
+  { aspect: 'aspect-[60/29]', top: 'sm:self-stretch sm:justify-center', rise: 340, delay: 220, dur: 950 },
+  { aspect: 'aspect-[3/4]', top: 'sm:mt-[clamp(8px,1.2vw,18px)]', rise: 480, delay: 80, dur: 1250 },
+  { aspect: 'aspect-[2/3]', top: 'sm:mt-[clamp(66px,12.6vw,220px)]', rise: 300, delay: 300, dur: 1050 },
+];
+
+// cover image; YouTube thumbnails have letterbox bars, so zoom them a little
+const Cover = ({ w, className = '' }) => (
+  <img src={coverOf(w)} alt="" loading="lazy" decoding="async" className={`h-full w-full object-cover ${w.yt ? 'scale-[1.35]' : ''} ${className}`} />
+);
+
+const VPShowcase = () => {
+  const [open, setOpen] = useState(null);
+  const wallRef = useRef(null);
+  const [shown, setShown] = useState(false);
+  // columns rise into place each time the wall comes into view
+  useEffect(() => {
+    const el = wallRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+
+
+  return (
+    <section className="bg-[#f5f3ee] px-[clamp(12px,3vw,40px)] py-[clamp(70px,9vw,130px)] text-[#0b0b0f]">
+      <div className="mx-auto mb-[clamp(28px,3.6vw,48px)] max-w-[1200px] text-center">
+        <span className="inline-block rounded-full bg-[#2e1065] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">✦ Our work ✦</span>
+        <h2 className="m-0 mt-5 text-[length:clamp(32px,4.6vw,68px)] font-extrabold uppercase leading-[0.95] tracking-[-0.04em]">
+          Production by <span className="text-[#8b5cf6]">Buzziwah</span>
+        </h2>
+      </div>
+
+      {/* the wall: five columns, each with its own tile size and starting height */}
+      <div ref={wallRef} className="grid w-full grid-cols-3 items-start gap-[clamp(12px,1.8vw,32px)] sm:grid-cols-[0.78fr_1fr_2.3fr_1.06fr_0.84fr]">
+        {WALL.map((col, c) => (
+          <div
+            key={c}
+            className={`relative flex flex-col gap-[clamp(14px,2.4vw,40px)] ${WALL_COLS[c].top} ${c === 0 || c === 4 ? 'max-sm:hidden' : ''}`}
+            style={{
+              transform: shown ? 'translateY(0)' : `translateY(${WALL_COLS[c].rise}px)`,
+              opacity: shown ? 1 : 0,
+              transition: `transform ${WALL_COLS[c].dur}ms cubic-bezier(0.22,1,0.36,1) ${shown ? WALL_COLS[c].delay : 0}ms, opacity ${WALL_COLS[c].dur * 0.6}ms ease ${shown ? WALL_COLS[c].delay : 0}ms`,
+            }}
+          >
+            {col.map((w) => (
+              <button
+                key={w.key}
+                type="button"
+                onClick={() => setOpen(w)}
+                aria-label={`Play: ${w.title}`}
+                className={`group relative w-full cursor-pointer overflow-hidden rounded-[clamp(16px,1.8vw,26px)] border-none bg-[#ede9fe] p-0 shadow-[0_14px_30px_-18px_rgba(46,16,101,0.5)] ${WALL_COLS[c].aspect}`}
+              >
+                <Cover w={w} className="transition-transform duration-500 group-hover:scale-[1.08]" />
+                {/* play hint */}
+                <span className="absolute bottom-[clamp(8px,1vw,14px)] right-[clamp(8px,1vw,14px)] grid h-[clamp(30px,2.8vw,40px)] w-[clamp(30px,2.8vw,40px)] place-items-center rounded-full bg-[#8b5cf6] text-white shadow-[0_6px_16px_-6px_rgba(46,16,101,0.7)] transition-transform duration-300 group-hover:scale-110">
+                  <svg viewBox="0 0 24 24" className="h-[42%] w-[42%] fill-current" aria-hidden="true">
+                    <path d="M8.5 5.2v13.6a1 1 0 0 0 1.5.86l10.5-6.8a1 1 0 0 0 0-1.72L10 4.34a1 1 0 0 0-1.5.86z" transform="translate(-2.2 0)" />
+                  </svg>
+                </span>
+              </button>
+            ))}
+            {c === 2 && (
+              <div className="text-center max-sm:hidden sm:absolute sm:inset-x-0 sm:bottom-0">
+                <a href="/case-studies" className="inline-flex items-center gap-2 rounded-full bg-[#adfa3b] px-7 py-3.5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#0b0b0f] no-underline transition-transform hover:-translate-y-0.5">
+                  See case studies ↗
+                </a>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      {/* phones: button under the wall */}
+      <div className="mt-6 text-center sm:hidden">
+        <a href="/case-studies" className="inline-flex items-center gap-2 rounded-full bg-[#adfa3b] px-7 py-3.5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#0b0b0f] no-underline">
+          See case studies ↗
+        </a>
+      </div>
+
+
+      {open && <WorkModal w={open} onClose={() => setOpen(null)} />}
     </section>
   );
 };
@@ -816,52 +614,14 @@ const VPCaseCTA = () => {
 /* ══════════════════════════════════════════════════════
    PAGE ASSEMBLY
 ══════════════════════════════════════════════════════ */
-const VideoProductionPage = () => {
-  return (
-    <div className="vp-page">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');`}</style>
-
-      {/* 1. Hero with showreel */}
-      <VPHeroSection />
-
-      {/* 2. Stats strip */}
-      <VPStatsStrip />
-
-      {/* 3. Services — Making Content Look Right */}
-      <VPServicesSection />
-
-      {/* 4. Studio section */}
-      <VPStudioSection />
-
-      {/* 5. Alternating video showcase — Production by Buzziwah */}
-      <VPAlternatingShowcase />
-
-      {/* 6. Case study CTA */}
-      <VPCaseCTA />
-
-      {/* 7. FAQ */}
-      <section className="faq-showcase">
-        <div className="faq-inner">
-          <div className="faq-header">
-            <div className="faq-title-block">
-              <h2>Any questions?</h2>
-              <h3>We got you.</h3>
-            </div>
-            <p className="faq-intro">
-              Have something on your mind? Whether it's about our services, process, timelines, or
-              pricing — we've answered the most common questions to help you move forward with
-              clarity and confidence.
-            </p>
-          </div>
-          <div className="faq-grid">
-            {vpFaqs.map((item, idx) => (
-              <VPFaqCard key={idx} item={item} idx={idx} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-};
+const VideoProductionPage = () => (
+  <div className="vp-page bg-[#8b5cf6] font-['Geom','Montserrat',sans-serif]">
+    <VPHeroSection />
+    <VPShowreel />
+    <VPServicesSection />
+    <VPStudioSection />
+    <VPShowcase />
+  </div>
+);
 
 export default VideoProductionPage;

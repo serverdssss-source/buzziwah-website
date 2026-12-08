@@ -7,7 +7,7 @@ const SEO_STUDIES = [
     id: "hearfon-seo",
     client: "HearFon — Hearing & Speech Clinic",
     tagline: "From zero digital presence to first-page Google rankings in Bangalore’s competitive audiology market.",
-    image: "/PROJECTS HOME PAGE /HEARPHON.png",
+    image: "/best works/hearfon_case_card.webp",
     metricValue: "+489.6%",
     metricLabel: "Organic Traffic Growth",
     subStats: [
@@ -20,7 +20,7 @@ const SEO_STUDIES = [
     id: "kovedaa-seo",
     client: "Kovedaa — Ayurveda & Wellness",
     tagline: "Blending traditional Ayurvedic wellness with a modern ecommerce experience to build a growing digital wellness brand.",
-    image: "/PROJECTS HOME PAGE /Kovedaa.png",
+    image: "/best works/kovedaa_card.webp",
     metricValue: "+45%",
     metricLabel: "Conversion Growth",
     subStats: [

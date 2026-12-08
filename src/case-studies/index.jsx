@@ -1,774 +1,270 @@
-import React, { useEffect } from "react";
-import "./CaseStudy.css";
-import "../home/Home.css";
+/* eslint-disable react/prop-types */
+import { useEffect } from "react";
+import { CASE_STUDIES_DATA } from "./data";
+import { creativeFor } from "./creatives";
 
-export const CASE_STUDIES_DATA = {
-  "aanya-hospital": {
-    client: "Aanya Hospital",
-    category: "healthcare",
-    subCategory: "Healthcare Clinic",
-    tagline: "Care with compassion",
-    image: "/PROJECTS HOME PAGE /AH-CC-02.png",
-    video: "/PROJECTS HOME PAGE /aanya.mp4",
-    problem: "Aanya Hospital, a new healthcare center in Vijayanagar, entered a space where trust and visibility are critical. Despite advanced medical care, the brand lacked identity, digital presence, and clear communication — making it harder to be seen and trusted from day one.",
-    assessment: "The need wasn’t just visibility, but trust at scale. Gaps in identity, communication, and consistency were identified to align brand perception with the quality of care offered.",
-    actionTitle: "Solution: A healthcare startup positioned right",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Branding",
-        desc: "The process began with building a strong brand identity — establishing a clear visual system and premium print assets to create immediate trust and offline credibility."
-      },
-      {
-        num: "02",
-        title: "Structuring — Content Marketing",
-        desc: "With the identity in place, content was strategically developed to define communication, educate the audience, and reflect the quality of care with clarity and consistency."
-      },
-      {
-        num: "03",
-        title: "Amplification — Social Media Marketing (SMM)",
-        desc: "Content was then distributed across social platforms to build visibility, strengthen engagement, and establish a consistent, authoritative presence."
-      }
-    ],
-    result: "Not just a launch, but a brand that felt established from day one — with every layer working together to build trust, visibility, and recall.",
-    stats: [
-      { value: "100%", label: "Establishment Value" },
-      { value: "+300%", label: "Local Footfall" },
-      { value: "0 to 1", label: "Trust Launched" }
-    ],
-    visuals: {
-      palette: ["#0F766E", "#0D9488", "#2DD4BF", "#CCFBF1"],
-      hasVisuals: true,
-      scrollingVideo: true,
-      bts: true,
-      smm: true,
-      branding: true,
-      campaignVideo: "Heart Campaign Video"
-    }
-  },
-  "ramesh-arvind": {
-    client: "Ramesh Aravind",
-    category: "Public Figure",
-    subCategory: "Cinema & Personal Branding",
-    tagline: "Actor & Motivational Speaker",
-    image: "/PROJECTS HOME PAGE /RAMESH ARVIND.png",
-    video: "/PROJECTS HOME PAGE /ramesh arvind.mp4",
-    problem: "Despite strong recognition in cinema, the personal brand lacked a structured digital presence to reflect his full influence as an actor, storyteller, and speaker. The credibility existed, but it wasn’t consistently translated online.",
-    assessment: "The goal wasn’t to rebuild, but to refine with intent. Existing credibility and audience perception were evaluated, revealing a clear gap — the narrative lacked direction, amplification, and authoritative positioning.",
-    actionTitle: "Solution: Positioned Beyond Recognition",
-    actions: [
-      {
-        num: "01",
-        title: "Thought Leadership Playbook",
-        desc: "Crafted personal brand strategies positioning him beyond cinema as a premier speaker of influence and storytelling excellence."
-      },
-      {
-        num: "02",
-        title: "Narrative Alignment",
-        desc: "Refined communication and social platforms with clear messaging to translate offline trust into highly engaging online presence."
-      },
-      {
-        num: "03",
-        title: "Platform Synchronization",
-        desc: "Synchronized professional digital platforms, ensuring consistent design, active fan engagement, and authoritative content."
-      }
-    ],
-    result: "The result: Not just visibility, but a strong, consistent presence of authority. It was a stronger, more defined personal brand that carries weight both on and off screen.",
-    stats: [
-      { value: "10M+", label: "Inspirational Reach" },
-      { value: "100%", label: "Narrative Alignment" },
-      { value: "Elite", label: "Speaker Authority" }
-    ],
-    visuals: {
-      hasVisuals: false
-    }
-  },
-  "wmn-healthcare": {
-    client: "WMN",
-    category: "healthcare",
-    subCategory: "Maternal Wellness System",
-    tagline: "Mathruswasthyam | Lokaswasthyam",
-    image: "/PROJECTS HOME PAGE /WMN Doctors.png",
-    video: "/PROJECTS HOME PAGE /wmn.mp4",
-    problem: "The brand lacked a connected digital ecosystem — with gaps in website, content, social media, and performance marketing, leading to low visibility and weak conversions.",
-    assessment: "All services existed in silos. There was no structured flow from brand discovery to conversion, resulting in an inconsistent user journey and missed growth potential.",
-    actionTitle: "Solution: A Cohesive Full-Funnel Ecosystem",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Website Development",
-        desc: "The journey began with building a strong digital foundation — a high-converting website designed to anchor all communication, streamline user experience, and act as the central hub for traffic and conversions."
-      },
-      {
-        num: "02",
-        title: "Layering — Content Marketing",
-        desc: "With the foundation in place, content was strategically developed to shape the brand narrative, establish authority, and ensure consistent, meaningful communication across all touchpoints."
-      },
-      {
-        num: "03",
-        title: "Amplification — Social Media Marketing (SMM)",
-        desc: "Content was then extended across social platforms, adapted to each medium to maximize reach, drive engagement, and strengthen brand recall through a unified voice."
-      },
-      {
-        num: "04",
-        title: "Acceleration — Performance Marketing",
-        desc: "Paid campaigns were introduced to scale the ecosystem — driving targeted traffic, generating high-quality leads, and continuously optimizing performance through data-driven insights."
-      }
-    ],
-    result: "A cohesive, full-funnel ecosystem where each layer builds on the previous, transforming visibility into engagement, and engagement into sustained, measurable growth.",
-    stats: [
-      { value: "828k+", label: "Reach in 5 Days" },
-      { value: "1.08M+", label: "Impressions" },
-      { value: "975k+", label: "Video Plays" },
-      { value: "6%", label: "Hook Rate" },
-      { value: "1.89%", label: "Hold Rate" }
-    ],
-    visuals: {
-      palette: ["#BE123C", "#FDA4AF", "#FFE4E6", "#1E1E1E"],
-      hasVisuals: true,
-      scrollingVideo: true,
-      bts: true,
-      smm: true,
-      branding: true,
-      campaignVideo: "WMN Campaign Video"
-    }
-  },
-  "hearfon": {
-    client: "HearFon",
-    category: "healthcare",
-    subCategory: "Audiology Centers",
-    tagline: "Centre of excellence in hearing Health",
-    image: "/PROJECTS HOME PAGE /HEARPHON.png",
-    video: "/PROJECTS HOME PAGE /hearphon.mp4",
-    problem: "HearFon needed stronger visibility and engagement in a competitive market. While the product had potential, the brand lacked impactful ad creatives, consistent content, and a strong social media presence to capture attention and drive recall.",
-    assessment: "The gap was clear — there was no structured system connecting content, ad creatives, and social media. Messaging lacked consistency, and the brand needed a more defined voice and direction to stand out.",
-    actionTitle: "Solution: A content-led growth system",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Content Marketing",
-        desc: "The process began by defining the brand voice and content direction — building a structured content system to communicate value, maintain consistency, and create a strong narrative."
-      },
-      {
-        num: "02",
-        title: "Creation — Ad Production",
-        desc: "With a clear content direction, high-impact ad creatives were produced — focused on strong hooks, compelling visuals, and clear messaging to capture attention and drive action."
-      },
-      {
-        num: "03",
-        title: "Amplification — Social Media Marketing (SMM)",
-        desc: "Content and ad creatives were then strategically distributed and adapted across social platforms to maximize reach, increase engagement, and build strong brand recall."
-      }
-    ],
-    result: "A cohesive digital presence where content, creatives, and social media work in sync — driving visibility, engagement, and a stronger brand connection.",
-    stats: [
-      { value: "5.5x", label: "SMM Engagement Lift" },
-      { value: "2M+", label: "Targeted Impressions" },
-      { value: "95%", label: "Recall Power" }
-    ],
-    visuals: {
-      hasVisuals: false
-    }
-  },
-  "tent-cinema": {
-    client: "Tent Cinema",
-    category: "Education",
-    subCategory: "School of Cinema",
-    tagline: "Nagathihalli school of cinema",
-    image: "/PROJECTS HOME PAGE /TENT .webp",
-    video: "/PROJECTS HOME PAGE /tent cenima.mp4",
-    problem: "Tent Cinema needed a stronger digital push to attract aspiring actors and increase enrollments. While the offering was compelling, the brand lacked consistent social media presence, structured campaigns, and a clear lead generation system.",
-    assessment: "The gap was evident — content lacked direction, campaigns weren’t optimized for conversions, and there was no seamless journey from discovery to inquiry. Visibility existed, but it wasn’t translating into leads.",
-    actionTitle: "Solution: A performance-driven growth system",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Social Media Marketing (SMM)",
-        desc: "The process began by building a consistent and engaging social presence — with content designed to connect with aspiring actors, showcase opportunities, and establish credibility."
-      },
-      {
-        num: "02",
-        title: "Acceleration — Campaign Strategy",
-        desc: "Targeted campaigns were introduced to amplify reach — built around strong hooks, clear messaging, and audience-specific creatives to drive interest and intent."
-      },
-      {
-        num: "03",
-        title: "Conversion — Lead Generation",
-        desc: "A streamlined lead generation system was implemented — capturing, nurturing, and converting interested audiences through optimized funnels and timely follow-ups."
-      }
-    ],
-    result: "A structured pipeline where awareness turns into interest, and interest into action — driving consistent leads, higher engagement, and improved enrollments.",
-    stats: [
-      { value: "1,270", label: "Leads (30 Days)" },
-      { value: "₹14.80", label: "Cost Per Lead (CPL)" },
-      { value: "0.80%", label: "Ad Click Rate" }
-    ],
-    visuals: {
-      hasVisuals: false
-    }
-  },
-  "kovedaa": {
-    client: "Kovedaa",
-    category: "cosmetics",
-    subCategory: "Luxury Ayurveda",
-    tagline: "Ayurveda got hot",
-    image: "/PROJECTS HOME PAGE /Kovedaa.png",
-    video: "/PROJECTS HOME PAGE /kovedaa.mp4",
-    problem: "Kovedaa needed a strong brand identity and digital presence to stand out in a competitive market. While the products had quality, there was no cohesive branding, no e-commerce platform, and limited visual and content direction to attract and convert customers.",
-    assessment: "The gap was clear — the brand lacked a unified identity and a structured system to showcase, communicate, and sell effectively. From visuals to platform to messaging, everything needed alignment.",
-    actionTitle: "Solution: A brand-to-commerce ecosystem",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Branding",
-        desc: "The process began with building a distinct brand identity — defining visuals, tone, and positioning to create a strong and memorable presence."
-      },
-      {
-        num: "02",
-        title: "Platform — E-commerce Website",
-        desc: "With a clear identity in place, a seamless e-commerce website was developed — designed for intuitive navigation, product clarity, and smooth conversion."
-      },
-      {
-        num: "03",
-        title: "Creation — Product Shoot",
-        desc: "High-quality product visuals were produced to highlight details, elevate perception, and create a premium, trustworthy look across platforms."
-      },
-      {
-        num: "04",
-        title: "Amplification — Content Marketing",
-        desc: "Content was then strategically developed to communicate the brand story, engage the audience, and drive consistent traffic to the platform."
-      }
-    ],
-    result: "A cohesive ecosystem where branding, visuals, and digital platforms work together — transforming products into a compelling brand experience that drives engagement and sales.",
-    stats: [
-      { value: "+220%", label: "Revenue Expansion" },
-      { value: "4.8%", label: "Checkout Conversions" },
-      { value: "Premium", label: "Aesthetics Position" }
-    ],
-    visuals: {
-      palette: ["#1C1917", "#D4AF37", "#064E3B", "#10B981"],
-      hasVisuals: true,
-      scrollingVideo: true,
-      bts: true,
-      smm: true,
-      branding: true,
-      campaignVideo: "Kovedaa Campaign Video"
-    }
-  },
-  "sindoor-collection": {
-    client: "Sindoor Collection",
-    category: "ornament",
-    subCategory: "Premium Jewelry",
-    tagline: "Because her beauty deserves to shine a little brighter",
-    image: "/best works/srichakra_case.webp",
-    problem: "Sindoor Collection needed a distinct brand identity and digital presence to reflect its aesthetic and appeal to modern consumers. While the products had strong visual potential, the brand lacked cohesive branding, a dedicated website, and high-quality visuals to position itself effectively.",
-    assessment: "The gap was clear — there was no unified system to present the brand with consistency and elegance. From identity to platform to visuals, everything needed alignment to elevate perception and build trust.",
-    actionTitle: "Solution: A design-led brand ecosystem",
-    actions: [
-      {
-        num: "01",
-        title: "Foundation — Branding",
-        desc: "The process began with crafting a refined brand identity — defining visual language, tone, and positioning to create a strong, recognizable presence."
-      },
-      {
-        num: "02",
-        title: "Platform — Website Development",
-        desc: "With the identity in place, a clean and elegant website was developed — designed to reflect the brand’s aesthetic while ensuring a seamless and intuitive user experience."
-      },
-      {
-        num: "03",
-        title: "Creation — Product Creative Shoot",
-        desc: "A premium product shoot was executed to capture the essence of the collection — focusing on styling, detailing, and visual storytelling to elevate brand perception."
-      }
-    ],
-    result: "A cohesive and elevated brand presence — where identity, platform, and visuals come together to create a strong, memorable, and conversion-ready experience.",
-    stats: [
-      { value: "Premium", label: "Position" },
-      { value: "100%", label: "Aesthetic Appeal" },
-      { value: "High", label: "Digital Trust" }
-    ],
-    visuals: {
-      hasVisuals: false
-    }
-  },
-  "hearfon-seo": {
-    client: "HearFon — Hearing & Speech Clinic",
-    category: "healthcare",
-    subCategory: "SEO & Organic Growth",
-    tagline: "From zero digital presence to first-page Google rankings in Bangalore’s competitive audiology market.",
-    image: "/PROJECTS HOME PAGE /HEARPHON.png",
-    problem: "Starting from absolute zero digital presence — with no website, no rankings, and no digital visibility — HearFon needed to establish strong organic visibility and local search authority for its 13 Bangalore clinics. In a highly competitive audiology and hearing care market, traditional paid ads were too expensive and stopped delivering value the moment the budget hit zero.",
-    assessment: "Mobile devices drove a staggering 86.4% of potential customer searches. We identified a massive opportunity to capture high-intent audiologist queries by coupling a lightning-fast, mobile-first website foundation with optimized Google Business Profiles and local semantic search webs.",
-    actionTitle: "What We Did: Organic Dominance Strategy",
-    actions: [
-      {
-        num: "01",
-        title: "Built Website from Scratch",
-        desc: "Designed and developed a complete digital presence optimized for page load velocity, strong trust cues, and absolute search crawlablity."
-      },
-      {
-        num: "02",
-        title: "Mobile-First UI/UX Design",
-        desc: "Since 86.4% of visitors browse on mobile, the entire navigation, booking, and location search flows were optimized for smaller screens."
-      },
-      {
-        num: "03",
-        title: "On-Page SEO Optimization",
-        desc: "Mapped and integrated localized audiology keywords across pages to capture consumers actively looking for clinics near them."
-      },
-      {
-        num: "04",
-        title: "Local SEO & GBP Strategy",
-        desc: "Claimed and optimized Google Business Profiles across all 13 physical Bangalore clinics to drive map pack authority and maps discoverability."
-      }
-    ],
-    result: "Starting from a complete blank slate, HearFon established supreme local SEO dominance. The campaign delivered a 489.6% increase in organic traffic and multiple top positions on page 1 of Google.",
-    stats: [
-      { value: "3.3K", label: "Total Visitors" },
-      { value: "+489.6%", label: "Organic Growth" },
-      { value: "86.4%", label: "Mobile Traffic" }
-    ],
-    aboutClient: "HearFon is a premium unit of the Rajan Speech & Hearing Centre, established in 1994. They operate a highly trusted network of hearing and speech clinics across 13 prime locations in Bangalore, staffed by professionally trained audiologists certified by Starkey, Oticon, Widex, and Phonak.",
-    servicesList: [
-      "Hearing Assessments",
-      "Advanced Hearing Aid Solutions",
-      "Speech Therapy",
-      "Hearing Counselling",
-      "Audiology Consultation"
-    ],
-    keywordRankings: [
-      {
-        keyword: "Bangalore’s Leading Audiology & Clinics",
-        intent: "High-intent local clinic discovery",
-        ranking: "Page 1 · #1"
-      },
-      {
-        keyword: "Hearing Aid Center in Bangalore",
-        intent: "High-volume transactional query",
-        ranking: "Page 1 · #5"
-      },
-      {
-        keyword: "Best Hearing Aid in Bangalore",
-        intent: "Competitive product comparison keyword",
-        ranking: "Page 2 · #1"
-      }
-    ],
-    visuals: {
-      hasVisuals: false
-    }
-  },
-  "kovedaa-seo": {
-    client: "Kovedaa — Ayurveda & Wellness",
-    category: "cosmetics",
-    subCategory: "SEO & Brand Expansion",
-    tagline: "Blending traditional Ayurvedic wellness with a modern ecommerce experience to build a growing digital wellness brand.",
-    image: "/PROJECTS HOME PAGE /Kovedaa.png",
-    problem: "Kovedaa wanted to establish a strong, national e-commerce presence for their Ayurvedic wellness products. The challenge was building a scalable digital platform that could capture organic commerce traffic while preserving the authentic trust and tradition associated with historical Ayurveda.",
-    assessment: "We identified that health-conscious buyers look for highly specific skincare solutions. To bridge this gap, we designed a customized wellness and skin assessment funnel that acts as an organic hook, combined with modern on-page optimization for wellness keywords.",
-    actionTitle: "What We Did: Ecommerce SEO & Growth",
-    actions: [
-      {
-        num: "01",
-        title: "Ecommerce Platform Dev",
-        desc: "Designed and engineered an ultra-fast, mobile-friendly shopify/e-commerce experience focused on product discovery and checkout velocity."
-      },
-      {
-        num: "02",
-        title: "UI/UX Optimization",
-        desc: "Created a gorgeous minimal wellness aesthetic, utilizing clean spaces and high-trust product reviews to optimize shopping trust."
-      },
-      {
-        num: "03",
-        title: "Performance SEO Strategy",
-        desc: "Built targeted semantic content around specific ayurvedic remedies, elevating organic impressions and ranking products nationwide."
-      },
-      {
-        num: "04",
-        title: "Personalized Assessments",
-        desc: "Developed custom interactive skin and wellness query tools to engage shoppers and recommend personalized products."
-      }
-    ],
-    result: "Within 6 months, the new e-commerce and search ecosystem scaled Kovedaa from a local wellness brand to a growing nationwide organic player, boosting conversions by 45%.",
-    stats: [
-      { value: "+45%", label: "Conversion Growth" },
-      { value: "9.85K+", label: "Total Impressions" },
-      { value: "500+", label: "Products Sold" }
-    ],
-    projectOverview: {
-      industry: "Ayurveda & Wellness",
-      year: "2025",
-      services: "Ecommerce Development, UI/UX Design, Performance Marketing, SEO",
-      duration: "6 Months",
-      focus: "Ecommerce Growth & Nationwide Brand Expansion"
-    },
-    aboutClient: "Kovedaa is a luxury Ayurvedic wellness brand delivering premium skincare and lifestyle remedies inspired by authentic centuries-old Ayurvedic formulations, repackaged for the modern aesthetic consumer.",
-    keyResultsList: [
-      "45% increase in website conversion rates",
-      "9.85K+ total organic search impressions in 6 months",
-      "500+ premium products sold directly through the portal",
-      "High shopper conversion engagement on personalized assessment widgets",
-      "Successful national expansion of their online organic presence"
-    ],
-    visuals: {
-      palette: ["#1C1917", "#D4AF37", "#064E3B", "#10B981"],
-      hasVisuals: true,
-      scrollingVideo: true,
-      bts: true,
-      smm: true,
-      branding: true,
-      campaignVideo: "Kovedaa Campaign Video"
-    }
-  }
-};
+export { CASE_STUDIES_DATA };
+
+const stripLabel = (s) => s.replace(/^(Solution|What We Did|The result)\s*:\s*/i, "");
+
+// Section heading on the purple page
+const Heading = ({ kicker, children }) => (
+  <div className="mb-8">
+    <span className="inline-block -rotate-2 rounded-full bg-[#2e1065] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.18em] text-[#ddd0ff]">
+      ✦ {kicker}
+    </span>
+    <h2 className="m-0 mt-4 max-w-4xl text-[length:clamp(30px,4.2vw,58px)] font-bold leading-[1.02] tracking-[-0.03em] text-white">
+      {children}
+    </h2>
+  </div>
+);
+
+const Panel = ({ className = "", children }) => (
+  <div className={`rounded-[clamp(20px,2.2vw,28px)] p-[clamp(22px,3vw,40px)] shadow-[0_24px_48px_-24px_rgba(46,16,101,0.55)] ${className}`}>
+    {children}
+  </div>
+);
+
+const Label = ({ children, className = "" }) => (
+  <span className={`text-[12px] font-bold uppercase tracking-[0.16em] ${className}`}>{children}</span>
+);
 
 export default function CaseStudyPage({ id }) {
-  const caseId = id || "aanya-hospital";
-  const data = CASE_STUDIES_DATA[caseId] || CASE_STUDIES_DATA["aanya-hospital"];
+  const caseId = CASE_STUDIES_DATA[id] ? id : "aanya-hospital";
+  const data = CASE_STUDIES_DATA[caseId];
+  const others = Object.keys(CASE_STUDIES_DATA).filter((k) => k !== caseId);
+  const name = data.client.split(" — ")[0];
 
-  // Scroll to top on load
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [caseId]);
 
-  // Dynamically lock the body background to match the 'Look what we did' sectionExactly
-  useEffect(() => {
-    const originalBg = document.body.style.background;
-    document.body.style.background = "#060811";
-    return () => {
-      document.body.style.background = originalBg;
-    };
-  }, []);
-
   return (
-    <div className="case-study-root" style={{ fontFamily: "'Nunito', sans-serif" }}>
-      {/* Dynamic watermarks in background */}
-      <div className="cs-bg-text-container">
-        <div className="absolute top-[12%] left-[2%] text-transparent select-none pointer-events-none text-[8vw] md:text-[10vw] font-black tracking-[0.25em] uppercase opacity-40 rotate-[-5deg]" style={{ fontFamily: "'Nunito', sans-serif", WebkitTextStroke: '1px rgba(255,255,255,0.45)', zIndex: 1 }}>
-            WE BUZZ
-        </div>
-        <div className="absolute top-[52%] left-[50%] -translate-x-1/2 -translate-y-1/2 text-white/[0.06] select-none pointer-events-none text-[12vw] font-black tracking-[0.3em] uppercase" style={{ fontFamily: "'Nunito', sans-serif", zIndex: 1 }}>
-            WE BUZZ
-        </div>
-        <div className="absolute bottom-[10%] right-[3%] text-transparent select-none pointer-events-none text-[8vw] md:text-[10vw] font-black tracking-[0.25em] uppercase opacity-40 rotate-[4deg]" style={{ fontFamily: "'Nunito', sans-serif", WebkitTextStroke: '1px rgba(255,255,255,0.45)', zIndex: 1 }}>
-            BUZZIWAH
-        </div>
-      </div>
+    <div className="bg-[#8b5cf6] px-[clamp(12px,2vw,28px)] pb-[clamp(56px,7vw,100px)] pt-[clamp(84px,8vw,110px)] font-['Geom','Montserrat',sans-serif] text-[#0b0b0f]">
+      <div className="mx-auto max-w-[1300px]">
+        <a
+          href="/case-studies"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[12px] font-bold uppercase tracking-[0.14em] text-[#0b0b0f] no-underline transition-transform duration-150 hover:-translate-x-1"
+        >
+          <span aria-hidden="true">←</span> All case studies
+        </a>
 
-      <div className="cs-container">
-        {/* Floating Back Navigation Button */}
-        <div className="cs-back-bar">
-          <a href="/" className="cs-back-btn">
-            <span className="cs-back-arrow">←</span> BACK TO HOME
-          </a>
-        </div>
+        {/* ── HERO ── */}
+        <section className="mt-5 grid items-center gap-[clamp(28px,4vw,56px)] rounded-[clamp(20px,2.4vw,32px)] bg-[#fbfaff] p-[clamp(22px,3.6vw,56px)] shadow-[0_24px_48px_-24px_rgba(46,16,101,0.55)] lg:grid-cols-[1.3fr_0.7fr]">
+          <div>
+            <div className="flex flex-wrap gap-2">
+              <span className="-rotate-2 rounded-full bg-[#efe7ff] px-3 py-1 text-[#6d28d9] text-[11px] font-bold uppercase tracking-[0.14em]">
+                {data.category}
+              </span>
+              <span className="rounded-full bg-[#2e1065] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ddd0ff]">
+                {data.subCategory}
+              </span>
+            </div>
+            <h1 className="m-0 mt-5 text-[length:clamp(44px,7vw,104px)] font-bold leading-[0.95] tracking-[-0.045em]">
+              {name}
+            </h1>
+            <p className="mt-4 max-w-2xl text-[length:clamp(17px,1.6vw,22px)] leading-snug text-[#4e4e63]">{data.tagline}</p>
 
-        {/* Immersive Header Block */}
-        <header className="cs-header">
-          <div className="cs-tags">
-            <span className="cs-tag-category">{data.category}</span>
-            <span className="cs-tag-separator">•</span>
-            <span className="cs-tag-sub">{data.subCategory}</span>
+            <div className="mt-8 grid grid-cols-3 gap-[clamp(8px,1.2vw,16px)]">
+              {data.stats.map((st, i) => (
+                <div
+                  key={st.label}
+                  className={`rounded-[16px] p-[clamp(10px,1.4vw,18px)] ${
+                    ["bg-[#e4d8ff]", "bg-[#f3eeff]", "bg-[#2e1065] text-white"][i % 3]
+                  }`}
+                >
+                  <div className={`text-[length:clamp(17px,2.8vw,40px)] font-bold leading-none tracking-[-0.03em] max-sm:text-[length:4.6vw] ${i % 3 === 1 ? "text-[#6d28d9]" : ""}`}>
+                    {st.value}
+                  </div>
+                  <div className={`mt-2 text-[length:clamp(9px,0.85vw,12px)] font-bold uppercase tracking-[0.08em] ${i % 3 === 2 ? "text-white/75" : "text-[#4e4e63]"}`}>
+                    {st.label}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <h1 className="cs-title">{data.client}</h1>
-          <p className="cs-tagline">{data.tagline}</p>
-          <div className="cs-title-accent" />
-        </header>
 
-        {/* Visual Columns Section: Image/Video & Story Cards */}
-        <div className="cs-split-layout">
-          {/* Left: Glass visual frame with gradient outline */}
-          <div className="cs-visual-column">
-            <div className="cs-visual-frame">
-              <div className="cs-visual-glow" />
+          <div className="relative mx-auto w-full max-w-[380px]">
+            <div className="rotate-2 overflow-hidden rounded-[22px] bg-[#0b0b0f] shadow-[0_24px_48px_-20px_rgba(46,16,101,0.6)]">
               {data.video ? (
-                  <video 
-                      src={data.video} 
-                      autoPlay 
-                      loop 
-                      muted 
-                      playsInline 
-                      className="cs-visual-img" 
-                      style={{ objectFit: 'cover' }}
-                  />
+                <video src={data.video} poster={data.image} autoPlay muted loop playsInline className="block aspect-[4/5] w-full object-cover" />
               ) : (
-                  <img src={data.image} alt={`${data.client} Showcase`} className="cs-visual-img" />
+                <img src={data.image} alt={`${name} campaign`} className="block aspect-[4/5] w-full object-cover" />
               )}
-              <div className="cs-visual-overlay" />
             </div>
+            <span className="absolute -left-4 -top-4 -rotate-12 rounded-full bg-white px-4 py-2 text-[#6d28d9] shadow-[0_8px_20px_-8px_rgba(46,16,101,0.5)] text-[12px] font-bold uppercase tracking-[0.12em]">
+              {data.video ? "▶ Live work" : "✦ Live work"}
+            </span>
           </div>
+        </section>
 
-          {/* Right: The Challenge (Problem + Assessment) */}
-          <div className="cs-story-column">
-            <div className="cs-card cs-card-problem">
-              <div className="cs-card-glow" />
-              <div className="cs-card-header">
-                <span className="cs-card-dot cs-dot-red" />
-                <h3>The Problem</h3>
-              </div>
-              <p className="cs-card-body">{data.problem}</p>
-            </div>
-
-            <div className="cs-card cs-card-assessment">
-              <div className="cs-card-glow" />
-              <div className="cs-card-header">
-                <span className="cs-card-dot cs-dot-lime" />
-                <h3>The Assessment</h3>
-              </div>
-              <p className="cs-card-body">{data.assessment}</p>
-            </div>
+        {/* ── CHALLENGE ── */}
+        <section className="mt-[clamp(64px,8vw,110px)]">
+          <Heading kicker="The challenge">Where {name} was stuck</Heading>
+          <div className="grid gap-7 md:grid-cols-2">
+            <Panel className="bg-white">
+              <Label className="text-[#6d28d9]">01 · The problem</Label>
+              <p className="mt-4 text-[length:clamp(16px,1.3vw,19px)] leading-relaxed text-[#2a2a36]">{data.problem}</p>
+            </Panel>
+            <Panel className="bg-[#efe7ff] md:translate-y-8">
+              <Label>02 · What we found</Label>
+              <p className="mt-4 text-[length:clamp(16px,1.3vw,19px)] leading-relaxed">{data.assessment}</p>
+            </Panel>
           </div>
-        </div>
+        </section>
 
-        {/* Action Plan Section: Chronological Process Deck */}
-        <section className="cs-action-section">
-          <div className="cs-section-header">
-            <span className="cs-section-kicker">STRATEGY & EXECUTION</span>
-            <h2>{data.actionTitle}</h2>
-            <div className="cs-section-line" />
-          </div>
-
-          <div className="cs-actions-grid">
-            {data.actions.map((act, idx) => (
-              <div key={idx} className="cs-action-card">
-                <div className="cs-action-glow" />
-                <div className="cs-action-top">
-                  <span className="cs-action-number">{act.num}</span>
-                  <div className="cs-action-dot-trail" />
-                </div>
-                <h3 className="cs-action-title">{act.title}</h3>
-                <p className="cs-action-desc">{act.desc}</p>
+        {/* ── PLAN ── */}
+        <section className="mt-[clamp(80px,9vw,130px)]">
+          <Heading kicker="The plan">{stripLabel(data.actionTitle)}</Heading>
+          <div className={`grid gap-6 sm:grid-cols-2 ${data.actions.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+            {data.actions.map((act, i) => (
+              <div
+                key={act.num}
+                className={`rounded-[22px] bg-white p-6 text-[#0b0b0f] shadow-[0_20px_40px_-24px_rgba(46,16,101,0.55)] transition-transform duration-200 hover:rotate-0 hover:-translate-y-1 ${
+                  i % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"
+                }`}
+              >
+                <span className="text-[length:clamp(40px,4vw,60px)] font-bold leading-none tracking-[-0.04em] text-[#8b5cf6]">{act.num}</span>
+                <h3 className="m-0 mt-4 text-[20px] font-bold leading-tight">{act.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#4e4e63]">{act.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Results Block & Core Statistics Grid */}
-        <section className="cs-results-section">
-          <div className="cs-result-quote-container">
-            <div className="cs-quote-bg-decor">IMPACT</div>
-            <div className="cs-quote-brackets cs-qb-left">"</div>
-            <blockquote className="cs-result-quote">
-              {data.result}
+        {/* ── RESULT ── */}
+        <section className="mt-[clamp(80px,9vw,130px)]">
+          <Panel className="relative overflow-hidden bg-[#2e1065] text-white">
+            <span aria-hidden="true" className="pointer-events-none absolute -top-[0.2em] right-[0.05em] select-none text-[length:clamp(160px,22vw,320px)] font-bold leading-none text-[#cbb8ff]/20">
+              &rdquo;
+            </span>
+            <Label className="text-[#cbb8ff]">✦ The result</Label>
+            <blockquote className="relative m-0 mt-5 max-w-4xl text-[length:clamp(22px,2.8vw,40px)] font-semibold leading-[1.2] tracking-[-0.02em]">
+              &ldquo;{stripLabel(data.result)}&rdquo;
             </blockquote>
-            <div className="cs-quote-brackets cs-qb-right">"</div>
-          </div>
-
-          {/* Metric Dashboard */}
-          <div className="cs-stats-row">
-            {data.stats.map((stat, idx) => (
-              <div key={idx} className="cs-stat-box">
-                <div className="cs-stat-glow" />
-                <span className="cs-stat-number">{stat.value}</span>
-                <span className="cs-stat-label">{stat.label}</span>
-              </div>
-            ))}
-          </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {data.stats.map((st) => (
+                <span key={st.label} className="rounded-full border border-[#cbb8ff]/50 bg-white/5 px-4 py-1.5 text-[13px] font-bold">
+                  <span className="text-[#ddd0ff]">{st.value}</span> <span className="text-white/80">{st.label}</span>
+                </span>
+              ))}
+            </div>
+          </Panel>
         </section>
 
-        {/* Dynamic SEO Keyword Ranking Board (Bespoke HearFon widget) */}
-        {data.keywordRankings && (
-          <section className="cs-keywords-section">
-            <div className="cs-section-header">
-              <span className="cs-section-kicker">SEO DOMINANCE</span>
-              <h2>Keyword Rankings Achieved</h2>
-              <div className="cs-section-line" />
-            </div>
-            <div className="cs-keywords-grid">
-              {data.keywordRankings.map((kw, idx) => (
-                <div key={idx} className="cs-keyword-card">
-                  <div className="cs-keyword-glow" />
-                  <div className="cs-keyword-rank-badge">{kw.ranking}</div>
-                  <h3 className="cs-keyword-title">{kw.keyword}</h3>
-                  <div className="cs-keyword-intent-box">
-                    <span className="cs-keyword-intent-label">Search Intent</span>
-                    <span className="cs-keyword-intent-val">{kw.intent}</span>
+        {/* ── EXTRA DETAILS (only for case studies that have them) ── */}
+        {(data.keywordRankings || data.projectOverview || data.aboutClient || data.servicesList || data.keyResultsList || data.visuals?.palette) && (
+          <section className="mt-[clamp(80px,9vw,130px)]">
+            <Heading kicker="The details">Behind the numbers</Heading>
+            <div className="grid gap-7 md:grid-cols-2">
+              {data.keywordRankings && (
+                <Panel className="bg-white md:col-span-2">
+                  <Label className="text-[#6d28d9]">Keyword rankings</Label>
+                  <div className="mt-5 divide-y-2 divide-[#0b0b0f]/10">
+                    {data.keywordRankings.map((kw) => (
+                      <div key={kw.keyword} className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
+                        <span className="rounded-full bg-[#efe7ff] px-3 py-1 text-[13px] font-bold text-[#6d28d9]">{kw.ranking}</span>
+                        <span className="text-[18px] font-bold">{kw.keyword}</span>
+                        <span className="text-[14px] text-[#4e4e63] sm:ml-auto">{kw.intent}</span>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+                </Panel>
+              )}
 
-        {/* Dynamic Project Overview Board (Bespoke Kovedaa widget) */}
-        {data.projectOverview && (
-          <section className="cs-overview-section">
-            <div className="cs-section-header">
-              <span className="cs-section-kicker">CAMPAIGN METADATA</span>
-              <h2>Project Overview</h2>
-              <div className="cs-section-line" />
-            </div>
-            <div className="cs-overview-matrix">
-              {Object.entries(data.projectOverview).map(([key, val], idx) => (
-                <div key={idx} className="cs-overview-card">
-                  <div className="cs-overview-glow" />
-                  <span className="cs-overview-label">{key}</span>
-                  <span className="cs-overview-value">{val}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+              {data.projectOverview && (
+                <Panel className="bg-white md:col-span-2">
+                  <Label className="text-[#6d28d9]">Project overview</Label>
+                  <dl className="m-0 mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                    {Object.entries(data.projectOverview).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#4e4e63]">{k}</dt>
+                        <dd className="m-0 mt-1 text-[16px] font-bold leading-snug">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Panel>
+              )}
 
-        {/* Bespoke Narrative Content: About, Services, Accomplishments Lists */}
-        {(data.aboutClient || data.servicesList || data.keyResultsList) && (
-          <section className="cs-bespoke-details-section">
-            <div className="cs-bespoke-grid">
               {data.aboutClient && (
-                <div className="cs-bespoke-card cs-about-card">
-                  <div className="cs-bespoke-glow" />
-                  <h3>About the Client</h3>
-                  <p>{data.aboutClient}</p>
-                </div>
+                <Panel className="bg-white">
+                  <Label className="text-[#6d28d9]">About the client</Label>
+                  <p className="mt-4 text-[16px] leading-relaxed text-[#2a2a36]">{data.aboutClient}</p>
+                </Panel>
               )}
 
-              {data.servicesList && (
-                <div className="cs-bespoke-card cs-services-card">
-                  <div className="cs-bespoke-glow" />
-                  <h3>Services Offered</h3>
-                  <ul className="cs-bespoke-list">
-                    {data.servicesList.map((item, idx) => (
-                      <li key={idx}>
-                        <span className="cs-list-icon">✦</span> {item}
+              {(data.servicesList || data.keyResultsList) && (
+                <Panel className="bg-[#efe7ff]">
+                  <Label>{data.servicesList ? "Services offered" : "Key results"}</Label>
+                  <ul className="m-0 mt-4 list-none space-y-2.5 p-0">
+                    {(data.servicesList || data.keyResultsList).map((item) => (
+                      <li key={item} className="flex gap-3 text-[16px] font-medium leading-snug">
+                        <span aria-hidden="true">✦</span>
+                        {item}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Panel>
               )}
 
-              {data.keyResultsList && (
-                <div className="cs-bespoke-card cs-results-list-card">
-                  <div className="cs-bespoke-glow" />
-                  <h3>Key Campaign Accomplishments</h3>
-                  <ul className="cs-bespoke-list">
-                    {data.keyResultsList.map((item, idx) => (
-                      <li key={idx}>
-                        <span className="cs-list-icon">✓</span> {item}
-                      </li>
+              {data.visuals?.palette && (
+                <Panel className="bg-white md:col-span-2">
+                  <Label className="text-[#6d28d9]">Brand palette</Label>
+                  <div className="mt-5 flex flex-wrap gap-4">
+                    {data.visuals.palette.map((c) => (
+                      <div key={c} className="text-center">
+                        <span className="block h-20 w-20 rounded-[16px] ring-1 ring-black/10" style={{ background: c }} />
+                        <span className="mt-2 block text-[12px] font-bold uppercase tracking-[0.08em] text-[#4e4e63]">{c}</span>
+                      </div>
                     ))}
-                  </ul>
-                </div>
+                  </div>
+                </Panel>
               )}
             </div>
           </section>
         )}
 
-        {/* Brand Specific Visual Assets Showcase (If active) */}
-        {data.visuals?.hasVisuals && (
-          <section className="cs-visuals-showcase-section">
-            <div className="cs-section-header">
-              <span className="cs-section-kicker">CREATIVE WORK & BTS</span>
-              <h2>Project Visuals & Branding System</h2>
-              <div className="cs-section-line" />
-            </div>
-
-            <div className="cs-visuals-grid">
-              {/* Colour Palette Box */}
-              {data.visuals.palette && (
-                <div className="cs-visual-card cs-palette-box">
-                  <h4 className="cs-visual-card-title">Brand Color Palette</h4>
-                  <p className="cs-visual-card-subtitle">Establishing consistency and identity depth</p>
-                  <div className="cs-palette-circles">
-                    {data.visuals.palette.map((color, idx) => (
-                      <div key={idx} className="cs-color-circle-wrapper">
-                        <div className="cs-color-circle" style={{ backgroundColor: color }} />
-                        <span className="cs-color-hex">{color}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Scrolling Mockup and BTS Box */}
-              <div className="cs-visual-card cs-mockup-box">
-                <h4 className="cs-visual-card-title">Website Scrolling Video</h4>
-                <div className="cs-mockup-player">
-                  <div className="cs-mockup-dot-bar">
-                    <span className="cs-mockup-dot red" />
-                    <span className="cs-mockup-dot yellow" />
-                    <span className="cs-mockup-dot green" />
-                  </div>
-                  <div className="cs-mockup-video-canvas">
-                    <div className="cs-mockup-video-scroller-placeholder">
-                      <div className="cs-mockup-scroll-element" style={{ backgroundImage: `url(${data.image})` }} />
-                      <div className="cs-video-play-overlay">
-                        <div className="cs-video-play-btn">▶ PLAY PREVIEW</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Creative Shoot & BTS Shoots */}
-              <div className="cs-visual-card cs-grid-visuals-box">
-                <h4 className="cs-visual-card-title">Shoots & BTS (Behind the Scenes)</h4>
-                <div className="cs-shoots-mini-grid">
-                  <div className="cs-shoot-frame">
-                    <img src={data.image} alt="Behind the scenes shoot" />
-                    <span>STUDIO BTS</span>
-                  </div>
-                  <div className="cs-shoot-frame">
-                    <div className="cs-shoot-gradient" />
-                    <span>PRODUCT BRANDING</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Campaign Video Block */}
-              {data.visuals.campaignVideo && (
-                <div className="cs-visual-card cs-campaign-box">
-                  <h4 className="cs-visual-card-title">{data.visuals.campaignVideo}</h4>
-                  <div className="cs-campaign-player">
-                    <div className="cs-play-icon-ring">
-                      <div className="cs-play-triangle" />
-                    </div>
-                    <span>WATCH CAMPAIGN REEL</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* 🌟 Other Client Scroller Section (pinterest dynamic loop feel) 🌟 */}
-        <section className="cs-others-scroller-section">
-          <div className="cs-section-header">
-            <span className="cs-section-kicker">EXPLORE MORE SENSATIONAL WORK</span>
-            <h2>Client Case Studies</h2>
-            <div className="cs-section-line" />
+        {/* ── MORE WORK ── */}
+        <section className="mt-[clamp(80px,9vw,130px)]">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <Heading kicker="Keep scrolling">More stories</Heading>
+            <a href="/case-studies" className="mb-8 text-[13px] font-bold uppercase tracking-[0.14em] text-white no-underline hover:underline">
+              View all →
+            </a>
           </div>
-
-          <div className="cs-scroller-track">
-            {Object.keys(CASE_STUDIES_DATA)
-              .filter((key) => key !== caseId)
-              .map((key) => {
-                const item = CASE_STUDIES_DATA[key];
-                return (
-                  <a href={`/case-study/${key}`} key={key} className="cs-scroller-card">
-                    <div className="cs-scroller-card-img-wrapper">
-                      <img src={item.image} alt={item.client} className="cs-scroller-card-img" />
-                      <div className="cs-scroller-card-overlay" />
-                    </div>
-                    <div className="cs-scroller-card-info">
-                      <span className="cs-scroller-card-cat">{item.category}</span>
-                      <h4 className="cs-scroller-card-title">{item.client}</h4>
-                      <p className="cs-scroller-card-tagline">{item.tagline}</p>
-                      <div className="cs-scroller-card-link">
-                        VIEW BRIEF <span className="cs-scroller-arrow">→</span>
-                      </div>
-                    </div>
-                  </a>
-                );
-              })}
+          <div className="-mx-[clamp(12px,2vw,28px)] flex snap-x gap-5 overflow-x-auto px-[clamp(12px,2vw,28px)] pb-4 pt-1 [scrollbar-width:none]">
+            {others.map((k) => {
+              const item = CASE_STUDIES_DATA[k];
+              return (
+                <a
+                  key={k}
+                  href={`/case-study/${k}`}
+                  className="group w-[clamp(180px,20vw,240px)] shrink-0 snap-start text-[#0b0b0f] no-underline"
+                >
+                  <span className="block aspect-[3/4] overflow-hidden rounded-[18px] bg-[#ddd] transition-transform duration-200 group-hover:-translate-y-1">
+                    <img src={creativeFor(k) || item.image} alt={item.client} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </span>
+                  <span className="mt-3 block text-[17px] font-bold leading-tight text-white">{item.client.split(" — ")[0]}</span>
+                  <span className="block text-[13px] text-white/75">{item.subCategory}</span>
+                </a>
+              );
+            })}
           </div>
         </section>
 
-        {/* Elegant Bottom Footer CTA Block */}
-        <div className="cs-footer-cta">
-          <div className="cs-cta-glow" />
-          <h2>Ready to write your growth story?</h2>
-          <p>Let’s collaborate to build high-performance creative campaigns that demand attention.</p>
-          <a href="/contact" className="cs-cta-button">
-            KICKSTART A PROJECT <span className="cs-cta-arrow">→</span>
+        {/* ── CTA ── */}
+        <div className="mt-[clamp(64px,8vw,110px)] rounded-[28px] bg-[#2e1065] px-6 py-[clamp(40px,5vw,64px)] shadow-[0_24px_48px_-24px_rgba(46,16,101,0.55)] text-center text-white">
+          <h2 className="m-0 text-[length:clamp(28px,3.6vw,48px)] font-bold leading-tight tracking-[-0.02em]">
+            Want results like {name}?
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-[length:clamp(15px,1.3vw,18px)] text-white/90">
+            Let&rsquo;s build creative campaigns that demand attention.
+          </p>
+          <a
+            href="/contact"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[14px] font-bold uppercase tracking-[0.12em] text-[#2e1065] no-underline transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5"
+          >
+            Kickstart a project <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>

@@ -1,0 +1,30 @@
+/*
+  Site-wide typeface: Geom on every element of every page.
+  Kept in /public so it isn't processed by Tailwind/PostCSS. Being an !important declaration inside a
+  cascade layer, it outranks all unlayered font-family rules (including other !important ones and inline
+  styles), so component-level fonts can't override it. Code blocks keep a monospace font.
+*/
+@layer site-font {
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
+    font-family: 'Geom', sans-serif !important;
+  }
+
+  /* Exception: font specimens (e.g. a client's typefaces on /branding) show their own font, set via --specimen-font */
+  [data-specimen],
+  [data-specimen] * {
+    font-family: var(--specimen-font) !important;
+  }
+
+  pre,
+  code,
+  kbd,
+  samp,
+  pre *,
+  code * {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  }
+}

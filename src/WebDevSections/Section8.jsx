@@ -1,221 +1,83 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+// What we deliver, in the style of the hero and "Types of websites we do" (Section5): light lavender section,
+// purple pill kicker, uppercase title with a purple second half, and eight tilted cards all in brand purple #8b5cf6
+// (outlined number pill, bold title, description) laid out as a staggered deck that rises in on scroll.
+const FEATURES = [
+  { title: 'Website Planning & Structure', desc: 'Strategic planning and information architecture that creates intuitive user journeys and clear navigation paths.' },
+  { title: 'UI/UX Design', desc: 'Beautiful, user-centered interfaces that blend aesthetics with functionality for seamless experiences.' },
+  { title: 'Responsive Website Development', desc: 'Fully responsive websites that adapt perfectly to all devices, from mobile to desktop.' },
+  { title: 'Landing Pages for Campaigns', desc: 'High-converting landing pages designed specifically for your marketing campaigns and lead generation.' },
+  { title: 'Content & Messaging', desc: 'Compelling copy and strategic messaging that resonates with your audience and drives action.' },
+  { title: 'SEO-ready Setup', desc: 'Built-in SEO optimization from the ground up to ensure your website ranks well and gets discovered.' },
+  { title: 'Speed & Performance Optimisation', desc: 'Lightning-fast load times and optimized performance for better user experience and conversions.' },
+  { title: 'Ongoing Support', desc: 'Continuous maintenance, updates, and support to keep your website running smoothly and securely.' },
+];
+
+const TILTS = ['-rotate-[3deg]', 'rotate-[2deg]', '-rotate-[2deg]', 'rotate-[3deg]', 'rotate-[2deg]', '-rotate-[3deg]', 'rotate-[3deg]', '-rotate-[2deg]'];
+
+// rise from below into place, one after another (replays each time the deck comes into view)
+const rise = (on, i) => ({
+  translate: on ? '0 0' : '0 120px',
+  opacity: on ? 1 : 0,
+  transition: `translate 800ms cubic-bezier(0.22,1,0.36,1) ${on ? i * 90 : 0}ms, opacity 500ms ease ${on ? i * 90 : 0}ms, transform 300ms`,
+});
 
 const Section8 = () => {
-  const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-  const cardsRef = useRef([]);
-
-  const features = [
-    { title: "Website Planning & Structure", desc: "Strategic planning and information architecture that creates intuitive user journeys and clear navigation paths." },
-    { title: "UI/UX Design", desc: "Beautiful, user-centered interfaces that blend aesthetics with functionality for seamless experiences." },
-    { title: "Responsive Website Development", desc: "Fully responsive websites that adapt perfectly to all devices, from mobile to desktop." },
-    { title: "Landing Pages for Campaigns", desc: "High-converting landing pages designed specifically for your marketing campaigns and lead generation." },
-    { title: "Content & Messaging", desc: "Compelling copy and strategic messaging that resonates with your audience and drives action." },
-    { title: "SEO-ready Setup", desc: "Built-in SEO optimization from the ground up to ensure your website ranks well and gets discovered." },
-    { title: "Speed & Performance Optimisation", desc: "Lightning-fast load times and optimized performance for better user experience and conversions." },
-    { title: "Ongoing Support", desc: "Continuous maintenance, updates, and support to keep your website running smoothly and securely." },
-  ];
-
+  const deckRef = useRef(null);
+  const [on, setOn] = useState(false);
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const headerItems = headerRef.current?.querySelectorAll(".wc8-anim-head");
-      const cards = cardsRef.current.filter(Boolean);
-
-      gsap.set(headerItems, { opacity: 0, y: 28 });
-      gsap.set(cards, { opacity: 0, y: 36, scale: 0.97 });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 72%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      tl.to(headerItems, {
-        opacity: 1,
-        y: 0,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-      }).to(
-        cards,
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.7,
-          stagger: 0.09,
-          ease: "power3.out",
-        },
-        "-=0.3"
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    const el = deckRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOn(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="wc8-section"
-      style={{
-        backgroundColor: "#05081f",
-        backgroundImage: `
-          radial-gradient(circle at 14% 22%, rgba(110, 54, 170, 0.45), transparent 34%),
-          radial-gradient(circle at 16% 38%, rgba(49, 120, 184, 0.25), transparent 30%),
-          repeating-linear-gradient(
-            0deg,
-            transparent 0,
-            transparent 148px,
-            rgba(64, 80, 145, 0.2) 150px,
-            rgba(64, 80, 145, 0.2) 151px
-          ),
-          repeating-linear-gradient(
-            90deg,
-            transparent 0,
-            transparent 148px,
-            rgba(64, 80, 145, 0.2) 150px,
-            rgba(64, 80, 145, 0.2) 151px
-          )
-        `,
-        padding: "84px 6% 96px",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      <div style={{ maxWidth: 1220, margin: "0 auto", position: "relative", zIndex: 1 }}>
-        <div
-          ref={headerRef}
-          className="wc8-header"
-          style={{ textAlign: "center", maxWidth: 860, margin: "0 auto 56px" }}
-        >
-          <p
-            className="wc8-anim-head"
-            style={{
-              margin: "0 0 14px",
-              fontSize: 15,
-              fontWeight: 700,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "rgba(255,255,255,0.82)",
-            }}
-          >
-            Web Development
-          </p>
-          <h2
-            className="wc8-anim-head"
-            style={{
-              margin: "0 0 18px",
-              fontSize: "clamp(32px, 5vw, 64px)",
-              fontWeight: 800,
-              lineHeight: 1.02,
-              color: "#ffffff",
-            }}
-          >
-            Narrate your brand story through the website
+    <section className="relative overflow-hidden bg-[#f3eeff] px-[5vw] py-[clamp(70px,9vw,130px)] text-[#0b0b0f]">
+      <div className="relative mx-auto max-w-[1320px]">
+        <div className="mx-auto max-w-[1100px] text-center">
+          <span className="inline-block rounded-full bg-[#8b5cf6] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">
+            ✦ What we deliver ✦
+          </span>
+          <h2 className="m-0 mt-5 font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+            <span className="block text-[length:clamp(30px,4.6vw,68px)] md:whitespace-nowrap">Narrate your brand story</span>
+            <span className="block text-[length:clamp(30px,4.6vw,68px)] md:whitespace-nowrap text-[#8b5cf6]">through the website</span>
           </h2>
-          <p
-            className="wc8-anim-head"
-            style={{
-              margin: 0,
-              fontSize: "clamp(16px, 1.8vw, 22px)",
-              lineHeight: 1.7,
-              color: "rgba(255,255,255,0.78)",
-            }}
-          >
-            From strategic planning to ongoing support, we deliver comprehensive web solutions that bring your brand story to life and drive meaningful results.
+          <p className="mx-auto mb-0 mt-5 max-w-[720px] text-[length:clamp(16px,1.4vw,20px)] leading-relaxed text-[#4e4e63]">
+            From strategic planning to ongoing support, we deliver comprehensive web solutions that bring your brand story
+            to life and drive meaningful results.
           </p>
         </div>
 
-        <div className="wc8-grid">
-          {features.map((feature, index) => (
-            <article
-              key={feature.title}
-              ref={(el) => {
-                cardsRef.current[index] = el;
-              }}
-              className="wc8-card"
-            >
-              <div className="wc8-card-number">{String(index + 1).padStart(2, "0")}</div>
-              <h3>{feature.title}</h3>
-              <p>{feature.desc}</p>
-            </article>
+        {/* staggered deck: every other column sits lower, cards tilt alternately and straighten on hover */}
+        <div
+          ref={deckRef}
+          className="mt-[clamp(40px,5vw,72px)] grid gap-x-[clamp(14px,1.6vw,24px)] gap-y-[clamp(18px,2.4vw,36px)] sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {FEATURES.map((f, i) => (
+            <div key={f.title} style={rise(on, i)} className={i % 2 ? 'lg:translate-y-[clamp(24px,3vw,48px)]' : ''}>
+              <article
+                className={`flex h-full flex-col rounded-[24px] p-[clamp(20px,2vw,28px)] shadow-[0_22px_44px_-22px_rgba(20,6,50,0.7)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0 max-sm:rotate-0 bg-[#8b5cf6] text-white ${TILTS[i]}`}
+              >
+                <span className="w-fit rounded-full border-2 border-current px-3 py-0.5 text-[13px] font-extrabold tracking-[0.08em] opacity-80">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="m-0 mt-[clamp(28px,3vw,48px)] text-[length:clamp(20px,1.8vw,26px)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+                  {f.title}
+                </h3>
+                <p className="mb-0 mt-3 text-[14.5px] leading-relaxed opacity-85">{f.desc}</p>
+              </article>
+            </div>
           ))}
         </div>
       </div>
-
-      <style>{`
-        .wc8-section,
-        .wc8-section * {
-          font-family: 'Nunito Sans', sans-serif !important;
-        }
-        .wc8-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 22px;
-        }
-        .wc8-card {
-          position: relative;
-          border-radius: 24px;
-          padding: 28px 28px 26px;
-          background:
-            radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px),
-            linear-gradient(135deg, rgba(120, 72, 180, 0.82), rgba(101, 67, 164, 0.82));
-          background-size: 10px 10px, 100% 100%;
-          border: 1px solid rgba(255,255,255,0.1);
-          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-        .wc8-card:hover {
-          transform: translateY(-6px);
-          border-color: rgba(202,255,90,0.28);
-          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
-        }
-        .wc8-card-number {
-          margin-bottom: 16px;
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          color: rgba(202,255,90,0.96);
-        }
-        .wc8-card h3 {
-          margin: 0 0 10px;
-          font-size: clamp(24px, 2.6vw, 36px);
-          line-height: 1.1;
-          font-weight: 800;
-          color: #ffffff;
-        }
-        .wc8-card p {
-          margin: 0;
-          font-size: 16px;
-          line-height: 1.7;
-          color: rgba(255,255,255,0.84);
-          max-width: 34ch;
-        }
-        @media (max-width: 900px) {
-          .wc8-grid {
-            grid-template-columns: 1fr;
-          }
-          .wc8-header {
-            margin-bottom: 34px !important;
-          }
-          .wc8-card {
-            padding: 24px 20px 22px;
-          }
-          .wc8-card h3 {
-            font-size: 26px;
-          }
-          .wc8-card p {
-            font-size: 15px;
-          }
-        }
-      `}</style>
     </section>
   );
 };

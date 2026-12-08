@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import FooterNoise from './FooterNoise';
 import { FiSend, FiCheck, FiArrowUpRight } from 'react-icons/fi';
 import '../home/Home.css';
 
@@ -42,24 +43,138 @@ const footerSections = [
 
 const FooterOnly = () => (
   <footer className="site-footer">
-    <div className="footer-cta">
-      <a href="/" aria-label="Buzziwah home">
-        <img
-          className="footer-logo"
-          src="/logo.webp"
-          alt="Buzziwah"
-          width="150"
-          height="188"
-          style={{ height: 'auto' }}
-        />
-      </a>
-      <div className="footer-cta-text">Ready To Get Started</div>
-      <a className="footer-cta-button" href="/contact">
-        Get Started →
-      </a>
-    </div>
+    {/* "BUZZ • WAHH" text-on-a-path banner (replaces the old logo + "Ready To Get Started" row) */}
+    <FooterNoise />
 
-    <div className="footer-divider" />
+    {/* Links panel: same purple / dark-violet look as the banner above */}
+    <div className="fz-panel">
+    <style>{`
+      .site-footer .fz-panel {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+        border-radius: 28px;
+        overflow: hidden;
+        background: #1b0a3f;
+        color: #fff;
+      }
+
+      .site-footer .fz-panel .footer-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .site-footer .fz-panel .footer-col {
+        padding: 40px 34px 44px !important;
+        border: none !important;
+        border-right: 1.5px solid rgba(173, 250, 59, 0.18) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+
+      .site-footer .fz-panel .footer-col:last-child {
+        border-right: none !important;
+      }
+
+      .site-footer .fz-panel .footer-col h4 {
+        display: inline-block;
+        margin: 0 0 22px !important;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #adfa3b;
+        color: #1b0a3f !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.12em !important;
+        text-transform: uppercase;
+      }
+
+      .site-footer .fz-panel .footer-col ul li {
+        padding: 0 !important;
+        margin: 0 0 12px !important;
+        background: none !important;
+      }
+
+      .site-footer .fz-panel .footer-col ul li::before {
+        display: none !important;
+      }
+
+      .site-footer .fz-panel .footer-col ul li a {
+        color: #ffffff !important;
+        font-size: clamp(16px, 1.25vw, 19px) !important;
+        font-weight: 700 !important;
+        text-decoration: none;
+        background: linear-gradient(#adfa3b, #adfa3b) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.3s ease, color 0.2s !important;
+      }
+
+      .site-footer .fz-panel .footer-col ul li a:hover {
+        color: #adfa3b !important;
+        background-size: 100% 2px;
+      }
+
+      .site-footer .fz-panel .footer-bottom {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px;
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box;
+        margin: 0 !important;
+        padding: 22px 34px !important;
+        background: #8b5cf6;
+        border: none !important;
+      }
+
+      .site-footer .fz-panel .footer-social {
+        width: 44px !important;
+        height: 44px !important;
+        border: none !important;
+        border-radius: 50% !important;
+        background: #1b0a3f !important;
+        color: #adfa3b !important;
+        transition: transform 0.2s ease, background 0.2s !important;
+      }
+
+      .site-footer .fz-panel .footer-social:hover {
+        transform: translateY(-3px) rotate(-8deg) !important;
+        background: #adfa3b !important;
+        color: #1b0a3f !important;
+      }
+
+      .site-footer .fz-panel .footer-copy {
+        color: #1b0a3f !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+
+      @media (max-width: 900px) {
+        .site-footer .fz-panel {
+          border-radius: 20px;
+        }
+
+        .site-footer .fz-panel .footer-grid {
+          grid-template-columns: repeat(2, 1fr) !important;
+        }
+
+        .site-footer .fz-panel .footer-col {
+          padding: 26px 20px 24px !important;
+          border-right: none !important;
+          border-bottom: 1.5px solid rgba(173, 250, 59, 0.18) !important;
+        }
+
+        .site-footer .fz-panel .footer-bottom {
+          flex-direction: column !important;
+          padding: 20px !important;
+        }
+      }
+    `}</style>
     <div className="footer-grid">      {footerSections.map((section) => (
         <div className="footer-col" key={section.title}>
           <h4>{section.title}</h4>
@@ -73,8 +188,6 @@ const FooterOnly = () => (
         </div>
       ))}
     </div>
-
-    <div className="footer-divider" />
 
     <div className="footer-bottom">
       <div className="footer-socials">
@@ -98,6 +211,7 @@ const FooterOnly = () => (
         </a>
       </div>
       <div className="footer-copy">2026 Buzziwah.com | All Rights Reserved</div>
+    </div>
     </div>
   </footer>
 );
@@ -345,12 +459,17 @@ const SharedContactForm = ({ isCareers = false }) => {
 
         .footer-col h4 {
           color: #adfa3b !important;
-          font-size: 12px !important;
-          letter-spacing: 0.2em !important;
+          font-size: 1.15rem !important;
+          letter-spacing: 0.18em !important;
+          font-weight: 800 !important;
+          margin-bottom: 20px !important;
         }
 
         .footer-col ul li a {
-          color: rgba(255, 255, 255, 0.6) !important;
+          color: rgba(255, 255, 255, 0.95) !important;
+          font-size: 1.2rem !important;
+          font-weight: 500 !important;
+          line-height: 1.4 !important;
         }
 
         .footer-col ul li a:hover {
@@ -600,7 +719,8 @@ const SharedContactForm = ({ isCareers = false }) => {
 
 const PageEnding = ({ showContactForm = true, isCareers = false }) => (
   <>
-    {showContactForm ? <SharedContactForm isCareers={isCareers} /> : null}
+    {/* Section: "WE BRING THE BUZZ. YOU GET THE RESULTS." - commented out for now */}
+    {/* {showContactForm ? <SharedContactForm isCareers={isCareers} /> : null} */}
     <FooterOnly />
   </>
 );

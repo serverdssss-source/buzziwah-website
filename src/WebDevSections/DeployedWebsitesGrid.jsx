@@ -1,176 +1,194 @@
-import React from 'react';
+/* eslint-disable react/prop-types */
+import { PillLink } from './ui';
 
 const DeployedWebsitesGrid = () => {
   const deployedSites = [
     {
       name: "Kovedaa",
+      url: "https://kovedaa.com/",
+      image: "/creatives/web/kovedaa-site.webp",
       domain: "Wellness & Ayurvedic Skincare",
       outcome: "Seamless Ecommerce Integration",
       stat: "+240% Order Volume",
-      description: "A gorgeous, high-conversion online store blending holistic Ayurvedic heritage with advanced modern shopping UX.",
-      color: "#adfa3b"
+      description: "A gorgeous, high-conversion online store blending holistic Ayurvedic heritage with advanced modern shopping UX."
     },
     {
       name: "Aanya Hospital",
+      featured: true, // purple card
+      url: "https://aanyahospital.com/",
+      image: "/creatives/web/lg/aanya-web-mockup.webp",
+      pos: "object-[50%_45%]",
       domain: "Healthcare & Patient Services",
       outcome: "Integrated Patient Booking",
       stat: "Instant Appointments",
-      description: "Clean, ultra-secure hospital portal engineered for swift emergency contacts, appointments, and medical service listings.",
-      color: "#7c3aed"
+      description: "Clean, ultra-secure hospital portal engineered for swift emergency contacts, appointments, and medical service listings."
     },
     {
       name: "WMN",
+      url: "https://wmnhealthcareservices.com/",
+      image: "/creatives/web/wmn.webp",
       domain: "Womens Healthcare & Diagnostics",
       outcome: "Interactive Symptom Assessment",
       stat: "1.5M+ Digital Queries",
-      description: "A premium, compassionate digital medical space customized for specialized women's health consulting and virtual check-ins.",
-      color: "#adfa3b"
+      description: "A premium, compassionate digital medical space customized for specialized women's health consulting and virtual check-ins."
     },
     {
       name: "New Samrat Restaurant",
+      url: "https://samratrestaurantsheshadripuram.com/",
+      image: "/creatives/web/samrat.webp",
       domain: "Gastronomy & Online Ordering",
       outcome: "Dynamic Visual Food Menu",
       stat: "3.5x More Deliveries",
-      description: "Slick, responsive digital showcase featuring high-res imagery, table booking workflows, and instant delivery ordering integration.",
-      color: "#7c3aed"
+      description: "Slick, responsive digital showcase featuring high-res imagery, table booking workflows, and instant delivery ordering integration."
     },
     {
       name: "Crime Stoppers",
+      url: "https://crimestopper.in/",
+      image: "/branding/crime-stopper-2.webp",
       domain: "Public Safety & Incident Alerts",
       outcome: "Encrypted Secure Anonymity",
       stat: "Zero-Trace Security",
-      description: "A vital, state-grade emergency and secure anonymous reporting platform built to strict cybersecurity guidelines.",
-      color: "#adfa3b"
+      description: "A vital, state-grade emergency and secure anonymous reporting platform built to strict cybersecurity guidelines."
     },
     {
       name: "SVNI",
+      url: "https://svnps.srividyaniketangroup.com/",
+      image: "/branding/svni-3.webp",
       domain: "Educational Institute Portal",
       outcome: "LMS & Student Enrolment",
       stat: "12,000+ Active Students",
-      description: "Academic powerhouse website organizing course directories, student portals, online registration systems, and curriculum archives.",
-      color: "#7c3aed"
+      description: "Academic powerhouse website organizing course directories, student portals, online registration systems, and curriculum archives."
     },
     {
-      name: "Action Cut Entertainments",
-      domain: "Film, Media & Production Studio",
-      outcome: "Fluid Immersive Video Showreel",
-      stat: "Cinema-Grade Media Hub",
-      description: "A dark-themed portfolio featuring smooth embedded video structures, custom showreels, and dynamic production showcases.",
-      color: "#adfa3b"
+      name: "MR Constructions",
+      featured: true, // purple card
+      url: "https://mrconstruction.in/",
+      image: "/creatives/web/lg/mrc-web-mockup.webp",
+      pos: "object-[50%_25%]",
+      domain: "Construction & Real Estate",
+      outcome: "Project Portfolio & Enquiries",
+      stat: "Lead-Ready Project Showcase",
+      description: "A clean, trustworthy site that showcases completed and ongoing projects and turns visitors into site-visit enquiries."
     }
   ];
 
-  return (
-    <section className="relative overflow-hidden px-6 py-24 sm:px-10 lg:py-28" style={{ background: '#05030d' }}>
-      {/* Background lights */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-[radial-gradient(circle_at_center,rgba(173,250,59,0.03)_0%,transparent_70%)] pointer-events-none" />
+  const Arrow = ({ className = '' }) => (
+    <span
+      aria-hidden="true"
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-[20px] leading-none transition-transform duration-300 group-hover:rotate-45 ${className}`}
+    >
+      ↗
+    </span>
+  );
 
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        {/* Section Header */}
-        <div className="mb-16 text-center md:text-left md:flex justify-between items-end gap-8">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 bg-[#7c3aed]/10 border border-[#7c3aed]/20 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7c3aed] animate-pulse" />
-              <span className="text-[10px] font-mono font-black tracking-widest text-[#7c3aed] uppercase font-bold">DIGITAL PORTFOLIO</span>
-            </div>
-            <h2 className="font-['Montserrat'] text-[clamp(28px,4.5vw,52px)] font-black uppercase text-white leading-tight">
-              Websites that we have <span className="text-[#adfa3b] italic">deployed</span>
+  return (
+    <section className="bg-[#f5f5f3] px-[4vw] py-[clamp(56px,7vw,110px)]">
+      <div className="mx-auto max-w-[1360px] rounded-[clamp(24px,3vw,40px)] bg-[#0b0b0f] p-[clamp(20px,3.4vw,56px)] text-white">
+        {/* header */}
+        <div className="mb-[clamp(28px,3.6vw,52px)] flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div>
+            <span className="text-[12px] font-bold uppercase tracking-[0.16em] text-[#adfa3b]">Digital portfolio</span>
+            <h2 className="m-0 mt-3 text-[length:clamp(30px,4.4vw,64px)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+              Websites that <br className="hidden sm:block" />
+              we&rsquo;ve <span className="text-[#adfa3b]">deployed</span>
             </h2>
-            <p className="mt-4 text-white/50 text-sm sm:text-base leading-relaxed">
-              Crafted to perfection. From responsive layouts to lightning-fast interaction times, we build websites that transform traffic into pure brand trust.
-            </p>
           </div>
-          <div className="mt-6 md:mt-0">
-            <span className="font-mono text-xs text-white/40 tracking-widest bg-white/[0.02] border border-white/5 px-4 py-2 rounded-xl inline-block">
-              TOTAL DEPLOYMENTS: 85+ SITES
-            </span>
-          </div>
+          <p className="m-0 max-w-[380px] text-[15px] leading-relaxed text-white/60 md:text-right">
+            Crafted to perfection. From responsive layouts to lightning-fast interactions, we build websites that turn
+            traffic into brand trust.
+          </p>
         </div>
 
-        {/* Deployed Websites Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          {deployedSites.map((site, idx) => (
-            <div 
-              key={idx}
-              className="rounded-[28px] border border-white/5 bg-gradient-to-b from-white/[0.015] to-white/[0.002] hover:border-white/10 hover:bg-white/[0.02] p-8 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between"
-            >
-              <div>
-                {/* Top Row */}
-                <div className="flex justify-between items-start mb-6">
-                  <span className="text-[28px] font-mono font-black text-white/5">{String(idx + 1).padStart(2, '0')}</span>
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: site.color, boxShadow: `0 0 10px ${site.color}` }} />
+        {/* cards */}
+        <div className="grid gap-[clamp(14px,1.6vw,22px)] sm:grid-cols-2 lg:grid-cols-4">
+          {deployedSites.map((site) => {
+            const { featured } = site;
+            return (
+              <a
+                key={site.name}
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit the ${site.name} website (opens in a new tab)`}
+                className={`group flex flex-col rounded-[22px] no-underline p-[clamp(18px,1.8vw,24px)] transition-colors duration-300 ${
+                  featured ? 'bg-[#8b5cf6]' : 'bg-[#1b1b22] hover:bg-[#8b5cf6]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3
+                    className={`m-0 text-[length:clamp(22px,2vw,30px)] font-extrabold leading-[1.02] tracking-[-0.02em] transition-colors duration-300 ${
+                      featured ? 'text-white' : 'text-[#adfa3b] group-hover:text-white'
+                    }`}
+                  >
+                    {site.name}
+                  </h3>
+                  <Arrow className="border border-white/25 text-white" />
                 </div>
-
-                {/* Body details */}
-                <h3 className="font-['Montserrat'] text-2xl font-black text-white uppercase tracking-tight mb-1 group-hover:text-[#adfa3b] transition-colors">
-                  {site.name}
-                </h3>
-                <span className="text-[10px] font-mono font-bold tracking-wider text-[#adfa3b] uppercase block mb-4">
-                  {site.domain}
-                </span>
-                <p className="text-white/60 text-sm leading-relaxed mb-6 font-normal">
+                <span className="mt-3 block text-[11px] font-bold uppercase tracking-[0.1em] text-white/80">{site.domain}</span>
+                <p className="mb-4 mt-2 text-[13px] leading-relaxed text-white/60 group-hover:text-white/85">
                   {site.description}
                 </p>
-              </div>
-
-              {/* Outcome Badge */}
-              <div className="p-4 rounded-2xl bg-white/[0.015] border border-white/5 mt-auto">
-                <div className="text-[10px] font-mono text-white/40 font-bold uppercase tracking-widest mb-1">
-                  {site.outcome}
-                </div>
-                <div className="text-white text-[15px] font-black font-mono">
+                <span
+                  className={`mb-4 mt-auto inline-flex w-fit rounded-full px-3 py-1 text-[11px] font-bold ${
+                    featured ? 'bg-white/15 text-white' : 'bg-white/[0.07] text-white/80 group-hover:bg-white/15'
+                  }`}
+                >
                   {site.stat}
-                </div>
-              </div>
-            </div>
-          ))}
+                </span>
 
-          {/* Symmetrical CTA Box */}
-          <div className="rounded-[28px] border border-dashed border-[#adfa3b]/20 bg-gradient-to-b from-[#120f03]/30 to-[#030502]/10 p-8 flex flex-col justify-between items-center text-center relative overflow-hidden group">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(173,250,59,0.04)_0%,transparent_70%)] opacity-30 group-hover:opacity-60 transition-opacity duration-500" />
-            <div className="my-auto relative z-10">
-              <span className="text-[32px] block mb-4">✨</span>
-              <h3 className="font-['Montserrat'] text-xl font-black text-white uppercase tracking-tight mb-2">
-                YOUR BRAND HERE
-              </h3>
-              <p className="text-white/50 text-xs leading-relaxed max-w-[200px] mx-auto mb-6">
-                Let’s co-author the perfect digital home for your unique brand story.
-              </p>
-              <a 
-                href="/contact"
-                className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 font-['Montserrat'] text-[10px] font-black uppercase tracking-[0.1em] text-[#05030d] bg-[#adfa3b] hover:bg-white transition-all duration-300"
-              >
-                Launch Now
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#2a2a33]">
+                  {site.image ? (
+                    <img
+                      src={site.image}
+                      alt={`${site.name} website project by Buzziwah`}
+                      loading="lazy"
+                      className={`h-full w-full object-cover ${site.pos || 'object-top'} transition-transform duration-500 group-hover:scale-105`}
+                    />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center bg-[#2a2a33] text-[54px] font-extrabold uppercase tracking-[-0.04em] text-white/20 group-hover:text-[#adfa3b]">
+                      {site.name.split(' ').map((w) => w[0]).join('').slice(0, 3)}
+                    </div>
+                  )}
+                  {featured && (
+                    <Arrow className="absolute bottom-3 left-3 h-12 w-12 bg-[#adfa3b] text-[22px] font-bold text-[#0b0b0f]" />
+                  )}
+                </div>
               </a>
+            );
+          })}
+
+          {/* your brand here */}
+          <a
+            href="/contact"
+            className="group flex flex-col justify-between rounded-[22px] bg-[#adfa3b] p-[clamp(18px,1.8vw,24px)] text-[#0b0b0f] no-underline"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="m-0 text-[length:clamp(22px,2vw,30px)] font-extrabold leading-[1.02] tracking-[-0.02em]">
+                Your brand here
+              </h3>
+              <Arrow className="bg-[#0b0b0f] text-[#adfa3b]" />
             </div>
-          </div>
+            <p className="mb-0 mt-6 text-[14px] leading-relaxed text-[#0b0b0f]/75">
+              Let&rsquo;s co-author the perfect digital home for your brand story.
+            </p>
+            <span className="mt-6 text-[13px] font-extrabold uppercase tracking-[0.12em]">Launch now →</span>
+          </a>
         </div>
 
-        {/* Dynamic High-Impact Case Studies Redirect CTA Banner */}
-        <div className="rounded-[32px] border border-[#adfa3b]/20 bg-gradient-to-r from-[#0d1c07]/80 to-[#020502]/80 p-8 sm:p-12 backdrop-blur-md relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(173,250,59,0.06)_0%,transparent_70%)] pointer-events-none" />
-          <div className="text-center md:text-left relative z-10">
-            <span className="text-[10px] font-mono font-black tracking-[0.2em] text-[#adfa3b] uppercase mb-2 block font-bold">CASE REVIEWS</span>
-            <h3 className="font-['Montserrat'] text-[24px] sm:text-[32px] font-black text-white uppercase tracking-wide mb-3">
-              Explore complete deployed site audits?
+        {/* case studies banner */}
+        <div className="mt-[clamp(20px,2.4vw,32px)] flex flex-col items-start justify-between gap-5 rounded-[22px] border border-white/10 bg-[#1b1b22] p-[clamp(20px,2.6vw,36px)] md:flex-row md:items-center">
+          <div>
+            <h3 className="m-0 text-[length:clamp(20px,2vw,28px)] font-extrabold leading-tight tracking-[-0.02em]">
+              Explore complete deployed site audits
             </h3>
-            <p className="text-white/60 text-sm max-w-lg leading-relaxed">
-              Check out all the custom architectures, performance results, and design structures we implemented.
+            <p className="mb-0 mt-2 max-w-[520px] text-[14px] leading-relaxed text-white/60">
+              Custom architectures, performance results and design structures we implemented.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto relative z-10">
-            <a 
-              href="/case-studies"
-              className="rounded-full px-8 py-3.5 font-['Montserrat'] text-xs font-bold uppercase tracking-[0.08em] text-center text-black transition-all duration-200"
-              style={{ background: '#adfa3b' }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#7c3aed'; e.currentTarget.style.color = '#ffffff'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#adfa3b'; e.currentTarget.style.color = '#000000'; }}
-            >
-              Know More
-            </a>
-          </div>
+          <PillLink href="/case-studies" tone="lime" className="shrink-0 border-[#adfa3b] shadow-none">
+            Know more
+          </PillLink>
         </div>
-
       </div>
     </section>
   );

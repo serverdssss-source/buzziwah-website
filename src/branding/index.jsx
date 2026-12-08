@@ -1,593 +1,642 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import VariableProximity from '../components/VariableProximity';
-import ScrollStack, { ScrollStackItem } from '../components/ScrollStack';
-import Section10 from '../WebDevSections/Section10';
-import { FaPalette, FaRocket, FaLightbulb, FaBox, FaTrophy, FaStar, FaBullseye, FaBook, FaPaintBrush, FaFont, FaImage, FaComments, FaShieldAlt } from 'react-icons/fa';
-import { IoSparkles } from 'react-icons/io5';
-import { MdColorLens } from 'react-icons/md';
-import '../home/Home.css';
-import servicesData from '../servicesData.json';
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from 'react';
+import { FORGET_ADVANCE, FORGET_ANCHORS, FORGET_PATH } from './forgetOutline';
 
-const serviceConfig = servicesData['branding'];
-const Branding = () => {
-  const containerRef = useRef(null);
-  const pages = useMemo(
-    () => [
+// Branding Solutions page. Copy follows the approved content brief:
+// What's a Brand Solution? → What's in a Brand Kit? → Buzziwah Approach → Brands built by Buzziwah → CTA.
+
+// Brands built by Buzziwah: a wide work wall of client brand showcases (Nourishing Bite, Aanya Hospital,
+// Fitness Factory). Each row is 3 columns; items can span columns, stack, or be type/palette/font/social tiles.
+const CR = (n) => `/creatives/web/lg/${n}.webp`;
+const WORK_ROWS = [
+  {
+    title: 'Nourishing Bite',
+    items: [
+      { src: CR('nourishing-bite-1'), name: 'Nourishing Bite' },
+      { src: CR('nourishing-bite-2'), name: 'Nourishing Bite' },
+      { tile: 'type' },
+    ],
+  },
+  {
+    title: 'Aanya Hospital',
+    items: [
+      { src: CR('aanya-building'), name: 'Aanya Hospital', w: 1536, h: 1024, span: 'sm:col-span-3', box: 'aspect-[5/2]', cover: true, pos: '50% 25%' },
+      { src: CR('aanya-case-study'), name: 'Aanya Hospital', w: 1080, h: 1350, box: 'aspect-[3/4]', cover: true },
       {
-        back: null,
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/ANGOLA-ACADEMY-2-1.png',
+        tile: 'palette',
+        tag: 'Healthcare',
+        ink: '#0f5f5e',
+        accent: '#19a5a4',
+        headline: (
+          <>
+            Care with
+            <br />
+            <span style={{ color: '#19a5a4' }}>compassion</span>,
+            <br />
+            every step.
+          </>
+        ),
+        colours: [
+          ['#19a5a4', '#ffffff'],
+          ['#137a79', '#ffffff'],
+          ['#ffffff', '#0b0b0f'],
+        ],
       },
       {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/ANGOLA-ACADEMY-2.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CINIMINI-2.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CINIMINI.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/SVNI-2-1.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/SVNI-3.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRIME-STOPPER-2-1.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRIME-STOPPER-2.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/BODHIABLE-1.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/BODHIABLE.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/HELLO-RAMESH-4.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/HELLO-RAMESH-2.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/KOVEDAA-1.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/KOVEDAA.png',
-        front: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/NKR-2.png',
-      },
-      {
-        back: 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/NKR.png',
-        front: null,
-        cover: true,
+        // logos (empty margins trimmed so both fit shorter) with the brand typefaces underneath
+        stack: [
+          { src: CR('aanya-logos-trim'), name: 'Aanya Hospital', w: 930, h: 981, fill: '#f5ffff', box: 'h-[clamp(200px,20vw,320px)]' },
+          {
+            tile: 'fonts',
+            ink: '#0f5f5e',
+            fonts: [
+              { name: 'Noto Sans', family: "'Noto Sans', sans-serif", use: 'Headings & body' },
+              { name: 'Merriweather', family: "'Merriweather', serif", use: 'Accent & editorial' },
+            ],
+          },
+        ],
       },
     ],
-    []
-  );
+  },
+  {
+    // Fitness Factory story: full-width brand-colour band, text on the right
+    items: [
+      {
+        tile: 'note',
+        span: 'sm:col-span-3',
+        tag: 'Fitness Factory',
+        bg: '#ea5242', // lighter version of the Fitness Factory red #e52713
+        body:
+          'For Fitness Factory, a gym built on hard work, we created a brand with the same energy as the workout floor. Bold type, high-contrast visuals and a voice that pushes you one more rep, so every poster, post and wall feels like a reason to show up.',
+      },
+    ],
+  },
+  {
+    // Fitness Factory social posts floating over the gym photo (full width)
+    items: [
+      {
+        tile: 'social',
+        span: 'sm:col-span-3',
+        bg: CR('ff-bg'),
+        account: 'Fitness Factory',
+        logo: '/creatives/web/lg/ff-logo.png',
+        accent: '#ea5242', // lighter version of the Fitness Factory red #e52713
+        posts: [
+          { img: CR('ff-card'), caption: 'Fitness to enjoy' },
+          {
+            text: 'Strong is built, one rep at a time.',
+            small: 'Fitness to enjoy. A bold, high-energy identity for a gym that lives by its tagline.',
+          },
+          { img: CR('ff-movement'), caption: 'Movement is medicine' },
+        ],
+      },
+    ],
+  },
+  {
+    // MRC Constructions: name band, logo panel, colour strip (one full-width tile)
+    items: [
+      {
+        tile: 'feature',
+        span: 'sm:col-span-3',
+        name: 'MRC Constructions',
+        nameLogo: CR('mrc-full-length'),
+        wordmark: CR('mrc-wordmark-white'),
+        symbol: CR('mrc-symbol-white'),
+        photo: CR('mrc-v2'),
+        colours: [
+          ['#2052a1', '#ffffff'],
+          ['#cca164', '#2c2d3c'],
+          ['#2c2d3c', '#ffffff'],
+        ],
+      },
+    ],
+  },
+];
 
-  const pageRefs = useRef([]);
-  const [flipIndex, setFlipIndex] = useState(pages.length);
-  const [zIndex, setZIndex] = useState(1);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
-
-  const flipRight = () => {
-    let nextIndex = flipIndex;
-    if (nextIndex >= 1) {
-      nextIndex -= 1;
-    } else {
-      nextIndex = pages.length - 1;
-      pageRefs.current.forEach((page) => {
-        if (!page) return;
-        page.classList.remove('flipbk-flip');
-        setTimeout(() => {
-          page.style.zIndex = 'auto';
-        }, 300);
-      });
-      setZIndex(1);
-    }
-
-    const target = pageRefs.current[nextIndex];
-    if (target) {
-      target.classList.add('flipbk-flip');
-      const nextZ = zIndex + 1;
-      target.style.zIndex = nextZ;
-      setZIndex(nextZ);
-    }
-    setFlipIndex(nextIndex);
-  };
-
-  const flipLeft = () => {
-    let nextIndex = flipIndex;
-    if (nextIndex < pages.length) {
-      nextIndex += 1;
-    } else {
-      nextIndex = 1;
-      for (let i = pages.length - 1; i > 0; i -= 1) {
-        const page = pageRefs.current[i];
-        if (!page) continue;
-        page.classList.add('flipbk-flip');
-        page.style.zIndex = pages.length + 1 - i;
-      }
-    }
-
-    const target = pageRefs.current[nextIndex - 1];
-    if (target) {
-      target.classList.remove('flipbk-flip');
-      setTimeout(() => {
-        target.style.zIndex = 'auto';
-      }, 350);
-    }
-    setFlipIndex(nextIndex);
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      flipRight();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <div className="branding-page">
-      <style>{`
-        @keyframes smFloatWobble {
-          0%, 100% {
-            transform: translateY(0) translateX(0) rotate(0deg);
-          }
-          25% {
-            transform: translateY(-10px) translateX(5px) rotate(5deg);
-          }
-          50% {
-            transform: translateY(-5px) translateX(-5px) rotate(-5deg);
-          }
-          75% {
-            transform: translateY(-15px) translateX(3px) rotate(3deg);
-          }
-        }
-      `}</style>
-
-      {/* 🔮 BRANDING SOLUTIONS - FIRST CONTENT SECTION */}
-      <BrandingSolutionsSection />
-
-      <section
-        className="bbbbb-hero-section relative z-[1] -mt-[120px] px-5 pb-8 pt-[140px] text-center sm:px-8 sm:pt-[170px] md:-mt-[200px] md:px-10 md:pb-10 md:pt-[210px] overflow-hidden"
-      >
-        {/* Exact background decorations copied directly from the homepage bbbbb-hero-section */}
-        <div className="bbbbb-bg-decorations">
-          <div className="bbbbb-orb bbbbb-orb-purple" />
-          <div className="bbbbb-orb bbbbb-orb-lime" />
-          <div className="bbbbb-grid-perspective" />
-          
-          <svg className="bbbbb-decor-waves" viewBox="0 0 1440 800" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M-200,600 Q720,-100 1640,600" stroke="rgba(168, 85, 247, 0.16)" strokeWidth="1" strokeDasharray="16 12" />
-            <path d="M-100,200 C300,100 500,400 900,150 C1100,50 1300,300 1600,200" stroke="rgba(168, 85, 247, 0.28)" strokeWidth="1.5" strokeDasharray="8 6" />
-            <path d="M-100,280 C320,180 540,480 940,230 C1140,130 1340,380 1640,280" stroke="rgba(173, 250, 59, 0.18)" strokeWidth="1.2" />
-            <path d="M-50,450 C380,350 480,100 880,300 C1080,400 1280,150 1580,350" stroke="rgba(168, 85, 247, 0.15)" strokeWidth="1" />
-            
-            <circle cx="180" cy="160" r="90" stroke="rgba(168, 85, 247, 0.14)" strokeWidth="1" strokeDasharray="4 4" />
-            <circle cx="180" cy="160" r="130" stroke="rgba(173, 250, 59, 0.1)" strokeWidth="1" />
-            <circle cx="1180" cy="380" r="160" stroke="rgba(168, 85, 247, 0.15)" strokeWidth="1" strokeDasharray="12 6" />
-            <circle cx="1180" cy="380" r="220" stroke="rgba(173, 250, 59, 0.08)" strokeWidth="1" />
-            
-            <path d="M170,160 L190,160 M180,150 L180,170" stroke="rgba(173, 250, 59, 0.35)" strokeWidth="1.5" />
-            <path d="M1170,380 L1190,380 M1180,370 L1180,390" stroke="rgba(168, 85, 247, 0.35)" strokeWidth="1.5" />
-            <polygon points="1220,130 1260,155 1260,205 1220,230 1180,205 1180,155" stroke="rgba(173, 250, 59, 0.14)" strokeWidth="1" strokeDasharray="4 2" />
-            <polygon points="1220,130 1260,155 1260,205 1220,230 1180,205 1180,155" stroke="rgba(173, 250, 59, 0.08)" strokeWidth="4" opacity="0.4" />
-            <polygon points="140,480 170,498 170,532 140,550 110,532 110,498" stroke="rgba(168, 85, 247, 0.15)" strokeWidth="1.2" />
-          </svg>
-
-          {/* Floating high-fidelity green navbar logo shapes */}
-          <img src="/logo.webp" className="bbbbb-bg-logo bbbbb-bg-logo-1" width="300" height="375" style={{ height: 'auto' }} alt="Buzziwah Decorative Logo Left" />
-          <img src="/logo.webp" className="bbbbb-bg-logo bbbbb-bg-logo-2" width="300" height="375" style={{ height: 'auto' }} alt="Buzziwah Decorative Logo Right" />
-
-          {/* Giant middle 3D watermark brand logo */}
-          <img src="/logo.webp" className="bbbbb-bg-logo-3d" width="300" height="375" style={{ height: 'auto' }} alt="Buzziwah Giant 3D Watermark Center" />
-
-          {/* Floating technical plus particles (+) */}
-          <div className="bbbbb-tech-plus bbbbb-tp-1">+</div>
-          <div className="bbbbb-tech-plus bbbbb-tp-2">+</div>
-          <div className="bbbbb-tech-plus bbbbb-tp-3">+</div>
-          <div className="bbbbb-tech-plus bbbbb-tp-4">+</div>
+function WorkTile({ item }) {
+  const span = item.span || '';
+  if (item.stack) {
+    return (
+      <div className={`flex flex-col gap-[clamp(10px,1.2vw,18px)] ${span}`}>
+        {item.stack.map((sub, i) => (
+          <WorkTile key={sub.src || i} item={{ ...sub, inStack: true, grow: i === item.stack.length - 1 }} />
+        ))}
+      </div>
+    );
+  }
+  if (item.tile === 'feature') {
+    // big name on a dark band, then a brand-colour panel with the logo, then the palette as a strip
+    const [primary, , dark] = item.colours.map(([hex]) => hex);
+    return (
+      <div className={`overflow-hidden rounded-[clamp(14px,1.6vw,24px)] ${span}`} style={{ background: dark }}>
+        <div className="flex items-end gap-[clamp(14px,3vw,48px)] px-[clamp(14px,1.6vw,24px)] pb-[clamp(14px,1.8vw,28px)] pt-[clamp(20px,2.8vw,44px)] text-white">
+          {item.nameLogo ? (
+            <img src={item.nameLogo} alt={item.name} width="992" height="82" className="block h-auto w-[min(70%,820px)]" />
+          ) : (
+            <span className="text-[length:clamp(36px,6.4vw,110px)] font-light leading-[0.9] tracking-[-0.05em]">{item.name}</span>
+          )}
         </div>
-
-        {/* Section Header */}
-        <div className="relative z-10 mb-14 text-center px-4">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <FaTrophy className="text-3xl text-[#a855f7]" />
-            <span className="text-[11px] font-mono font-bold px-4 py-2 bg-[#a855f7]/10 text-[#a855f7] rounded-full uppercase tracking-[0.2em] border border-[#a855f7]/20">
-              ✦ PORTFOLIO SHOWCASE ✦
-            </span>
-            <FaStar className="text-3xl text-[#adfa3b]" />
-          </div>
-          <h2 className="font-['Bebas_Neue','Impact',sans-serif] text-[clamp(48px,8vw,96px)] font-black uppercase leading-[0.85] mb-2" style={{
-            color: 'transparent',
-            WebkitTextStroke: '1.5px white',
-            textShadow: '4px 4px 0 rgba(124,58,237,0.4)',
-          }}>
-            BRANDS BUILT
-          </h2>
-          <h2 className="font-['Bebas_Neue','Impact',sans-serif] text-[clamp(48px,8vw,96px)] font-black uppercase leading-[0.85] mb-4" style={{
-            color: '#adfa3b',
-            WebkitTextStroke: '1.5px white',
-            textShadow: '4px 4px 0 rgba(0,0,0,0.5)',
-          }}>
-            BY BUZZIWAH
-          </h2>
-          <p className="mt-4 max-w-xl text-white/50 text-sm sm:text-base leading-relaxed mx-auto">
-            A look at the professional identities, positioning strategies, and design directions we've established for our partners.
-          </p>
+        <div className="relative flex aspect-[16/9] items-center justify-between gap-[clamp(16px,3vw,48px)] overflow-hidden px-[clamp(24px,7vw,120px)] sm:aspect-auto sm:h-[clamp(300px,36vw,553px)]" style={{ background: primary }}>
+          <img src={item.symbol} alt="" aria-hidden="true" width="1200" height="1313" loading="lazy" decoding="async" className="pointer-events-none absolute -right-[8%] top-1/2 h-[150%] w-auto -translate-y-1/2 opacity-[0.12]" />
+          <img src={item.wordmark} alt={`${item.name} logo`} width="1400" height="459" loading="lazy" decoding="async" className="relative block w-[min(34%,400px)]" />
+          {item.photo && (
+            // plain white post-style frame (like the Fitness Factory cards), no header
+            <div className="relative h-[84%] rounded-[clamp(14px,1.4vw,22px)] bg-white p-[clamp(8px,0.8vw,12px)] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)]">
+              <img
+                src={item.photo}
+                alt={`${item.name} brand mockup`}
+                width="1080"
+                height="1350"
+                loading="lazy"
+                decoding="async"
+                className="block aspect-[4/5] h-full w-auto rounded-[clamp(8px,0.8vw,12px)] object-cover"
+              />
+            </div>
+          )}
         </div>
-
-        <div
-          className="relative mx-auto mb-6 h-[420px] w-full max-w-[90%] sm:h-[500px] sm:max-w-[600px] md:h-[600px] md:max-w-[700px]"
-          style={{ perspective: '1200px' }}
-        >
-          {pages.map((page, idx) => (
-            <div
-              className="absolute inset-y-0 right-0 h-full w-1/2 rounded-l-[10px] transition-transform duration-700 ease-in-out [transform-style:preserve-3d]"
-              key={`page-${idx}`}
-              ref={(el) => {
-                pageRefs.current[idx] = el;
-              }}
-              style={{ transformOrigin: 'left' }}
-            >
-              <figure
-                className="absolute inset-0 overflow-hidden bg-white bg-contain bg-no-repeat bg-center [backface-visibility:hidden] rounded-l-[10px] shadow-[-2px_2px_15px_-2px_rgba(0,0,0,0.2)]"
-                style={
-                  page.back
-                    ? { backgroundImage: `url('${page.back}')`, transform: 'rotateY(180deg)' }
-                    : { transform: 'rotateY(180deg)' }
-                }
-              >
-                {page.backBrand && (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#0d0b1a] to-[#1a0f2e] border-r border-[#a855f7]/20">
-                     {page.backBrand.logo ? <img src={page.backBrand.logo} alt={page.backBrand.name} className="max-w-[80%] max-h-[120px] object-contain mb-6 drop-shadow-2xl" /> : <h3 className="text-2xl font-black text-white mb-6 uppercase text-center font-['Montserrat']">{page.backBrand.name}</h3>}
-                     <span className="text-xs font-mono font-bold text-[#adfa3b] uppercase tracking-widest px-4 py-2 border border-[#adfa3b]/30 rounded-full bg-[#adfa3b]/10">{page.backBrand.cat}</span>
-                  </div>
-                )}
-              </figure>
-              {page.cover ? (
-                <figure className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#0d0b1a] to-[#1a0f2e] [backface-visibility:hidden] rounded-r-[10px] shadow-[2px_2px_15px_-2px_rgba(0,0,0,0.2)] text-left px-6 py-8 sm:px-8 sm:py-10 border border-[#a855f7]/20">
-                  <p className="text-xl font-bold tracking-wide text-white sm:text-2xl" style={{ fontFamily: "'Geom', sans-serif", fontWeight: 800 }}>
-                    BUZZIWAH
-                  </p>
-                  <p className="mt-2 text-xs uppercase tracking-[0.28em] text-[#adfa3b]">
-                    Branding
-                  </p>
-                </figure>
-              ) : (
-                <figure
-                  className="absolute inset-0 overflow-hidden bg-white bg-contain bg-no-repeat bg-center [backface-visibility:hidden] rounded-r-[10px] shadow-[2px_2px_15px_-2px_rgba(0,0,0,0.2)]"
-                  style={page.front ? { backgroundImage: `url('${page.front}')` } : undefined}
-                >
-                  {page.frontBrand && (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#0d0b1a] to-[#1a0f2e] border-l border-[#a855f7]/20">
-                       {page.frontBrand.logo ? <img src={page.frontBrand.logo} alt={page.frontBrand.name} className="max-w-[80%] max-h-[120px] object-contain mb-6 drop-shadow-2xl" /> : <h3 className="text-2xl font-black text-white mb-6 uppercase text-center font-['Montserrat']">{page.frontBrand.name}</h3>}
-                       <span className="text-xs font-mono font-bold text-[#a855f7] uppercase tracking-widest px-4 py-2 border border-[#a855f7]/30 rounded-full bg-[#a855f7]/10">{page.frontBrand.cat}</span>
-                    </div>
-                  )}
-                </figure>
-              )}
+        <div className="grid grid-cols-3 gap-[clamp(8px,1vw,14px)] bg-white p-[clamp(10px,1.2vw,18px)]">
+          {item.colours.map(([hex, text]) => (
+            <div key={hex} className="flex h-[clamp(56px,5.5vw,90px)] items-end rounded-[clamp(10px,1vw,14px)] px-[clamp(12px,1.4vw,22px)] pb-[clamp(10px,1.2vw,18px)] text-[length:clamp(11px,1vw,15px)] font-medium" style={{ background: hex, color: text }}>
+              HEX {hex}
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+  if (item.tile === 'social') {
+    // social-post mockups floating over a full-width brand photo
+    return (
+      <div className={`relative overflow-hidden rounded-[clamp(14px,1.6vw,24px)] bg-[#1c1c22] ${span}`}>
+        <img src={item.bg} alt="" width="1366" height="768" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="relative grid grid-cols-1 gap-[clamp(14px,2.6vw,44px)] px-[clamp(20px,7vw,120px)] py-[clamp(32px,6vw,110px)] sm:grid-cols-3">
+          {item.posts.map((post, i) => (
+            <figure key={i} className="m-0 rounded-[clamp(14px,1.4vw,22px)] bg-white p-[clamp(8px,0.8vw,12px)] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)]">
+              <figcaption className="flex items-center px-1 pb-[clamp(6px,0.7vw,10px)] pt-0.5">
+                <img src={item.logo} alt={item.account} width="369" height="96" className="block h-[clamp(18px,1.6vw,26px)] w-auto" />
+              </figcaption>
+              {post.img ? (
+                <img src={post.img} alt={`${item.account} post: ${post.caption}`} width="1080" height="1350" loading="lazy" decoding="async" className="block aspect-[4/5] w-full rounded-[clamp(8px,0.8vw,12px)] object-cover" />
+              ) : (
+                <div className="flex aspect-[4/5] flex-col justify-between rounded-[clamp(8px,0.8vw,12px)] p-[clamp(14px,1.4vw,22px)] text-white" style={{ background: item.accent }}>
+                  <span className="text-[length:clamp(22px,2.3vw,40px)] font-extrabold leading-[1] tracking-[-0.03em]">{post.text}</span>
+                  <span className="border-t border-white/40 pt-[clamp(8px,0.8vw,12px)] text-[length:clamp(11px,0.85vw,13px)] leading-snug text-white/90">{post.small}</span>
+                </div>
+              )}
+            </figure>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (item.tile === 'note') {
+    // a brand-colour story band: small label on the left, one large paragraph on the right
+    return (
+      <div className={`grid gap-[clamp(16px,2vw,32px)] rounded-[clamp(14px,1.6vw,24px)] bg-[#8b5cf6] px-[clamp(18px,1.6vw,28px)] pb-[clamp(36px,5vw,90px)] pt-[clamp(14px,1.4vw,22px)] text-white md:grid-cols-[1fr_1.45fr] ${span}`}
+        style={item.bg ? { background: item.bg } : undefined}
+      >
+        <span className="text-[length:clamp(11px,0.9vw,13px)] font-semibold text-white/75">{item.tag}</span>
+        <p className="m-0 pt-[clamp(6px,1vw,16px)] text-[length:clamp(20px,2.3vw,38px)] font-normal leading-[1.28] tracking-[-0.01em] text-white/90">
+          {item.body}
+        </p>
+      </div>
+    );
+  }
+  if (item.tile === 'fonts') {
+    // a client's typefaces, each set in its own font
+    return (
+      <div className={`flex flex-col justify-center gap-[clamp(14px,1.8vw,26px)] rounded-[clamp(14px,1.6vw,24px)] bg-[#fdfcf8] p-[clamp(18px,2.4vw,36px)] ${item.grow ? 'flex-1' : ''}`} style={{ color: item.ink }}>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Sans:wght@400;700&display=swap"
+        />
+        <span className="text-[length:clamp(11px,0.95vw,14px)] font-bold uppercase tracking-[0.14em] opacity-70">Typography</span>
+        {item.fonts.map((f) => (
+          <div key={f.name} className="flex items-center gap-[clamp(12px,1.4vw,22px)] border-t border-black/10 pt-[clamp(12px,1.4vw,20px)]" data-specimen="" style={{ '--specimen-font': f.family }}>
+            <span className="text-[length:clamp(36px,3.6vw,60px)] font-bold leading-none">Aa</span>
+            <span className="flex flex-col">
+              <span className="text-[length:clamp(18px,1.6vw,26px)] font-bold leading-tight">{f.name}</span>
+              <span className="text-[length:clamp(12px,1vw,15px)] opacity-70">{f.use}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (item.tile === 'type') {
+    // Nourishing Bite tile: cream background + the packaging's caramel and chocolate-brown tones
+    return (
+      <div className="flex min-h-[clamp(260px,30vw,420px)] flex-col justify-between rounded-[clamp(14px,1.6vw,24px)] bg-[#f7f3e8] p-[clamp(20px,3vw,48px)] text-[#5a3a2b]">
+        <span className="self-end rounded-full border border-[#b8743f] px-3 py-1 text-[length:clamp(11px,0.95vw,14px)] font-bold uppercase tracking-[0.14em] text-[#b8743f]">
+          Food &amp; Beverage
+        </span>
+        <span className="text-[length:clamp(32px,3.6vw,64px)] font-extrabold leading-[0.95] tracking-[-0.04em]">
+          Wholesome
+          <br />
+          bites,
+          <br />
+          <span className="text-[#b8743f]">honestly</span> made.
+        </span>
+      </div>
+    );
+  }
+  if (item.tile === 'palette') {
+    // a client's colour palette: stacked rounded bars, hex code bottom-left
+    return (
+      <div className={`flex flex-col gap-[clamp(8px,1vw,14px)] rounded-[clamp(14px,1.6vw,24px)] bg-[#fdfcf8] p-[clamp(16px,2.4vw,36px)] ${span}`}>
+        {item.tag && (
+          <span
+            className="self-end rounded-full border px-3 py-1 text-[length:clamp(11px,0.95vw,14px)] font-bold uppercase tracking-[0.14em]"
+            style={{ borderColor: item.accent, color: item.accent }}
+          >
+            {item.tag}
+          </span>
+        )}
+        {item.headline && (
+          <span
+            className="mb-[clamp(6px,1vw,16px)] mt-[clamp(10px,1.6vw,24px)] text-[length:clamp(28px,3vw,52px)] font-extrabold leading-[0.95] tracking-[-0.04em]"
+            style={{ color: item.ink }}
+          >
+            {item.headline}
+          </span>
+        )}
+        {item.colours.map(([hex, text]) => (
+          <div
+            key={hex}
+            className="flex flex-1 items-end rounded-[clamp(10px,1vw,14px)] px-[clamp(10px,1vw,14px)] pb-[clamp(10px,1vw,14px)] text-[length:clamp(12px,1vw,15px)] font-medium ring-1 ring-black/5"
+            style={{ background: hex, color: text }}
+          >
+            HEX {hex}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`group relative flex ${item.inStack ? 'shrink-0' : 'h-full'} ${item.box || ''} items-center justify-center overflow-hidden rounded-[clamp(14px,1.6vw,24px)] bg-[#e9e7ee] ${span}`}
+      style={item.fill ? { background: item.fill } : undefined}
+    >
+      <img
+        src={item.src}
+        alt={`Brand work by Buzziwah for ${item.name}`}
+        width={item.w || 1080}
+        height={item.h || 1350}
+        loading="lazy"
+        decoding="async"
+        style={item.pos ? { objectPosition: item.pos } : undefined}
+        className={`block transition-transform duration-700 group-hover:scale-[1.03] ${item.cover ? 'h-full w-full object-cover' : item.box ? 'h-full w-auto object-contain' : 'h-auto w-full'}`}
+      />
+      <span className="absolute bottom-[clamp(8px,1.2vw,16px)] left-[clamp(8px,1.2vw,16px)] rounded-full bg-white/90 px-3 py-1 text-[length:clamp(10px,0.9vw,13px)] font-bold text-[#0b0b0f] opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 max-md:opacity-100">
+        {item.name}
+      </span>
+    </div>
+  );
+}
 
-        <div className="flex items-center justify-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={flipLeft}
-            className="inline-flex items-center rounded-full border border-white/40 bg-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:px-6 sm:text-xs"
+const KIT = [
+  ['Brand Strategy', 'Purpose, positioning, voice'],
+  ['Brand Story & Messaging', 'What you say and how you say it'],
+  ['Logo System & Usage Guidelines', 'Primary and secondary logos, and how to use them'],
+  ['Colour Palette & Codes', 'Exact codes for screen and print'],
+  ['Typography & Font System', 'Fonts, sizes and hierarchy'],
+  ['Visual Direction', 'Imagery, style, layouts'],
+  ['Content Tone & Communication Style', 'How the brand sounds everywhere'],
+];
+
+const TICKER = ['Brand strategy', 'Logo systems', 'Colour palettes', 'Typography', 'Brand guidelines', 'Brand voice'];
+
+// lime highlighter swipe behind a word (same as the homepage headings)
+const Mark = ({ children }) => (
+  <mark className="relative whitespace-nowrap bg-transparent text-inherit before:absolute before:-inset-x-[0.06em] before:bottom-[0.06em] before:-z-10 before:h-[0.42em] before:-rotate-[1.5deg] before:rounded-md before:bg-[#adfa3b] before:content-['']">
+    {children}
+  </mark>
+);
+const Spark = () => (
+  <span aria-hidden="true" className="ml-[0.12em] inline-block animate-[spin_6s_linear_infinite] align-top text-[0.6em] text-[#8b5cf6]">✦</span>
+);
+const H2 = ({ children, className = '' }) => (
+  <h2 className={`isolate m-0 text-[length:clamp(40px,5.6vw,88px)] font-extrabold leading-[0.95] tracking-[-0.045em] ${className}`}>{children}</h2>
+);
+
+const Strip = ({ className = '', reverse = false }) => (
+  <div className={`absolute -inset-x-6 py-3 shadow-[0_10px_24px_-14px_rgba(46,16,101,0.6)] ${className}`}>
+    <div className="flex w-max animate-aaaa-scroll whitespace-nowrap" style={reverse ? { animationDirection: 'reverse' } : undefined}>
+      {[0, 1, 2, 3].map((r) =>
+        TICKER.map((t) => (
+          <span key={`${r}-${t}`} className="flex items-center">
+            <span className="mx-6">{t}</span>
+            <span className="text-[#adfa3b]">✦</span>
+          </span>
+        ))
+      )}
+    </div>
+  </div>
+);
+
+// Sheet colours for the brand-kit fan
+const SHEETS = [
+  { bg: '#8b5cf6', fg: 'text-white', sub: 'text-white/80', num: 'text-[#adfa3b]' },
+  { bg: '#adfa3b', fg: 'text-[#0b0b0f]', sub: 'text-[#0b0b0f]/70', num: 'text-[#2e1065]' },
+  { bg: '#ede5ff', fg: 'text-[#0b0b0f]', sub: 'text-[#4e4e63]', num: 'text-[#6d28d9]' },
+  { bg: '#2e1065', fg: 'text-white', sub: 'text-white/75', num: 'text-[#c4b5fd]' },
+  { bg: '#ffffff', fg: 'text-[#0b0b0f]', sub: 'text-[#4e4e63]', num: 'text-[#8b5cf6]' },
+  { bg: '#c4b5fd', fg: 'text-[#0b0b0f]', sub: 'text-[#2e1065]/75', num: 'text-[#2e1065]' },
+  { bg: '#0b0b0f', fg: 'text-white', sub: 'text-white/70', num: 'text-[#adfa3b]' },
+];
+
+const SheetBody = ({ i, title, details }) => {
+  const c = SHEETS[i % SHEETS.length];
+  return (
+    <>
+      <span className={`text-[30px] font-extrabold leading-none tracking-[-0.05em] ${c.num}`}>{String(i + 1).padStart(2, '0')}</span>
+      <h3 className={`m-0 mt-3 text-[17px] font-bold leading-tight ${c.fg}`}>{title}</h3>
+      <p className={`m-0 mt-1.5 text-[13px] leading-snug ${c.sub}`}>{details}</p>
+    </>
+  );
+};
+
+// One big folder; the kit's sheets fan out of it when it scrolls into view
+function KitFolder() {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        setOpen(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.35 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  const mid = (KIT.length - 1) / 2;
+  return (
+    <div ref={ref} className="relative mx-auto max-w-[1100px]">
+      {/* desktop: one natural-size folder, sheets fan out of it */}
+      <div className="relative h-[clamp(520px,46vw,600px)] max-md:hidden">
+        <div className="absolute bottom-0 left-1/2 h-[clamp(220px,19vw,250px)] w-[clamp(260px,22vw,300px)] -translate-x-1/2 [perspective:1000px]">
+          {/* tab + back */}
+          <div className="absolute left-0 top-0 h-[44px] w-[42%] rounded-t-[16px] bg-[#6d28d9]" />
+          <div className="absolute inset-x-0 bottom-0 top-[32px] rounded-[6px_22px_22px_22px] bg-[#6d28d9]" />
+          {/* white sheet always tucked inside */}
+          <div className="absolute inset-x-[8%] top-[44px] h-[46%] rounded-[10px] bg-white shadow-[0_6px_14px_-8px_rgba(0,0,0,0.4)]">
+            <div className="mx-5 mt-4 space-y-2">
+              <div className="h-1.5 w-2/3 rounded-full bg-[#e4dcf7]" />
+              <div className="h-1.5 w-1/2 rounded-full bg-[#ece7f7]" />
+            </div>
+          </div>
+        </div>
+
+        {/* coloured sheets */}
+        {KIT.map(([title, details], i) => {
+          const t = i - mid;
+          const c = SHEETS[i % SHEETS.length];
+          return (
+            <div
+              key={title}
+              className="group absolute bottom-[clamp(90px,8vw,110px)] left-1/2 w-[clamp(140px,13vw,170px)] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.2,0.9,0.3,1.15)]"
+              style={{
+                transform: open
+                  ? `translateX(calc(-50% + ${t} * min(12vw, 152px))) translateY(calc(${-1 * (1 - (t * t) / 16)} * clamp(170px,17vw,230px))) rotate(${t * 6}deg)`
+                  : `translateX(-50%) translateY(10px) rotate(${t * 1.5}deg)`,
+                transitionDelay: open ? `${Math.abs(t) * 80}ms` : '0ms',
+                zIndex: 1 + i,
+              }}
+            >
+              <div
+                className="flex aspect-[3/4] flex-col rounded-[14px] p-4 shadow-[0_18px_34px_-18px_rgba(46,16,101,0.55)] transition-transform duration-300 group-hover:-translate-y-6 group-hover:scale-[1.05]"
+                style={{ background: c.bg }}
+              >
+                <SheetBody i={i} title={title} details={details} />
+              </div>
+            </div>
+          );
+        })}
+
+        {/* front flap, tips open once the sheets are out */}
+        <div className="absolute bottom-0 left-1/2 z-[20] w-[clamp(260px,22vw,300px)] -translate-x-1/2 [perspective:1000px]">
+          <div
+            className="flex h-[clamp(150px,13vw,170px)] origin-bottom flex-col justify-end rounded-[22px] bg-[#8b5cf6] p-6 text-white shadow-[0_-8px_20px_-12px_rgba(0,0,0,0.35)] transition-transform duration-700 ease-out"
+            style={{ transform: open ? 'rotateX(-14deg)' : 'none' }}
           >
-            Prev
-          </button>
-          <button
-            type="button"
-            onClick={flipRight}
-            className="inline-flex items-center rounded-full border border-white/40 bg-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 sm:px-6 sm:text-xs"
-          >
-            Next
-          </button>
+            <span className="text-[21px] font-extrabold leading-tight tracking-[-0.02em]">Your brand kit</span>
+            <p className="m-0 mt-1 text-[13px] font-semibold leading-snug text-white/85">
+              Everything your brand needs to stay <span className="text-[#adfa3b]">consistent</span>, everywhere it appears.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* mobile: stacked sheets on the folder */}
+      <div className="md:hidden">
+        <div className="space-y-3">
+          {KIT.map(([title, details], i) => (
+            <div key={title} className={`rounded-[16px] p-4 ${i % 2 ? 'rotate-[1deg]' : '-rotate-[1deg]'}`} style={{ background: SHEETS[i % SHEETS.length].bg }}>
+              <SheetBody i={i} title={title} details={details} />
+            </div>
+          ))}
+        </div>
+        <div className="relative mt-6 pt-[26px]">
+          <div className="absolute left-0 top-0 h-[34px] w-[40%] rounded-t-[14px] bg-[#6d28d9]" />
+          <div className="relative rounded-[6px_22px_22px_22px] bg-[#8b5cf6] p-6 text-white">
+            <p className="m-0 text-[18px] font-bold leading-snug">
+              Everything your brand needs to stay <span className="text-[#adfa3b]">consistent</span>, everywhere it appears.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Hero word "forget." drawn like an Illustrator path: the outline draws itself, then its anchor points
+// (black dots) and bezier handles (grey lines + hollow diamonds) pop in, like a logo being built.
+const FW_CSS = `
+.fw-path{fill:none;stroke:#0b0b0f;stroke-width:14;stroke-dasharray:1;stroke-dashoffset:1;animation:fw-draw 2s ease-in-out .3s forwards}
+.fw-pt{opacity:0;transform-box:fill-box;transform-origin:center;animation:fw-pop .3s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes fw-draw{to{stroke-dashoffset:0}}
+@keyframes fw-pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fw-path,.fw-pt{animation:none;opacity:1;stroke-dashoffset:0}}
+`;
+
+function OutlinedWord() {
+  const pad = 40;
+  return (
+    <>
+      <span className="sr-only">forget.</span>
+      <style>{FW_CSS}</style>
+      <svg
+        aria-hidden="true"
+        viewBox={`${-pad} -800 ${FORGET_ADVANCE + pad * 2} 1000`}
+        className="inline-block h-[1em] overflow-visible align-[-0.2em]"
+        style={{ width: `${(FORGET_ADVANCE + pad * 2) / 1000}em` }}
+      >
+        <path d={FORGET_PATH} pathLength="1" className="fw-path" />
+        {FORGET_ANCHORS.map(([x, y, handles], i) => (
+          <g key={`${x}-${y}`} className="fw-pt" style={{ animationDelay: `${2 + i * 0.025}s` }}>
+            {handles.map(([hx, hy]) => (
+              <g key={`${hx}-${hy}`}>
+                <line x1={x} y1={y} x2={hx} y2={hy} stroke="#9a9aa6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <rect x={hx - 14} y={hy - 14} width="28" height="28" transform={`rotate(45 ${hx} ${hy})`} fill="#fff" stroke="#6b6b7b" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              </g>
+            ))}
+            <circle cx={x} cy={y} r="26" fill="#0b0b0f" />
+          </g>
+        ))}
+      </svg>
+    </>
+  );
+}
+
+const Branding = () => {
+  const rootRef = useRef(null);
+
+  // light page: dark navbar logo while it sits under the navbar
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => document.body.classList.toggle('nav-on-light', e.isIntersecting), {
+      rootMargin: '0px 0px -90% 0px',
+    });
+    io.observe(rootRef.current);
+    return () => {
+      io.disconnect();
+      document.body.classList.remove('nav-on-light');
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="overflow-hidden bg-[#f5f5f3] font-['Geom','Montserrat',sans-serif] text-[#0b0b0f]">
+      {/* ── HERO ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw] pb-[clamp(40px,5vw,72px)] pt-[clamp(130px,13vw,190px)]">
+        <h1 className="m-0 inline-block -rotate-2 rounded-full bg-[#8b5cf6] px-4 py-1.5 text-[13px] font-bold uppercase tracking-[0.16em] text-white">
+          ✦ Branding Solutions
+        </h1>
+        <p className="relative m-0 mt-6 w-fit text-[length:clamp(32px,6.6vw,100px)] font-extrabold leading-[1] tracking-[-0.05em]">
+          <svg aria-hidden="true" viewBox="0 0 40 40" className="absolute -left-[0.32em] top-[0.12em] w-[0.28em] fill-[#a78bfa] max-sm:-left-[0.1em] max-sm:-top-[0.3em]">
+            <path d="M20 0c2 11 9 18 20 20-11 2-18 9-20 20-2-11-9-18-20-20C11 18 18 11 20 0z" />
+          </svg>
+          <span className="whitespace-nowrap">Brands that people</span>
+          <br />
+          <span className="whitespace-nowrap">
+            can&rsquo;t <OutlinedWord />
+          </span>
+        </p>
+      </section>
+
+      {/* ── STRIPS: two crossing tickers, the back one a darker purple ── */}
+      <div aria-hidden="true" className="relative h-[clamp(120px,11vw,160px)] text-[length:clamp(14px,1.3vw,18px)] font-extrabold uppercase tracking-[0.12em] text-white">
+        <Strip className="top-1/2 z-0 -translate-y-1/2 rotate-[3deg] bg-[#5b21b6] text-white/85" reverse />
+        <Strip className="top-1/2 z-[1] -translate-y-1/2 -rotate-[2.5deg] bg-[#8b5cf6]" />
+      </div>
+
+      {/* ── WHAT'S A BRAND SOLUTION? ── */}
+      <section className="mx-auto grid max-w-[1320px] gap-[clamp(28px,4vw,64px)] px-[5vw] py-[clamp(80px,9vw,130px)] lg:grid-cols-[1fr_1fr]">
+        <H2>
+          What&rsquo;s a brand <Mark>solution</Mark>?<Spark />
+        </H2>
+        <div className="self-end">
+          <p className="m-0 text-[length:clamp(22px,2.2vw,32px)] font-bold leading-[1.2] tracking-[-0.02em]">
+            A brand is not just how it looks. It&rsquo;s how it&rsquo;s understood, remembered, and chosen.
+          </p>
+          <p className="mt-5 max-w-[560px] text-[length:clamp(16px,1.3vw,18px)] leading-relaxed text-[#4e4e63]">
+            A branding solution brings structure to defining what your brand stands for, how it communicates, and how it
+            shows up everywhere. Because without clarity, even good brands get ignored.
+          </p>
         </div>
       </section>
 
-      {/* View All Case Studies Link */}
-      <section className="relative z-[1] px-5 py-16 text-center" style={{ background: 'linear-gradient(180deg, #070312 0%, #0d091e 100%)' }}>
-        <div className="mx-auto max-w-[800px]">
-          <h2 className="text-[clamp(32px,5vw,48px)] font-black text-white mb-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-            Explore Our Brand Stories
-          </h2>
-          <p className="text-white/70 text-lg mb-8">
-            Dive deep into our complete portfolio of branding transformations and success stories.
+      {/* ── WHAT'S IN A BRAND KIT? ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw] pb-[clamp(80px,9vw,130px)]">
+        <div className="mb-[clamp(36px,4vw,56px)] flex flex-wrap items-end justify-between gap-6">
+          <H2>
+            What&rsquo;s in a<br />
+            brand <Mark>kit</Mark>?<Spark />
+          </H2>
+          <p className="m-0 max-w-[380px] text-[length:clamp(16px,1.3vw,19px)] leading-relaxed text-[#4e4e63]">
+            A brand kit is not just a logo file.
+            <br />
+            <span className="font-bold text-[#0b0b0f]">It&rsquo;s the system behind your brand.</span> It includes:
           </p>
+        </div>
+        <KitFolder />
+      </section>
+
+      {/* ── BUZZIWAH APPROACH ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw] pb-[clamp(80px,9vw,130px)]">
+        <div className="relative overflow-hidden rounded-[clamp(24px,3vw,40px)] bg-[#2e1065] px-[clamp(24px,5vw,80px)] py-[clamp(48px,6vw,96px)] text-white">
+          <span className="inline-block -rotate-2 rounded-full bg-[#adfa3b] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[#0b0b0f]">
+            ✦ Buzziwah approach
+          </span>
+          <p className="m-0 mt-6 max-w-[1000px] text-[length:clamp(28px,3.8vw,56px)] font-extrabold leading-[1.08] tracking-[-0.03em]">
+            We don&rsquo;t just make brands look good. We make sure they{' '}
+            <span className="text-[#c4b5fd]">make sense</span>, <span className="text-[#c4b5fd]">connect with people</span>, and{' '}
+            <span className="text-[#c4b5fd]">stay consistent</span> across every touchpoint.
+          </p>
+        </div>
+      </section>
+
+      {/* ── BRANDS BUILT BY BUZZIWAH: heading, then the full-bleed work wall ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw]">
+        <div className="mb-[clamp(36px,4vw,56px)] flex flex-wrap items-end justify-between gap-6">
+          <H2>
+            Brands built
+            <br />
+            by <Mark>Buzziwah</Mark>
+            <Spark />
+          </H2>
           <a
             href="/case-studies"
-            className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-['Montserrat'] text-sm font-bold uppercase tracking-[0.1em] text-white border-2 border-[#adfa3b] bg-[#adfa3b]/10 transition-all duration-300 hover:bg-[#adfa3b] hover:text-[#060811]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0b0b0f] px-6 py-3 text-[15px] font-bold text-white no-underline transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#8b5cf6]"
           >
-            View All Case Studies
-            <span className="text-xl">→</span>
+            Know more <span aria-hidden="true">→</span>
           </a>
         </div>
       </section>
-
-      {/* BRAND KIT & BRANDS GRID */}
-      <BrandKitSection />
-
-
-
-      <section className="faq-showcase">
-        <div className="faq-inner">
-          <div className="faq-header">
-            <div className="faq-title-block">
-              <h2>Any questions?</h2>
+      <div className="flex flex-col gap-[clamp(10px,1.2vw,18px)] px-[clamp(16px,2.4vw,40px)]">
+        {WORK_ROWS.map((row, r) => (
+          <div key={r}>
+            {row.title && (
+              <h3 className="mx-auto mb-[clamp(16px,1.8vw,26px)] mt-[clamp(8px,1.6vw,24px)] block w-fit -rotate-2 rounded-full border-2 border-[#0b0b0f] bg-[#8b5cf6] px-[clamp(16px,1.8vw,26px)] py-[clamp(6px,0.7vw,10px)] text-[length:clamp(18px,2.2vw,32px)] font-extrabold leading-none tracking-[-0.02em] text-white shadow-[4px_4px_0_#0b0b0f]">
+                {row.title}
+              </h3>
+            )}
+            <div className="grid grid-cols-1 gap-[clamp(10px,1.2vw,18px)] sm:grid-cols-3">
+              {row.items.map((item, i) => (
+                <WorkTile key={item.src || `${r}-${i}`} item={item} />
+              ))}
             </div>
-            <p className="faq-intro">
-              Have something on your mind? Whether it’s about our services, process, timelines, or
-              pricing — we’ve answered the most common questions to help you move forward with
-              clarity and confidence.
-            </p>
           </div>
+        ))}
+      </div>
 
-          {(() => {
-            const faqItems = [
-              {
-                question: 'What does a branding project include?',
-                answer:
-                  'A typical branding project includes identity design, visual system, brand guidelines, and messaging support tailored to your goals.',
-              },
-              {
-                question: 'How long does branding take?',
-                answer:
-                  'Timelines depend on scope, but most projects take 3–6 weeks including revisions and final delivery.',
-              },
-              {
-                question: 'Can you refresh an existing brand?',
-                answer:
-                  'Yes. We can evolve your current identity while preserving recognition and improving clarity.',
-              },
-              {
-                question: 'Will I get brand guidelines?',
-                answer:
-                  'Absolutely. We deliver a clear brand guide to ensure consistent use across all platforms.',
-              },
-              {
-                question: 'Do you also handle content for the brand?',
-                answer:
-                  'Yes. We can support copy, social templates, and launch assets as part of the package.',
-              },
-            ];
-
-            return (
-              <div className="faq-grid">
-                {faqItems.map((item, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  return (
-                    <div className={`faq-card${isOpen ? ' open' : ''}`} key={item.question}>
-                      <button
-                        type="button"
-                        className="faq-question"
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        aria-expanded={isOpen}
-                      >
-                        <span>{`${idx + 1}. ${item.question}`}</span>
-                        <span className="faq-arrow">⌄</span>
-                      </button>
-                      <div className="faq-answer">
-                        {item.answer}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })()}
-        </div>
+      {/* ── JUST A FEW: more brands ticker ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw] pb-[clamp(70px,8vw,120px)] pt-[clamp(70px,8vw,120px)] text-center">
+        <span className="inline-block -rotate-2 rounded-full border-2 border-[#0b0b0f] bg-[#8b5cf6] px-[clamp(16px,1.8vw,26px)] py-[clamp(6px,0.7vw,10px)] text-[length:clamp(16px,1.6vw,22px)] font-extrabold leading-none text-white shadow-[4px_4px_0_#0b0b0f]">
+          &hellip;and many more
+        </span>
+        <p className="mx-auto mb-0 mt-[clamp(20px,2.4vw,32px)] max-w-[880px] text-[length:clamp(26px,3.2vw,48px)] font-extrabold leading-[1.05] tracking-[-0.03em]">
+          These are just a few of the brands we&rsquo;ve built.
+        </p>
+        <p className="mx-auto mb-0 mt-4 max-w-[620px] text-[length:clamp(16px,1.3vw,19px)] leading-relaxed text-[#4e4e63]">
+          From food and healthcare to fitness, education, media and retail, there are many more behind these. Yours
+          could be next.
+        </p>
       </section>
 
-      <Section10 />
-
+      {/* ── CTA ── */}
+      <section className="mx-auto max-w-[1320px] px-[5vw] pb-[clamp(80px,9vw,130px)] text-center">
+        <H2 className="mx-auto max-w-[900px]">
+          Let&rsquo;s get your brand <Mark>right</Mark>.<Spark />
+        </H2>
+        <a
+          href="/contact"
+          className="mt-8 inline-flex items-center gap-2 rounded-[14px] border-[2.5px] border-[#0b0b0f] bg-[#8b5cf6] px-7 py-3.5 text-[15px] font-bold text-white no-underline shadow-[5px_5px_0_#0b0b0f] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#0b0b0f] active:translate-x-[3px] active:translate-y-[3px] active:shadow-[2px_2px_0_#0b0b0f]"
+        >
+          Start your brand <span aria-hidden="true">↗</span>
+        </a>
+      </section>
     </div>
   );
 };
-
-/* ═══════════════════════════════════════════════════════
-   🛡️ BRAND SOLUTIONS: DUAL CONCEPT COLUMN PANEL
-═══════════════════════════════════════════════════════ */
-const BrandingSolutionsSection = () => {
-  const containerRef = useRef(null);
-  
-  return (
-    <section ref={containerRef} className="relative overflow-hidden px-6 py-20 sm:px-10 lg:py-28" style={{ 
-      background: 'linear-gradient(180deg, #070312 0%, #0d091e 100%)',
-      paddingTop: 'calc(76px + 3rem)' // Navbar height + extra spacing
-    }}>
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
-        backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(173,250,59,0.15) 0%, transparent 40%), radial-gradient(circle at 20% 80%, rgba(139,92,246,0.15) 0%, transparent 40%)'
-      }} />
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/5 to-transparent" />
-
-      {/* Floating brand icons */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-10">
-        <div className="absolute top-[15%] left-[8%] text-4xl animate-[smFloatWobble_7s_ease-in-out_infinite] text-[#a855f7]">
-          <FaPalette />
-        </div>
-        <div className="absolute top-[60%] right-[12%] text-3xl animate-[smFloatWobble_8s_ease-in-out_infinite_1.5s] text-[#adfa3b]">
-          <IoSparkles />
-        </div>
-        <div className="absolute bottom-[20%] left-[15%] text-2xl animate-[smFloatWobble_6s_ease-in-out_infinite_2s] text-[#a855f7]">
-          <FaBullseye />
-        </div>
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        {/* Section Header with Icon */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <FaPalette className="text-3xl text-[#a855f7]" />
-            <span className="text-[11px] font-mono font-bold px-4 py-2 bg-[#a855f7]/10 text-[#a855f7] rounded-full uppercase tracking-[0.2em] border border-[#a855f7]/20">
-              ✦ BRANDING SOLUTIONS ✦
-            </span>
-            <IoSparkles className="text-3xl text-[#adfa3b]" />
-          </div>
-          <h1 className="font-['Bebas_Neue','Impact',sans-serif] text-[clamp(48px,8vw,96px)] font-black uppercase leading-[0.9] mb-4 text-white">
-            <span className="text-[#a855f7]">BRAND</span> <span className="text-[#adfa3b]">SOLUTIONS</span>
-            <span className="sr-only"> — Branding Agency in Bengaluru</span>
-          </h1>
-          <p className="text-white/60 text-base max-w-2xl mx-auto leading-relaxed">
-            Building brands that resonate, connect, and dominate their markets
-          </p>
-        </div>
-
-        {/* Split Section Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-stretch">
-          
-          {/* Left Card: What's a Brand Solution? */}
-          <div className="rounded-[32px] border border-[#a855f7]/20 bg-gradient-to-br from-[#120e24]/75 to-[#080411]/75 p-8 sm:p-10 backdrop-blur-md relative overflow-hidden flex flex-col justify-between group hover:border-[#a855f7]/40 transition-all duration-500">
-            <div className="absolute -right-20 -top-20 w-64 h-64 bg-[#a855f7]/5 rounded-full blur-3xl pointer-events-none transition-all duration-500 group-hover:bg-[#a855f7]/10" />
-            
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <FaLightbulb className="text-2xl text-[#a855f7]" />
-                <span className="text-[11px] font-mono font-bold px-3 py-1 bg-[#a855f7]/10 text-[#a855f7] rounded-full uppercase tracking-widest">Core Philosophy</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7] animate-pulse" />
-              </div>
-              <h3 className="font-['Montserrat'] text-[clamp(28px,3.5vw,42px)] font-black uppercase text-white leading-tight mb-6 group-hover:text-[#a855f7] transition-colors duration-300">
-                What's a <span className="text-[#a855f7]">Brand Solution?</span>
-              </h3>
-              <p className="text-white/80 text-sm sm:text-base leading-relaxed mb-6 font-medium">
-                A brand is not just how it looks. It’s how it’s understood, remembered, and chosen.
-              </p>
-              <p className="text-white/60 text-xs sm:text-sm leading-relaxed mb-6">
-                A branding solution brings structure to defining what your brand stands for, how it communicates, and how it shows up everywhere. Because without clarity, even good brands get ignored.
-              </p>
-            </div>
-            
-            <div className="border-t border-white/5 pt-6 mt-6 flex items-center justify-between text-[11px] font-mono text-white/40">
-              <span>Fidelity Standard</span>
-              <span>[BUZZIWAH V-01]</span>
-            </div>
-          </div>
-
-          {/* Right Card: Buzziwah Approach */}
-          <div className="rounded-[32px] border border-[#adfa3b]/20 bg-gradient-to-br from-[#12161f]/60 to-[#0c0f16]/60 p-8 sm:p-10 backdrop-blur-md relative overflow-hidden flex flex-col justify-between group shadow-[0_20px_45px_rgba(0,0,0,0.4)] hover:border-[#adfa3b]/40 transition-all duration-500">
-            <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-[#adfa3b]/5 rounded-full blur-3xl pointer-events-none transition-all duration-500 group-hover:bg-[#adfa3b]/10" />
-            
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <FaRocket className="text-2xl text-[#adfa3b]" />
-                <span className="text-[11px] font-mono font-bold px-3 py-1 bg-[#adfa3b]/15 text-[#adfa3b] rounded-full uppercase tracking-widest">Our Methodology</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#adfa3b] animate-ping" />
-              </div>
-              <h3 className="font-['Montserrat'] text-[clamp(28px,3.5vw,42px)] font-black uppercase text-white leading-tight mb-6 group-hover:text-[#adfa3b] transition-colors duration-300">
-                The Buzziwah <span className="text-[#adfa3b]">Approach</span>
-              </h3>
-              <p className="text-white/80 text-sm sm:text-base leading-relaxed mb-6 font-semibold italic">
-                "We don’t just make brands look good."
-              </p>
-              <p className="text-white/60 text-xs sm:text-sm leading-relaxed mb-6">
-                We make sure they make sense, connect deeply with real people, and stay dynamically consistent across every single touchpoint — physical, digital, and virtual.
-              </p>
-            </div>
-
-            <div className="border-t border-white/5 pt-6 mt-6 flex items-center justify-between text-[11px] font-mono text-white/40">
-              <span>Brand Cohesion System</span>
-              <span className="text-[#adfa3b] font-bold">STRICT_RECALL</span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* ═══════════════════════════════════════════════════════
-   ⚡ BRAND KIT BLUEPRINTS SECTION
-═══════════════════════════════════════════════════════ */
-const BrandKitSection = () => {
-  return (
-    <section className="relative overflow-hidden px-6 py-20 sm:px-10 lg:py-24" style={{ background: '#060410' }}>
-      {/* Blueprint Grid lines */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.035]" style={{
-        backgroundImage: 'linear-gradient(rgba(173,250,59,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.1) 1px, transparent 1px)',
-        backgroundSize: '40px 40px'
-      }} />
-      <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-gradient-to-tl from-[#a855f7]/5 to-transparent blur-3xl rounded-full pointer-events-none" />
-
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        {/* Title Block */}
-        <div className="mb-14 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#a855f7] mb-3">✦ BRAND KIT SYSTEM ✦</p>
-          <h2 className="font-['Bebas_Neue','Impact',sans-serif] text-[clamp(56px,10vw,120px)] font-black uppercase leading-[0.85] mb-2" style={{
-            color: 'transparent',
-            WebkitTextStroke: '2px white',
-            textShadow: '6px 6px 0 rgba(124,58,237,0.4)',
-          }}>
-            WHAT'S IN A
-          </h2>
-          <h2 className="font-['Bebas_Neue','Impact',sans-serif] text-[clamp(56px,10vw,120px)] font-black uppercase leading-[0.85] mb-4" style={{
-            color: '#adfa3b',
-            WebkitTextStroke: '2px white',
-            textShadow: '6px 6px 0 rgba(0,0,0,0.5)',
-          }}>
-            BRAND KIT?
-          </h2>
-          <p className="mt-4 max-w-2xl text-white/50 text-sm sm:text-base leading-relaxed mx-auto">
-            A brand kit is not just a logo file. It’s the structured blueprint and ecosystem behind your entire brand presence.
-          </p>
-          <div className="h-[2px] w-24 bg-[#a855f7] mx-auto mt-6 rounded-full" />
-        </div>
-
-        {/* NEW DESIGN - Accordion/Timeline Style */}
-        <div className="space-y-3">
-          {[
-            { num: "01", title: "Brand Strategy", details: "Purpose, market positioning, values, target audiences, and core messaging directions.", IconComponent: FaBullseye },
-            { num: "02", title: "Brand Story & Copy", details: "Elevator pitches, brand stories, communication manuals, and headline rules.", IconComponent: FaBook },
-            { num: "03", title: "Logo System & Guides", details: "Responsive spacing rules, primary & secondary logos, scales, and usage guidelines.", IconComponent: FaPaintBrush },
-            { num: "04", title: "Color Palette & Codes", details: "Exact digital hex codes, RGB, CMYK guidelines, and contrast structures.", IconComponent: MdColorLens },
-            { num: "05", title: "Typography System", details: "Strict font families, scale hierarchies, text alignments, and leading rules.", IconComponent: FaFont },
-            { num: "06", title: "Visual Direction", details: "Imagery directions, asset styles, design layouts, and aesthetic tone.", IconComponent: FaImage },
-            { num: "07", title: "Content Tone", details: "Conversational tones, messaging style rules, and engagement guidelines.", IconComponent: FaComments },
-            { num: "08", title: "Consistency System", details: "Unified frameworks guaranteeing consistent delivery across all channels.", IconComponent: FaShieldAlt }
-          ].map((item, idx) => {
-            const IconComponent = item.IconComponent;
-            const isEven = idx % 2 === 0;
-            return (
-              <div 
-                key={idx} 
-                className="group relative rounded-2xl border border-white/5 bg-gradient-to-r from-white/[0.02] to-white/[0.01] hover:border-[#adfa3b]/30 transition-all duration-300 overflow-hidden"
-              >
-                {/* Hover glow */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#a855f7]/5 to-[#adfa3b]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                
-                <div className="relative z-10 flex items-center gap-6 p-6">
-                  {/* Number Circle */}
-                  <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-[#a855f7]/20 to-[#adfa3b]/20 border border-white/10 flex items-center justify-center">
-                    <span className="font-['Bebas_Neue'] text-2xl font-black" style={{ color: isEven ? '#a855f7' : '#adfa3b' }}>
-                      {item.num}
-                    </span>
-                  </div>
-                  
-                  {/* Icon */}
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#a855f7]/10 to-[#adfa3b]/10 border border-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <IconComponent className="text-xl" style={{ color: isEven ? '#a855f7' : '#adfa3b' }} />
-                  </div>
-                  
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-['Montserrat'] text-base font-extrabold text-white uppercase tracking-wide mb-2 group-hover:text-[#adfa3b] transition-colors duration-200">
-                      {item.title}
-                    </h3>
-                    <p className="text-white/50 text-sm leading-relaxed">
-                      {item.details}
-                    </p>
-                  </div>
-                  
-                  {/* Verified Badge */}
-                  <div className="flex-shrink-0 hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.02] border border-white/5">
-                    <span className="w-2 h-2 rounded-full bg-[#adfa3b] animate-pulse" />
-                    <span className="text-[10px] font-mono text-white/40 tracking-widest uppercase whitespace-nowrap">
-                      Verified
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-
 
 export default Branding;

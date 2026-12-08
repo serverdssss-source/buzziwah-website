@@ -94,19 +94,20 @@ const serviceLinks = [
       </svg>
     ),
   },
-  {
-    title: 'Outdoor Marketing',
-    desc: 'End-to-end real-world visibility',
-    href: '/outdoor-marketing',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="3" width="20" height="12" rx="2" />
-        <line x1="5" y1="15" x2="5" y2="21" />
-        <line x1="19" y1="15" x2="19" y2="21" />
-        <line x1="2" y1="15" x2="22" y2="15" />
-      </svg>
-    ),
-  },
+  // Outdoor Marketing is switched off
+  // {
+  //   title: 'Outdoor Marketing',
+  //   desc: 'End-to-end real-world visibility',
+  //   href: '/outdoor-marketing',
+  //   icon: (
+  //     <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  //       <rect x="2" y="3" width="20" height="12" rx="2" />
+  //       <line x1="5" y1="15" x2="5" y2="21" />
+  //       <line x1="19" y1="15" x2="19" y2="21" />
+  //       <line x1="2" y1="15" x2="22" y2="15" />
+  //     </svg>
+  //   ),
+  // },
 ];
 
 const Navbar = () => {
@@ -127,7 +128,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const setActive = () => {
-      ['#navLinks > li > a', '#mobileLinks > li > a'].forEach((sel) => {
+      ['#navLinks > li > a', '#navLinksR > li > a', '#mobileLinks > li > a'].forEach((sel) => {
         document.querySelectorAll(sel).forEach((a) => {
           const linkPath = new URL(a.href, location.origin).pathname.replace(/\/$/, '');
           if (linkPath && linkPath === path) {
@@ -159,21 +160,11 @@ const Navbar = () => {
       <nav id="navbar" className={scrolled ? 'scrolled' : ''}>
         <div className="nav-backdrop" />
         <div className="nav-inner">
-          <a href="/" className="logo">
-            <img
-              src="/Buzziwah_FInal_Logo_White.webp"
-              alt="Buzziwah"
-              width="180"
-              height="45"
-              style={{ height: 'auto' }}
-            />
-          </a>
-
-          <ul className="nav-links" id="navLinks">
+          {/* left links | centred logo | right links + CTA */}
+          <ul className="nav-links nav-links-left" id="navLinks">
             <li><a href="/">Home</a></li>
             <li><a href="/about">About Us</a></li>
             <li><a href="/case-studies">Case Studies</a></li>
-            <li><a href="/blogs">Blogs</a></li>
             <li
               className={`${servicesActive ? 'active-link' : ''} ${openDropdown === 'services' ? 'open' : ''}`}
               onMouseEnter={() => setOpenDropdown('services')}
@@ -187,40 +178,36 @@ const Navbar = () => {
                 </svg>
               </a>
               <div className="dropdown">
+                <div className="dropdown-side">
+                  <span className="dropdown-kicker">What we do</span>
+                  <strong>Nine services, one crew.</strong>
+                  <span className="dropdown-note">Marketing, creative and performance, all under one roof.</span>
+                  <a href="/services" className="dropdown-all">View all →</a>
+                </div>
                 <div className="dropdown-grid">
                   {serviceLinks.map((item) => (
                     <a className="dropdown-item" href={item.href} key={item.title}>
-                      <div className="dropdown-icon">{item.icon}</div>
-                      <div className="dropdown-copy">
-                        <strong>{item.title}</strong>
-                        <span>{item.desc}</span>
-                      </div>
+                      <strong>{item.title}</strong>
+                      <span>{item.desc}</span>
                     </a>
                   ))}
                 </div>
-                <div className="dropdown-footer">
-                  <span>Full-funnel marketing, creative, and performance in one team.</span>
-                  <a href="/services">View all</a>
-                </div>
               </div>
             </li>
-            <li><a href="/careers">Careers</a></li>
-            <li><a href="/contact">Contact</a></li>
           </ul>
 
+          <a href="/" className="logo">
+            <img src="/buzziwah-logo-nav-color.webp" alt="Buzziwah" width="560" height="144" />
+          </a>
+
           <div className="nav-right">
-            <a href="tel:+919980687439" className="phone-btn" aria-label="Call Buzziwah at +91 99806 87439">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.21 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-              </svg>
-              <span>+91 99806 87439</span>
-            </a>
+            <ul className="nav-links nav-links-right" id="navLinksR">
+              <li><a href="/blogs">Blogs</a></li>
+              <li><a href="/careers">Careers</a></li>
+              <li><a href="/contact">Contact</a></li>
+            </ul>
             <a href="/contact" className="btn-cta">
               Get Started
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
             </a>
             <button
               className={`hamburger ${mobileOpen ? 'open' : ''}`}

@@ -190,7 +190,7 @@ export const SCHEMAS = {
       areaServed: [{ '@type': 'City', name: 'Bengaluru' }, { '@type': 'State', name: 'Karnataka' }, { '@type': 'Country', name: 'India' }],
       sameAs: [
         'https://www.instagram.com/buzziwah',
-        'https://www.linkedin.com/company/buzziwah',
+        'https://www.linkedin.com/showcase/buzziwahofficial/',
         'https://www.youtube.com/@buzziwah',
         'https://facebook.com/share/1GNdsTUeQs',
       ],

@@ -2,3 +2,10 @@ node_modules/
 .vercel
 .aider*
 dist/
+
+# Large originals kept locally only; the site uses optimised copies (keeps Vercel deploys small)
+public/stepney award/
+public/creatives/branding/aanya/SSD_9378.jpg
+public/3d models/macbook pro m4 export.glb
+public/creatives/branding/video production/wmn.mp4
+public/careers.zip

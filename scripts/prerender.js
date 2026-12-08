@@ -37,7 +37,7 @@ const STATIC_PAGES = {
   '/content-solution': 'src/content-solution/index.jsx',
   '/video-production': 'src/video-production/index.jsx',
   '/influencer-marketing': 'src/influencer/index.jsx',
-  '/outdoor-marketing': 'src/outdoor-marketing/index.jsx',
+  // '/outdoor-marketing': 'src/outdoor-marketing/index.jsx', // page switched off (no static HTML, not in sitemap)
   '/case-studies': 'src/case-studies/CaseStudiesList.jsx',
   '/seo-case-studies': 'src/case-studies/SeoCaseStudies.jsx',
   '/contact': 'src/contact/index.jsx',
@@ -69,7 +69,7 @@ function checkAppRoutes() {
 function pageEndingProps(routePath) {
   const isCaseStudy = routePath.startsWith('/case-study/');
   const isBlog = routePath.startsWith('/blog/');
-  if (routePath === '/about' || isCaseStudy) return null;
+  if (isCaseStudy) return null;
   return {
     showContactForm: !['/contact', '/case-studies', '/seo-case-studies'].includes(routePath) && !isBlog,
     isCareers: routePath === '/careers',

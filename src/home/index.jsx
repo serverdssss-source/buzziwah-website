@@ -1,15 +1,20 @@
 import React from 'react';
 import './Home.css';
-import DigitalMarketingSection from './DigitalMarketingSection';
+import FaqChat from './FaqChat';
+import Hero from './Hero';
+import StorySection from './StorySection';
 
+const ArrowJourney = React.lazy(() => import('./ArrowJourney'));
 const UpscaleGrid = React.lazy(() => import('./UpscaleGrid'));
 const ContentSalesSection = React.lazy(() => import('./ContentSalesSection'));
 const ClienteleSection = React.lazy(() => import('./ClienteleSection'));
-const VisibleOnlineSection = React.lazy(() => import('./VisibleOnlineSection'));
-const Section10 = React.lazy(() => import('../WebDevSections/Section10'));
+const VisibleOnlineSection = React.lazy(() => import('./VisibleOnlineSection')); // eslint-disable-line no-unused-vars
+const ReviewsDeck = React.lazy(() => import('./ReviewsDeck'));
+const Section10 = React.lazy(() => import('../WebDevSections/Section10')); // eslint-disable-line no-unused-vars
 const NearbyStudioSection = React.lazy(() => import('./NearbyStudioSection'));
 const StatsSection = React.lazy(() => import('./StatsSection'));
 const ShuffleCards = React.lazy(() => import('./projects'));
+const GrowthSection = React.lazy(() => import('./GrowthSection'));
 const BlogsSection = React.lazy(() => import('./BlogsSection'));
 
 
@@ -39,7 +44,7 @@ const caseStudies = [
     pill: 'Content Marketing',
     title: 'WMN Healthcare',
     tag: 'Premium women and maternal wellness portals, targeted content strategies and digital performance.',
-    url: 'https://wmnhealthcare.com/'
+    url: 'https://wmnhealthcareservices.com/'
   },
   {
     img: 'tentcinema_case.png',
@@ -67,7 +72,6 @@ const caseStudies = [
 // WaterDropletEffect removed — 400ms setInterval was causing constant re-renders (major mobile lag)
 
 const Home = () => {
-  const [openFaqIndex, setOpenFaqIndex] = React.useState(0);
   const [activeCaseIndex, setActiveCaseIndex] = React.useState(0);
   const [isMobile, setIsMobile] = React.useState(() => {
     if (typeof window !== 'undefined') return window.innerWidth < 768;
@@ -75,6 +79,23 @@ const Home = () => {
   });
 
   const activeCase = caseStudies[activeCaseIndex];
+
+  // Flag light sections under the navbar so it can switch to dark logo/icons (see HandsHero.css)
+  React.useEffect(() => {
+    const onLight = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) onLight.add(entry.target);
+        else onLight.delete(entry.target);
+      });
+      document.body.classList.toggle('nav-on-light', onLight.size > 0);
+    }, { rootMargin: '0px 0px -90% 0px' });
+    document.querySelectorAll('.hero, .fur-hero, .hands-hero').forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      document.body.classList.remove('nav-on-light');
+    };
+  }, []);
 
   React.useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
@@ -100,194 +121,40 @@ const Home = () => {
 
   return (
     <div className="bg-black">
-      <div className="scroll-reveal reveal-fade-in">
-        <DigitalMarketingSection />
-      </div>
+      <React.Suspense fallback={null}><ArrowJourney /></React.Suspense>
+      <Hero />
+      <StorySection />
 
-      <div className="scroll-reveal reveal-slide-up">
-        <LazySection><UpscaleGrid /></LazySection>
-      </div>
+      {/* No scroll-reveal wrapper: the services deck is a tall pinned section and the fade kept it invisible (black) */}
+      <LazySection><UpscaleGrid /></LazySection>
 
-      <div className="scroll-reveal reveal-zoom-in">
-        <LazySection><NearbyStudioSection /></LazySection>
-      </div>
+      <LazySection><ClienteleSection /></LazySection>
 
-      <div className="scroll-reveal reveal-slide-right">
+      {/* No scroll-reveal wrapper: its transform would break this section's pinned (sticky) scene */}
+      <LazySection><NearbyStudioSection /></LazySection>
+
+      {/* Behind the Buzz section commented out per request */}
+      {/* <div className="scroll-reveal reveal-slide-right">
         <LazySection><ContentSalesSection /></LazySection>
-      </div>
+      </div> */}
 
       <LazySection><ShuffleCards /></LazySection>
 
-      <section className="growth-section">
-        <div className="growth-inner">
-          <div className="growth-content">
-            <div className="growth-kicker">
-              <span className="growth-kicker-dot" aria-hidden="true" />
-              <span>Driven by Passion. Quality. Dedication.</span>
-            </div>
-            <h2 className="growth-title retro-9">
-              Grow with
-              <span className="growth-title-accent">Buzziwah</span>
-            </h2>
-            <p className="growth-lead">
-              Because “trying” isn’t a growth strategy.
-            </p>
+      <div className="scroll-reveal reveal-fade-in">
+        <LazySection><GrowthSection /></LazySection>
+      </div>
 
-            <div className="growth-cta">
-              <a href="/contact" className="growth-button">
-                Start a Project <span>→</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="growth-cards-grid">
-            <div className="growth-card growth-card-1">
-              <div className="growth-card-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              </div>
-              <div className="growth-card-content">
-                <span className="growth-card-num">01</span>
-                <h3 className="growth-card-title retro-sm">Brand Visibility</h3>
-                <p className="growth-card-desc">Build a presence that stays visible across every digital platform your audience uses.</p>
-              </div>
-            </div>
-
-            <div className="growth-card growth-card-2">
-              <div className="growth-card-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </div>
-              <div className="growth-card-content">
-                <span className="growth-card-num">02</span>
-                <h3 className="growth-card-title retro-sm">Customer Trust</h3>
-                <p className="growth-card-desc">Create authentic connections that turn first-time visitors into loyal customers.</p>
-              </div>
-            </div>
-
-            <div className="growth-card growth-card-3">
-              <div className="growth-card-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </div>
-              <div className="growth-card-content">
-                <span className="growth-card-num">03</span>
-                <h3 className="growth-card-title retro-sm">Smart Growth</h3>
-                <p className="growth-card-desc">Marketing strategies that deliver measurable results and real business growth.</p>
-              </div>
-            </div>
-
-            <div className="growth-card growth-card-4">
-              <div className="growth-card-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              </div>
-              <div className="growth-card-content">
-                <span className="growth-card-num">04</span>
-                <h3 className="growth-card-title font-bold retro-sm">Target Precision</h3>
-                <p className="growth-card-desc">Reach the right people at the right time with data-driven targeting.</p>
-              </div>
-            </div>
-
-            <div className="growth-card growth-card-5">
-              <div className="growth-card-icon-box">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              </div>
-              <div className="growth-card-content">
-                <span className="growth-card-num">05</span>
-                <h3 className="growth-card-title retro-sm">Data Insights</h3>
-                <p className="growth-card-desc">Make informed decisions backed by analytics, metrics, and proven performance data.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      {/* We're Hiring section — hidden for now; the reviews deck takes its place
       <div className="scroll-reveal reveal-fade-in">
         <LazySection><VisibleOnlineSection /></LazySection>
       </div>
+      */}
+      <LazySection><ReviewsDeck /></LazySection>
 
-      <div className="scroll-reveal reveal-slide-up">
-        <LazySection><BlogsSection /></LazySection>
-      </div>
+      {/* No scroll-reveal wrapper: this is a tall pinned section (the fade would keep it hidden) */}
+      <LazySection><BlogsSection /></LazySection>
 
-      <section className="faq-showcase" id="faq">
-        <div className="faq-inner">
-          <div className="faq-header">
-            <div className="faq-title-block">
-              <h2 className="retro-1">Any questions?</h2>
-            </div>
-            <p className="faq-intro">
-              Have something on your mind? Whether it’s about our services, process, timelines, or
-              pricing — we’ve answered the most common questions to help you move forward with
-              clarity and confidence.
-            </p>
-          </div>
-
-          {(() => {
-            const faqItems = [
-              {
-                question: 'What is Buzziwah?',
-                answer:
-                  'Buzziwah is a Bengaluru-based conglomerate specializing in filmmaking, digital marketing, and research. We deliver creative and strategic solutions across three core verticals to help brands and individuals connect meaningfully with their audiences.',
-              },
-              {
-                question: 'What services does Buzziwah offer?',
-                answer:
-                  'Filmmaking: Short films, documentaries, promotional videos, and corporate films. Digital Marketing: Social media management, performance marketing, content creation, branding, and online reputation management. Research & Reach: Data-driven audience analysis, campaign planning, and customized strategies for better outreach.',
-              },
-              {
-                question: 'Who are your clients?',
-                answer:
-                  'We cater to small businesses, multinational corporations, startups, personal branding clients, and large-scale brands across industries.',
-              },
-              {
-                question: 'What makes Buzziwah unique?',
-                answer:
-                  'We combine creativity with strategy to deliver innovative solutions tailored to each project. Our young, dynamic team excels at breaking monotony and crafting imaginative campaigns that resonate deeply with the target audience.',
-              },
-              {
-                question: 'Do you specialize in Kannada film promotions?',
-                answer:
-                  'Yes. Under Sripada Studios Designs, we focus exclusively on Kannada films, handling logo creation, promotional videos, posters, social media management, event coverage, and more to align with filmmakers’ vision and audience.',
-              },
-              {
-                question: 'Can you handle end-to-end digital marketing campaigns?',
-                answer:
-                  'Absolutely. From social media marketing and performance ads to website design and content marketing, we provide end-to-end digital marketing solutions customized to your goals.',
-              },
-              {
-                question: 'How experienced is your team?',
-                answer:
-                  'Our team includes creative writers, editors, filmmakers, and digital marketing professionals with years of experience, all driven by a shared passion for storytelling and impactful campaigns.',
-              },
-              {
-                question: 'Do you have examples of your past work?',
-                answer:
-                  'Yes. We’ve completed 500+ projects for 100+ clients. Check out our portfolio for case studies and success stories that showcase our expertise.',
-              },
-            ];
-
-            return (
-              <div className="faq-grid">
-                {faqItems.map((item, idx) => (
-                  <div className={`faq-card ${openFaqIndex === idx ? 'open' : ''}`} key={item.question}>
-                    <button
-                      className="faq-question"
-                      type="button"
-                      onClick={() => setOpenFaqIndex(openFaqIndex === idx ? -1 : idx)}
-                      aria-expanded={openFaqIndex === idx}
-                    >
-                      <span>{`${idx + 1}. ${item.question}`}</span>
-                      <span className="faq-arrow">⌄</span>
-                    </button>
-                    <div className="faq-answer">{item.answer}</div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
-
-        </div>
-      </section>
-
-      <LazySection><ClienteleSection /></LazySection>
+      <FaqChat />
 
       <section className="home-bottom-megablock relative overflow-hidden">
         {/* High-fidelity background decorations inherited from 'Look what we did' */}
@@ -307,12 +174,16 @@ const Home = () => {
         </div>
 
         <div className="relative z-10">
+          {/* Section: "Best in the market? We'll let the results answer that." - commented out for now
           <div className="scroll-reveal reveal-slide-up">
             <LazySection><StatsSection /></LazySection>
           </div>
+          */}
+          {/* Old "Our Reviews" carousel — replaced by ReviewsDeck (moved up, where We're Hiring was)
           <div className="scroll-reveal reveal-slide-up">
             <LazySection><Section10 /></LazySection>
           </div>
+          */}
         </div>
       </section>
     </div>

@@ -1,1857 +1,788 @@
-import React, { useRef, useState, useEffect } from 'react';
-import VariableProximity from '../components/VariableProximity';
-import '../home/Home.css';
+/* eslint-disable react/prop-types */
+import { useEffect, useId, useRef, useState } from 'react';
 import servicesData from '../servicesData.json';
+import FaqChat from '../home/FaqChat';
+import { ReelVideo, Stat, Work, mediaCls } from '../components/Portfolio';
+import {
+  BrandPage, H1, Lead,
+} from '../components/brand';
+import { CREATIVES as ALL_CREATIVES } from '../creatives';
 
 const serviceConfig = servicesData['social-media'];
 
-/* ══════════════════════════════════════════════════════
-   🎨 INSTAGRAM ICON SVG
-══════════════════════════════════════════════════════ */
-const InstaIcon = ({ size = 64 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-    <defs>
-      <radialGradient id="ig-bg" cx="30%" cy="107%" r="150%">
-        <stop offset="0%" stopColor="#ffd600" />
-        <stop offset="20%" stopColor="#ff7a00" />
-        <stop offset="45%" stopColor="#ff0069" />
-        <stop offset="70%" stopColor="#d300c5" />
-        <stop offset="100%" stopColor="#7638fa" />
-      </radialGradient>
-    </defs>
-    <rect width="48" height="48" rx="12" fill="url(#ig-bg)" />
-    <rect x="13" y="13" width="22" height="22" rx="6" stroke="white" strokeWidth="2.5" fill="none" />
-    <circle cx="24" cy="24" r="5.5" stroke="white" strokeWidth="2.5" fill="none" />
-    <circle cx="33.5" cy="14.5" r="1.8" fill="white" />
-  </svg>
-);
-
-/* ══════════════════════════════════════════════════════
-   📘 FACEBOOK ICON SVG
-══════════════════════════════════════════════════════ */
-const FbIcon = ({ size = 64 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-    <rect width="48" height="48" rx="12" fill="#1877F2" />
-    <path d="M28 10h-4a6 6 0 0 0-6 6v4h-4v6h4v12h6V26h4l1-6h-5v-4a1 1 0 0 1 1-1h4v-5z" fill="white" />
-  </svg>
-);
-
-/* ══════════════════════════════════════════════════════
-   🎵 YOUTUBE ICON
-══════════════════════════════════════════════════════ */
-const YTIcon = ({ size = 36 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-    <rect width="48" height="48" rx="10" fill="#FF0000" />
-    <path d="M38.5 16.5s-.4-2.5-1.5-3.6c-1.4-1.5-3-1.5-3.7-1.6C29 11 24 11 24 11s-5 0-9.3.3c-.7.1-2.3.1-3.7 1.6-1.1 1.1-1.5 3.6-1.5 3.6S9 19.4 9 22.3v2.7c0 2.9.5 5.8.5 5.8s.4 2.5 1.5 3.6c1.4 1.5 3.3 1.4 4.1 1.6C18 36.3 24 36.3 24 36.3s5 0 9.3-.3c.7-.1 2.3-.1 3.7-1.6 1.1-1.1 1.5-3.6 1.5-3.6S39 28.2 39 25.3v-2.7c0-2.9-.5-5.8-.5-5.8z" fill="white" />
-    <path d="M21 28.5v-10l9 5-9 5z" fill="#FF0000" />
-  </svg>
-);
-
-/* ══════════════════════════════════════════════════════
-   🫧 FLOATING SOCIAL ICONS BACKGROUND
-══════════════════════════════════════════════════════ */
-const FloatingSocialIcons = () => {
-  const items = [
-    { icon: <InstaIcon size={40} />, x: '8%', y: '15%', delay: '0s', dur: '7s' },
-    { icon: <FbIcon size={36} />, x: '88%', y: '12%', delay: '1.5s', dur: '8s' },
-    { icon: <YTIcon size={38} />, x: '92%', y: '55%', delay: '2s', dur: '9s' },
-    { icon: <InstaIcon size={28} />, x: '75%', y: '80%', delay: '3s', dur: '7.5s' },
-    { icon: <FbIcon size={30} />, x: '18%', y: '82%', delay: '1.2s', dur: '8.5s' },
-    { icon: <YTIcon size={26} />, x: '50%', y: '8%', delay: '0.4s', dur: '6.5s' },
-    { icon: <InstaIcon size={22} />, x: '60%', y: '90%', delay: '2.8s', dur: '7s' },
-  ];
-  return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
-      {items.map((item, i) => (
-        <div key={i} style={{
-          position: 'absolute',
-          left: item.x,
-          top: item.y,
-          opacity: 0.18,
-          animation: `smFloatWobble ${item.dur} ease-in-out infinite`,
-          animationDelay: item.delay,
-          filter: 'blur(0.5px)',
-        }}>
-          {item.icon}
-        </div>
-      ))}
-      {/* Like hearts floating up */}
-      {[...Array(6)].map((_, i) => (
-        <div key={`heart-${i}`} style={{
-          position: 'absolute',
-          left: `${15 + i * 14}%`,
-          bottom: '-20px',
-          fontSize: '18px',
-          animation: `smHeartFloat ${3 + i * 0.7}s ease-in infinite`,
-          animationDelay: `${i * 1.1}s`,
-          opacity: 0,
-          userSelect: 'none',
-        }}>
-          {['❤️', '🤍', '💜', '💚', '🧡', '💙'][i]}
-        </div>
-      ))}
-    </div>
-  );
-};
-
-
-/* ══════════════════════════════════════════════════════
-   📊 STATS TICKER
-══════════════════════════════════════════════════════ */
-const statItems = [
-  { num: '60+', label: 'Brands Managed' },
-  { num: '200M+', label: 'Views Generated' },
-  { num: '40M+', label: 'Single Reel Views' },
-  { num: '15+', label: 'Viral Reels' },
-  { num: '8K+', label: 'Followers in 25 Days' },
-  { num: '5+', label: 'Years Experience' },
-  { num: '10+', label: 'Platforms Active' },
-  { num: '100%', label: 'Brand Dedicated' },
+const VECTORS = [
+  { num: '01', title: 'Content Planning & Calendar', desc: 'Structured blueprints mapping every post and execution cycle. No guesswork — just a clear roadmap that keeps your brand consistent and active across every platform.', icon: '/social-media/vector_calendar.webp', tags: ['Strategy', 'Planning', 'Execution'] },
+  { num: '02', title: 'Reels, Carousels & Creatives', desc: 'High-retention scroll stoppers custom tailored for each platform. Every frame designed to hold attention, trigger saves, and drive shares.', icon: '/social-media/vector_creatives.webp', tags: ['Reels', 'Design', 'Creatives'] },
+  { num: '03', title: 'Captions & Copywriting', desc: 'Hook-driven text optimized for conversation and conversions. Words that stop the scroll, spark emotion, and move your audience to act.', icon: '/social-media/vector_copywriting.webp', tags: ['Copy', 'Hooks', 'CTA'] },
+  { num: '04', title: 'Posting & Scheduling', desc: 'Precision posting aligned with your peak audience activity cycles. Right content, right time — every single day without fail.', icon: '/social-media/vector_scheduling.webp', tags: ['Scheduling', 'Timing', 'Automation'] },
+  { num: '05', title: 'Community Management', desc: 'Automated & active comment and DM nurturing to scale trust. Every reply, reaction, and conversation is an opportunity to deepen brand loyalty.', icon: '/social-media/vector_community.webp', tags: ['Engagement', 'DMs', 'Trust'] },
+  { num: '06', title: 'Trend-Based Content', desc: 'Agile piggybacking on active memes, audios, and subcultures. We move fast so your brand stays culturally relevant and always in the conversation.', icon: '/social-media/vector_trends.webp', tags: ['Trends', 'Culture', 'Viral'] },
+  { num: '07', title: 'Performance & Insights', desc: "Data-backed reports explaining engagement metrics and growth. Clear numbers that tell the story of what's working and where to push harder.", icon: '/social-media/vector_insights.webp', tags: ['Analytics', 'Reports', 'Growth'] },
+  { num: '08', title: 'Platform Management', desc: "Complete channel oversight on Instagram, YouTube, and beyond. We handle every aspect of your digital presence so you never have to worry about what's going live.", icon: '/social-media/vector_platforms.webp', tags: ['Instagram', 'YouTube', 'LinkedIn'] },
 ];
 
-const StatsTicker = () => (
-  <div style={{
-    background: '#adfa3b',
-    overflow: 'hidden',
-    padding: '12px 0',
-    position: 'relative',
-    zIndex: 10,
-    borderTop: '1px solid rgba(0,0,0,0.1)',
-    borderBottom: '1px solid rgba(0,0,0,0.1)',
-  }}>
-    <div style={{
-      display: 'flex',
-      width: 'max-content',
-      animation: 'smTicker 22s linear infinite',
-    }}>
-      {[...statItems, ...statItems].map((s, i) => (
-        <div key={i} style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          padding: '0 32px',
-          whiteSpace: 'nowrap',
-          fontFamily: "'Bebas Neue', 'Montserrat', sans-serif",
-        }}>
-          <span style={{ fontSize: '22px', fontWeight: 900, color: '#060811', letterSpacing: '0.02em' }}>{s.num}</span>
-          <span style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(0,0,0,0.6)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{s.label}</span>
-          <span style={{ marginLeft: '16px', color: 'rgba(0,0,0,0.3)', fontSize: '20px', fontWeight: 900 }}>✦</span>
-        </div>
-      ))}
-    </div>
-  </div>
-);
+const TENT = [1, 2, 3, 4, 5, 6].map((n) => `/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_${n}.jpg`);
 
-/* ══════════════════════════════════════════════════════
-   🏠 HERO SECTION
-══════════════════════════════════════════════════════ */
-const HeroSection = () => {
-  const containerRef = useRef(null);
-  return (
-    <section ref={containerRef} style={{
-      position: 'relative',
-      background: 'linear-gradient(160deg, #150930 0%, #1e0d45 25%, #0d0820 55%, #060811 100%)',
-      overflow: 'hidden',
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '140px 20px 60px',
-      textAlign: 'center',
-    }}>
-      {/* Purple/lime orbs */}
-      <div style={{ position: 'absolute', top: '-15%', left: '-10%', width: '700px', height: '700px', background: 'radial-gradient(circle, rgba(124,58,237,0.3) 0%, transparent 65%)', borderRadius: '50%', filter: 'blur(60px)', pointerEvents: 'none', zIndex: 0 }} />
-      <div style={{ position: 'absolute', bottom: '-10%', right: '-10%', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(173,250,59,0.15) 0%, transparent 65%)', borderRadius: '50%', filter: 'blur(60px)', pointerEvents: 'none', zIndex: 0 }} />
-      {/* Grid */}
-      <div className="bbbbb-grid-perspective" style={{ zIndex: 0 }} />
-
-      <FloatingSocialIcons />
-
-      {/* Content */}
-      <div style={{ position: 'relative', zIndex: 2, maxWidth: '1000px', width: '100%' }}>
-        {/* Badge */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 16px',
-          borderRadius: '999px',
-          background: 'rgba(173,250,59,0.08)',
-          border: '1px solid rgba(173,250,59,0.2)',
-          fontFamily: "'Montserrat', sans-serif",
-          fontSize: '10px',
-          fontWeight: 800,
-          color: '#adfa3b',
-          letterSpacing: '0.2em',
-          textTransform: 'uppercase',
-          marginBottom: '24px',
-        }}>
-          <span>✦</span> {serviceConfig.badge} <span>✦</span>
-        </div>
-
-        {/* Hero headline with icons */}
-        <h1 style={{
-          margin: '0 0 24px',
-          display: 'inline-flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: '20px',
-          fontFamily: "'Montserrat', sans-serif",
-          fontSize: 'clamp(34px, 6vw, 72px)',
-          fontWeight: 900,
-          textTransform: 'uppercase',
-          letterSpacing: '-0.04em',
-          lineHeight: 0.98,
-          color: '#ffffff',
-          flexWrap: 'wrap',
-          justifyContent: 'center',
-        }}>
-
-          <span>Social Media Marketing</span>
-          <span className="sr-only"> Agency in Bengaluru</span>
-
-        </h1>
-
-        {/* Subtitle */}
-        <p style={{
-          fontFamily: "'Nunito Sans', sans-serif",
-          fontSize: 'clamp(14px, 1.8vw, 18px)',
-          color: 'rgba(255,255,255,0.65)',
-          maxWidth: '580px',
-          margin: '20px auto 32px',
-          lineHeight: 1.65,
-          fontWeight: 500,
-        }}>
-          {serviceConfig.subtitle}
-        </p>
-
-        {/* Platform pills */}
-        <div style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '10px',
-          justifyContent: 'center',
-          marginBottom: '36px',
-        }}>
-          {[
-            { label: 'YouTube', color: '#FF0000', bg: 'rgba(255,0,0,0.1)' },
-            { label: 'LinkedIn', color: '#0A66C2', bg: 'rgba(10,102,194,0.1)' },
-            { label: 'X / Twitter', color: '#aaa', bg: 'rgba(170,170,170,0.1)' },
-          ].map(p => (
-            <div key={p.label} className="smm-platform-pill" style={{ background: p.bg, color: p.color, borderColor: `${p.color}30` }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: p.color, display: 'inline-block', flexShrink: 0 }} />
-              {p.label}
-            </div>
-          ))}
-        </div>
-
-        {/* CTA Buttons */}
-        <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '28px' }}>
-          <a href="/contact" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            padding: '14px 32px', borderRadius: '999px',
-            background: '#adfa3b', color: '#060811',
-            fontFamily: "'Montserrat', sans-serif", fontSize: '12px', fontWeight: 900,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            textDecoration: 'none', transition: 'all 0.25s ease',
-            boxShadow: '0 8px 30px rgba(173,250,59,0.3)',
-          }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#7c3aed'; e.currentTarget.style.color = 'white'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = '#adfa3b'; e.currentTarget.style.color = '#060811'; }}
-          >
-            GET STARTED ✦
-          </a>
-          <a href="/case-studies" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            padding: '13px 28px', borderRadius: '999px',
-            background: 'transparent', color: 'white',
-            border: '2px solid rgba(255,255,255,0.2)',
-            fontFamily: "'Montserrat', sans-serif", fontSize: '12px', fontWeight: 800,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            textDecoration: 'none', transition: 'all 0.25s ease',
-          }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#adfa3b'; e.currentTarget.style.color = '#adfa3b'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.color = 'white'; }}
-          >
-            SEE OUR WORK →
-          </a>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div style={{
-        position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
-        opacity: 0.4, zIndex: 3, animation: 'scrollBounce 2s ease-in-out infinite',
-      }}>
-        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '9px', letterSpacing: '0.15em', color: 'white', textTransform: 'uppercase' }}>Scroll</span>
-        <div style={{ width: '1px', height: '32px', background: 'linear-gradient(to bottom, rgba(255,255,255,0.6), transparent)' }} />
-      </div>
-    </section>
-  );
-};
-
-/* ══════════════════════════════════════════════════════
-   📱 PHONE MOCKS — Instagram / Stories / Reels
-══════════════════════════════════════════════════════ */
-const igImages = [
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-12.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-19.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-18.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-17.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-14.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-13.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/CRISPY-VADA-15.png',
+const CASES = [
+  { title: 'WMN Doctors', image: '/creatives/hero/wmn.webp', metric: '+2.4M Views', tag: 'Healthcare', strategy: 'Strategic medical infotainment loops.' },
+  { title: 'Tent Cinema', image: '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_1.jpg', metric: '+65K Followers', tag: 'Entertainment', strategy: 'Cinematic student-actor journeys.' },
+  { title: 'Kovedaa', image: '/case-studies/thumbs/kovedaa.webp', metric: '+450K Reach', tag: 'Ayurveda', strategy: 'Modernizing traditional wellness content.' },
 ];
 
-const IgPhone = () => {
-  const [current, setCurrent] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => { setCurrent((i) => (i + 1) % igImages.length); }, 2000);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <div className="mx-auto flex h-[520px] w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-[36px] border-[10px] border-[#333] bg-white shadow-[0_15px_30px_rgba(0,0,0,0.4)] lg:mx-0" style={{ margin: '0 auto' }}>
-      <div className="flex h-11 items-center justify-between px-4">
-        <div className="h-7 w-7 rounded-full bg-[#333]" />
-        <div className="h-1 w-1 rounded-full bg-[#333] shadow-[0_6px_0_#333,0_12px_0_#333]" />
-      </div>
-      <div className="relative flex-1 overflow-hidden">
-        <div className="flex h-full transition-transform duration-300 ease-in-out" style={{ transform: `translateX(${-current * 100}%)` }}>
-          {igImages.map((src, i) => (<img key={i} src={src} alt={`slide ${i}`} className="min-w-full object-cover" />))}
-        </div>
-        <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5">
-          {igImages.map((_, i) => (
-            <span key={i} onClick={() => setCurrent(i)} className={`h-2 w-2 cursor-pointer rounded-full ${i === current ? 'bg-white' : 'bg-white/50'}`} />
-          ))}
-        </div>
-      </div>
-      <div className="flex h-11 items-center justify-between px-3">
-        <div className="flex gap-4">
-          <img src="https://img.icons8.com/fluency/48/like.png" alt="like" className="h-7 w-7" />
-          <img src="https://img.icons8.com/ios/50/speech-bubble--v1.png" alt="comment" className="h-7 w-7" />
-          <img src="https://img.icons8.com/ios/50/paper-plane.png" alt="share" className="h-7 w-7" />
-        </div>
-        <img src="https://img.icons8.com/ios-filled/50/bookmark-ribbon.png" alt="save" className="h-7 w-7" />
-      </div>
-      <div className="flex flex-col gap-1 px-4 py-2">
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] font-semibold text-[#333]">buzziwah</span>
-          <img src="https://img.icons8.com/color/48/verified-badge.png" alt="verified" className="h-[14px] w-[14px]" />
-        </div>
-        <div className="h-2 w-3/4 rounded bg-gray-200" />
-        <div className="h-2 w-1/2 rounded bg-gray-200" />
-      </div>
-    </div>
-  );
-};
-
-const sssImages = [
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Bodhiable_Story-1-1.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/01-2.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Fitness-Factory-1.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Story_01-1.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/End-Card-2.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/story-1.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/WMN_Story-1.png',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/FRY_S-STORIES.png',
-];
-
-const StoryPhone = () => {
-  const [current, setCurrent] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => { setCurrent((i) => (i + 1) % sssImages.length); }, 1500);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <div className="mx-auto relative h-[480px] w-[260px] flex-shrink-0 overflow-hidden rounded-[36px] border-[10px] border-[#333] bg-white shadow-[0_15px_30px_rgba(0,0,0,0.4)] lg:mx-0" style={{ margin: '0 auto' }}>
-      <div className="absolute left-2 right-2 top-2 z-20 flex gap-1">
-        {sssImages.map((_, i) => (
-          <div key={i} className="flex-1 overflow-hidden rounded bg-white/40">
-            <div className="h-[3px] bg-white" style={{ width: i < current ? '100%' : i === current ? '100%' : '0%', transition: i === current ? 'width 1.5s linear' : 'none' }} />
-          </div>
-        ))}
-      </div>
-      <div className="flex h-full transition-transform duration-400 ease-in-out" style={{ transform: `translateX(${-current * 100}%)` }}>
-        {sssImages.map((src, i) => (<img key={i} src={src} alt={`story ${i}`} className="min-w-full object-cover" />))}
-      </div>
-    </div>
-  );
-};
-
-const reelVideos = [
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/ﬁtness-fitnessmotivation-bangaloregyms-southbangalore-isrolayout.mp4',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/In-Frame-@diyapalakkal.official.mp4',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Samrat-food.mp4.mp4',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/prasanth.mp4.mp4',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Deepthi.mp4.mp4',
-  'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Copper-Edge.mp4.mp4',
-];
-
-const ReelPhone = () => {
-  const [current, setCurrent] = useState(0);
-  const videoRefs = useRef([]);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (videoRefs.current[current]) videoRefs.current[current].pause();
-      setCurrent((i) => {
-        const next = (i + 1) % reelVideos.length;
-        setTimeout(() => { if (videoRefs.current[next]) videoRefs.current[next].play(); }, 50);
-        return next;
-      });
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [current]);
-  return (
-    <div className="mx-auto relative h-[480px] w-[260px] flex-shrink-0 overflow-hidden rounded-[36px] border-[10px] border-[#333] bg-black shadow-[0_15px_30px_rgba(0,0,0,0.4)] lg:mx-0" style={{ margin: '0 auto' }}>
-      <div className="absolute left-1/2 top-0 z-10 h-[18px] w-[100px] -translate-x-1/2 rounded-b-[12px] bg-[#333]" />
-      <div className="absolute bottom-2 left-1/2 z-10 h-1 w-20 -translate-x-1/2 rounded bg-[#333]" />
-      <div className="absolute left-2 right-2 top-6 z-20 flex gap-1">
-        {reelVideos.map((_, i) => (
-          <div key={i} className="flex-1 overflow-hidden rounded bg-white/40">
-            <div className="h-[3px] bg-white" style={{ width: i < current ? '100%' : '0%', transition: i === current ? 'width 5s linear' : 'none' }} />
-          </div>
-        ))}
-      </div>
-      <div className="flex h-full transition-transform duration-500 ease-in-out" style={{ transform: `translateX(${-current * 100}%)` }}>
-        {reelVideos.map((src, i) => (
-          <video key={i} ref={(el) => (videoRefs.current[i] = el)} src={src} autoPlay muted loop playsInline className="min-w-full object-cover" />
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/* ══════════════════════════════════════════════════════
-   📸 SECTION 4 — Portfolio grid
-══════════════════════════════════════════════════════ */
-
-
-/* ══════════════════════════════════════════════════════
-   📷 SECTION 5 — Instagram Carousel Strategy
-══════════════════════════════════════════════════════ */
-const strategyCards = [
-  { heading: 'Narrative-First Approach', text: 'We take a narrative-first approach, shaping your brand story from idea to execution—crafting slides that connect deeply and drive engagement.' },
-  { heading: 'SEO-Driven Asset Structuring', text: 'We ensure every asset is SEO-optimized—embedding keywords like "Instagram poster design" and "visual marketing strategy" into file names, alt-text, and metadata.' },
-  { heading: 'Consistent Brand Identity', text: "We apply your brand's logo, colors, and fonts consistently across campaigns, building stronger brand recognition and trust." },
-  { heading: 'Flexible Carousel Frameworks', text: "Our modular slide templates adapt to Instagram's aspect ratios—ideal for storytelling, product showcases, or campaign summaries." },
-  { heading: 'Performance Optimization', text: 'We optimize image quality, resolution, and captions to ensure quick loading, high clarity, and more engagement—without compromising visual appeal.' },
-];
-
-/* Instagram story ring around phone */
-const StoryRingPhone = ({ children }) => (
-  <div style={{ position: 'relative', display: 'inline-block' }}>
-    {/* Animated gradient ring */}
-    <div style={{
-      position: 'absolute',
-      inset: '-8px',
-      borderRadius: '44px',
-      background: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #7638fa, #f09433)',
-      backgroundSize: '300% 300%',
-      animation: 'igRingRotate 3s linear infinite',
-      zIndex: 0,
-    }} />
-    <div style={{ position: 'relative', zIndex: 1 }}>{children}</div>
-  </div>
-);
-
-const Section5 = () => (
-  <section className="relative overflow-hidden px-5 py-16 sm:px-10 bg-[#060811]">
-    <style>{`
-      @keyframes igRingRotate {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-      }
-      @keyframes likePopS5 {
-        0% { transform: scale(0) rotate(-15deg); opacity: 0; }
-        50% { transform: scale(1.3) rotate(5deg); opacity: 1; }
-        100% { transform: scale(1) rotate(0deg); opacity: 1; }
-      }
-    `}</style>
-    {/* BG decorations */}
-    <div className="bbbbb-bg-decorations pointer-events-none select-none">
-      <div className="bbbbb-orb bbbbb-orb-purple" style={{ top: '10%', right: '5%' }} />
-      <div className="bbbbb-orb bbbbb-orb-lime" style={{ bottom: '10%', left: '5%' }} />
-      <div className="bbbbb-grid-perspective" />
-      {/* Floating mini Instagram icons */}
-      {[{ top: '12%', left: '3%', size: 28, delay: '0s' }, { top: '70%', right: '4%', size: 22, delay: '1.4s' }, { top: '40%', left: '48%', size: 18, delay: '0.7s' }].map((p, i) => (
-        <div key={i} style={{ position: 'absolute', top: p.top, left: p.left, right: p.right, opacity: 0.12, animation: `smFloatWobble 6s ease-in-out infinite`, animationDelay: p.delay, pointerEvents: 'none' }}>
-          <InstaIcon size={p.size} />
-        </div>
-      ))}
-    </div>
-
-    <div className="relative z-10 mx-auto max-w-[1240px]">
-      {/* Section label */}
-      <div className="text-center mb-12">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <InstaIcon size={28} />
-          <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>Instagram</span>
-        </div>
-        <div>
-          <h2 style={{
-            fontFamily: "'Bebas Neue','Impact','Arial Black',sans-serif",
-            fontSize: 'clamp(56px,10vw,120px)',
-            color: 'transparent',
-            WebkitTextStroke: '3px white',
-            textShadow: '6px 6px 0 rgba(124,58,237,0.5)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.03em',
-            lineHeight: 0.9,
-            display: 'block',
-          }}>YOUR</h2>
-          <h2 style={{
-            fontFamily: "'Bebas Neue','Impact','Arial Black',sans-serif",
-            fontSize: 'clamp(56px,10vw,120px)',
-            color: '#adfa3b',
-            WebkitTextStroke: '2px white',
-            textShadow: '6px 6px 0 rgba(0,0,0,0.5)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.03em',
-            lineHeight: 0.9,
-            display: 'block',
-          }}>POST</h2>
-        </div>
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '15px', marginTop: '12px', fontFamily: "'Nunito Sans',sans-serif" }}>
-          Creating a brand and establishing is quite a job.&nbsp;
-          <strong style={{ color: '#adfa3b' }}>WE STAND IN FOR YOU.</strong>
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 items-center justify-items-center gap-12 lg:grid-cols-2 lg:gap-16 lg:justify-items-start lg:items-start">
-        {/* Phone with ring */}
-        <div className="flex flex-col items-center gap-6 w-full">
-          {/* Floating like reactions */}
-          <div style={{ position: 'relative', width: '280px', margin: '0 auto' }}>
-            <div style={{ position: 'absolute', top: '-20px', right: '-20px', fontSize: '28px', animation: 'likePopS5 0.6s ease forwards', animationDelay: '1s', opacity: 0, zIndex: 10 }}>❤️</div>
-            <div style={{ position: 'absolute', top: '40px', right: '-30px', fontSize: '20px', animation: 'likePopS5 0.6s ease forwards', animationDelay: '1.8s', opacity: 0, zIndex: 10 }}>💜</div>
-            <div style={{ position: 'absolute', bottom: '40px', left: '-25px', fontSize: '24px', animation: 'likePopS5 0.6s ease forwards', animationDelay: '2.4s', opacity: 0, zIndex: 10 }}>🔥</div>
-            <StoryRingPhone>
-              <IgPhone />
-            </StoryRingPhone>
-          </div>
-        </div>
-
-        {/* Strategy cards */}
-        <div className="flex flex-col gap-3 items-center lg:items-start w-full">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <InstaIcon size={20} />
-            <h3 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '14px', fontWeight: 800, color: '#E1306C', textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>
-              Instagram Carousel Strategy By Buzziwah
-            </h3>
-          </div>
-          {strategyCards.map((c, i) => (
-            <div key={i}
-              className="rounded-2xl w-full transition-all duration-300 hover:-translate-y-0.5"
-              style={{
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderLeft: `4px solid ${['#f09433', '#e6683c', '#dc2743', '#cc2366', '#bc1888'][i % 5]}`,
-                padding: '14px 18px',
-                backdropFilter: 'blur(10px)',
-              }}>
-              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '13px', fontWeight: 700, color: '#E1306C', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{c.heading}</p>
-              <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.65)' }}>{c.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-/* ══════════════════════════════════════════════════════
-   📖 SECTION 6 — Instagram Stories
-══════════════════════════════════════════════════════ */
-const storiesCards = [
-  { heading: 'Engaging & On-Brand Stories', text: 'At Buzziwah, we create engaging, on-brand Stories that connect instantly with your audience. From product launches to behind-the-scenes, our Stories boost interaction and amplify your digital presence.' },
-  { heading: 'Goal-Driven Concept Development', text: 'We begin with your objectives and craft creative strategies that align with your brand. Every concept is built to drive engagement, boost performance, and achieve measurable results.' },
-  { heading: 'Consistent Brand Integration', text: 'By highlighting your brand in all the creatives, we ensure it echoes across all the platforms on social media.' },
-  { heading: 'Mobile-Optimized Design', text: 'We create mobile-first experiences that prioritize speed, usability, and seamless navigation. From UI to content flow, every element is tailored for smaller screens without compromising impact.' },
-  { heading: 'Performance Focus', text: "We don't just create, we optimize for outcomes. Every campaign, design, and strategy is built to drive clicks, higher conversions and better ROI." },
-];
-
-const Section6 = () => (
-  <section className="relative overflow-hidden px-5 py-16 bg-[#060811]">
-    <style>{`
-      @keyframes storyRingS6 {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      @keyframes storyViewerDot {
-        0%, 100% { opacity: 0.4; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.2); }
-      }
-    `}</style>
-    <div className="bbbbb-bg-decorations pointer-events-none select-none opacity-90">
-      <div className="bbbbb-orb bbbbb-orb-purple" style={{ top: '15%', left: '10%' }} />
-      <div className="bbbbb-orb bbbbb-orb-lime" style={{ bottom: '15%', right: '10%' }} />
-      <div className="bbbbb-grid-perspective" />
-    </div>
-
-    <div className="relative z-[1] mx-auto max-w-[1100px]">
-      {/* Section header */}
-      <div className="text-center mb-14">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <InstaIcon size={28} />
-          <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)' }}>Instagram Stories</span>
-        </div>
-        <div>
-          <span style={{
-            fontFamily: "'Bebas Neue','Impact','Arial Black',sans-serif",
-            fontSize: 'clamp(64px,11vw,130px)',
-            color: 'transparent',
-            WebkitTextStroke: '3px #adfa3b',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            lineHeight: 0.85,
-            display: 'block',
-            textShadow: '8px 8px 0 rgba(124,58,237,0.4)',
-          }}>STORY</span>
-        </div>
-        {/* Story viewer dots */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginTop: '12px' }}>
-          {[0, 1, 2, 3, 4, 5].map(i => (
-            <div key={i} style={{
-              width: i === 0 ? '24px' : '8px',
-              height: '8px',
-              borderRadius: '999px',
-              background: i === 0 ? '#adfa3b' : 'rgba(255,255,255,0.2)',
-              animation: `storyViewerDot 1.5s ease-in-out infinite`,
-              animationDelay: `${i * 0.15}s`,
-              transition: 'all 0.3s',
-            }} />
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 items-center justify-items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        {/* Strategy cards */}
-        <div className="flex flex-col gap-3 items-center lg:items-start w-full">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-            <h3 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '13px', fontWeight: 800, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>
-              Instagram Stories by Buzziwah
-            </h3>
-          </div>
-          {storiesCards.map((c, i) => (
-            <div key={i}
-              className="rounded-2xl w-full transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15"
-              style={{
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.07)',
-                borderLeft: `4px solid ${['#f09433', '#dc2743', '#cc2366', '#7638fa', '#00c2ff'][i % 5]}`,
-                padding: '14px 18px',
-              }}>
-              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '13px', fontWeight: 700, color: '#adfa3b', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{c.heading}</p>
-              <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.6)' }}>{c.text}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Story phone with animated ring */}
-        <div className="flex flex-col items-center gap-4 w-full">
-          <div style={{ position: 'relative', display: 'inline-block' }}>
-            {/* Rotating story ring */}
-            <div style={{
-              position: 'absolute',
-              inset: '-10px',
-              borderRadius: '46px',
-              border: '3px solid transparent',
-              background: 'linear-gradient(#060811,#060811) padding-box, conic-gradient(#adfa3b 0deg, #7c3aed 120deg, transparent 200deg, #adfa3b 360deg) border-box',
-              animation: 'storyRingS6 4s linear infinite',
-            }} />
-            {/* Second ring */}
-            <div style={{
-              position: 'absolute',
-              inset: '-18px',
-              borderRadius: '52px',
-              border: '2px solid rgba(173,250,59,0.12)',
-              borderStyle: 'dashed',
-            }} />
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <StoryPhone />
-            </div>
-          </div>
-          {/* "15 viewers" mock */}
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '6px',
-            padding: '6px 14px', borderRadius: '999px',
-            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-            fontFamily: "'Montserrat',sans-serif", fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.6)',
-          }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#adfa3b', display: 'inline-block', animation: 'storyViewerDot 1s infinite' }} />
-            15K viewers
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-/* ══════════════════════════════════════════════════════
-   🎬 SECTION 7 — Instagram Reels
-══════════════════════════════════════════════════════ */
-const reelsCards = [
-  { heading: 'Engaging Reels That Convert', text: 'At Buzziwah, we craft scroll-stopping Reels that boost brand visibility and engagement. From product highlights to behind-the-scenes clips, our content blends creativity with strategy to tell your brand story and grow your community.' },
-  { heading: 'Content Strategy & Hook Planning', text: 'We begin with your goals—be it reach, sales, or traffic—and build tailored storyboards and scripts using trending hooks and audience insights to maximize impact and engagement.' },
-  { heading: 'Brand-Integrated Visuals', text: 'Each Reel is tailored to reflect your visual identity—logo, colors, fonts, and tone—ensuring consistency across your digital presence.' },
-  { heading: 'Narrative-Driven Creativity', text: "We blend storytelling with structure, delivering Reels that take your audience on a clear, compelling journey—whether it's 15 seconds or a full 60." },
-  { heading: 'Performance Ready Assets', text: 'We optimize for mobile with crisp visuals, subtitles, and fast-loading exports—plus smart captions to boost reach and engagement.' },
-];
-
-const Section7 = () => (
-  <section className="relative overflow-hidden px-5 py-16 sm:px-10 bg-[#060811]">
-    <style>{`
-      @keyframes reelScrollBar {
-        0% { transform: translateY(-100%); }
-        100% { transform: translateY(0%); }
-      }
-      @keyframes reelViewCount {
-        0%, 100% { opacity: 0.6; }
-        50% { opacity: 1; }
-      }
-    `}</style>
-
-    {/* BG */}
-    <div className="bbbbb-bg-decorations pointer-events-none select-none">
-      <div className="bbbbb-orb bbbbb-orb-purple" style={{ bottom: '20%', left: '5%' }} />
-      <div className="bbbbb-orb" style={{ width: 400, height: 400, background: 'radial-gradient(circle, rgba(105,201,208,0.1), transparent 70%)', top: '10%', right: '5%', position: 'absolute' }} />
-      <div className="bbbbb-grid-perspective" />
-      {/* Floating Instagram */}
-      {[
-        { top: '75%', right: '3%', comp: <InstaIcon size={24} />, delay: '1.2s' },
-        { top: '45%', left: '46%', comp: <InstaIcon size={20} />, delay: '0.8s' },
-      ].map((p, i) => (
-        <div key={i} style={{ position: 'absolute', top: p.top, left: p.left, right: p.right, opacity: 0.12, animation: 'smFloatWobble 6s ease-in-out infinite', animationDelay: p.delay, pointerEvents: 'none' }}>
-          {p.comp}
-        </div>
-      ))}
-    </div>
-
-    <div className="relative z-10 mx-auto max-w-[1240px]">
-      {/* Section heading */}
-      <div className="text-center mb-14">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-          <InstaIcon size={26} />
-          <span style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)' }}>Short Form Video</span>
-        </div>
-        {/* REEL text with double-shadow offset style from image */}
-        <div style={{ position: 'relative', display: 'inline-block' }}>
-          <span style={{
-            fontFamily: "'Bebas Neue','Impact','Arial Black',sans-serif",
-            fontSize: 'clamp(72px,12vw,140px)',
-            color: '#7c3aed',
-            WebkitTextStroke: '3px #7c3aed',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            lineHeight: 0.85,
-            display: 'block',
-            position: 'absolute',
-            top: '6px', left: '6px',
-            opacity: 0.35,
-            userSelect: 'none',
-          }}>REEL</span>
-          <span style={{
-            fontFamily: "'Bebas Neue','Impact','Arial Black',sans-serif",
-            fontSize: 'clamp(72px,12vw,140px)',
-            color: '#adfa3b',
-            WebkitTextStroke: '3px white',
-            textShadow: '8px 8px 0 rgba(0,0,0,0.5)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
-            lineHeight: 0.85,
-            display: 'block',
-            position: 'relative',
-          }}>REEL</span>
-        </div>
-        {/* Reel progress bar mock */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '3px', marginTop: '12px', maxWidth: '200px', margin: '12px auto 0' }}>
-          {[100, 60, 30, 10].map((w, i) => (
-            <div key={i} style={{ flex: 1, height: '3px', borderRadius: '2px', background: i === 0 ? '#adfa3b' : 'rgba(255,255,255,0.15)' }} />
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 items-center justify-items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        {/* Reel phone with floating stats */}
-        <div style={{ position: 'relative', display: 'inline-block' }}>
-          {/* Floating engagement stats */}
-          <div style={{ position: 'absolute', right: '-70px', top: '20%', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {[
-              { icon: '❤️', val: '40M', color: '#ff4466' },
-              { icon: '💬', val: '12K', color: '#adfa3b' },
-              { icon: '↗️', val: '8K', color: '#69C9D0' },
-            ].map((s, i) => (
-              <div key={i} style={{
-                display: 'flex', alignItems: 'center', gap: '4px',
-                padding: '5px 10px', borderRadius: '999px',
-                background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                fontFamily: "'Montserrat',sans-serif", fontSize: '11px', fontWeight: 800,
-                color: 'white', whiteSpace: 'nowrap',
-                animation: `reelViewCount 2s ease-in-out infinite`,
-                animationDelay: `${i * 0.4}s`,
-              }}>
-                <span>{s.icon}</span>
-                <span style={{ color: s.color }}>{s.val}</span>
-              </div>
-            ))}
-          </div>
-          {/* Left scroll indicator */}
-          <div style={{
-            position: 'absolute', left: '-50px', top: '50%', transform: 'translateY(-50%)',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px',
-            opacity: 0.5,
-          }}>
-            <div style={{ width: '2px', height: '60px', background: 'rgba(255,255,255,0.2)', borderRadius: '1px', overflow: 'hidden' }}>
-              <div style={{ width: '100%', height: '30%', background: '#adfa3b', borderRadius: '1px', animation: 'reelScrollBar 2s ease-in-out infinite' }} />
-            </div>
-            <span style={{ fontSize: '8px', color: 'rgba(255,255,255,0.3)', fontFamily: "'Montserrat',sans-serif", fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', writingMode: 'vertical-rl' }}>SCROLL</span>
-          </div>
-          <ReelPhone />
-        </div>
-
-        {/* Strategy cards */}
-        <div className="flex flex-col gap-3 items-start w-full">
-          <h3 style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '13px', fontWeight: 800, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
-            Instagram Reels By Buzziwah
-          </h3>
-          {reelsCards.map((c, i) => (
-            <div key={i}
-              className="rounded-2xl w-full transition-all duration-300 hover:-translate-y-0.5"
-              style={{
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.07)',
-                borderLeft: `4px solid ${['#adfa3b', '#7c3aed', '#69C9D0', '#E1306C', '#FF0000'][i % 5]}`,
-                padding: '14px 18px',
-              }}>
-              <p style={{ fontFamily: "'Montserrat',sans-serif", fontSize: '13px', fontWeight: 700, color: '#adfa3b', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{c.heading}</p>
-              <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.6)' }}>{c.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-
-/* ══════════════════════════════════════════════════════
-   🎯 POSITIONING SECTION
-══════════════════════════════════════════════════════ */
-const PositioningSection = () => (
-  <section className="positioning-section relative overflow-hidden px-6 py-20 sm:px-10 lg:py-28 bg-[#060811]">
-    <div className="bbbbb-bg-decorations pointer-events-none select-none opacity-90">
-      <div className="bbbbb-orb bbbbb-orb-purple" style={{ top: '20%', left: '5%' }} />
-      <div className="bbbbb-orb bbbbb-orb-lime" style={{ bottom: '15%', right: '5%' }} />
-      <div className="bbbbb-grid-perspective" />
-      <div className="bbbbb-tech-plus bbbbb-tp-2 font-black text-[#C084FC] text-base" style={{ top: '25%', right: '12%' }}>+</div>
-      <div className="bbbbb-tech-plus bbbbb-tp-3 font-black text-[#adfa3b] text-base" style={{ bottom: '25%', left: '15%' }}>+</div>
-    </div>
-    <div className="relative z-10 mx-auto max-w-[1200px]">
-      <div className="mb-14 text-center lg:text-left">
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#adfa3b] mb-3">Positioning Strategy</p>
-        <h2 style={{
-          fontFamily: "'Bebas Neue', 'Montserrat', sans-serif",
-          fontSize: 'clamp(32px, 5vw, 64px)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.02em',
-          lineHeight: 0.95,
-          color: 'white',
-        }}>
-          Being Present{' '}
-          <span style={{ color: '#a855f7', fontStyle: 'italic' }}>Vs.</span>{' '}
-          <span style={{ color: 'transparent', WebkitTextStroke: '2px #adfa3b' }}>Being Positioned</span>
-        </h2>
-        <p className="mt-4 max-w-2xl text-white/60 text-sm sm:text-base leading-relaxed">
-          Social media management is a continuous process of telling your audience who you are and positioning your brand in their minds.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1.9fr] gap-8 items-stretch">
-        <div className="flex flex-col gap-6 justify-between rounded-[32px] border border-white/5 bg-white/[0.01] p-6 sm:p-8 backdrop-blur-md relative overflow-hidden">
-          <h3 className="font-['Montserrat'] text-xs font-black uppercase tracking-wider text-white/40 mb-2">The Positioning Shift</h3>
-          <div className="space-y-4 flex-1 flex flex-col justify-center">
-            <div className="rounded-2xl border border-white/5 bg-white/[0.01] p-5 relative opacity-50">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-2 h-2 rounded-full bg-red-500/60" />
-                <h4 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider">Being Present</h4>
-              </div>
-              <p className="text-white/50 text-xs leading-relaxed">Simple posting, static noise, basic layouts, and waiting for the algorithm. Just another account on the list.</p>
-            </div>
-            <div className="flex justify-center text-white/20 animate-pulse py-1">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></svg>
-            </div>
-            <div className="rounded-2xl border border-[#adfa3b]/20 bg-gradient-to-br from-[#12161f]/60 to-[#0c0f16]/60 p-5">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#adfa3b] animate-pulse shadow-[0_0_8px_#adfa3b]" />
-                  <h4 className="font-['Montserrat'] text-sm font-extrabold text-[#adfa3b] uppercase tracking-wider">Being Positioned</h4>
-                </div>
-                <span className="text-[9px] font-mono font-black px-2 py-0.5 bg-[#adfa3b]/10 text-[#adfa3b] rounded">BUZZIWAH STYLE</span>
-              </div>
-              <p className="text-white/80 text-xs sm:text-sm leading-relaxed">Strategic narrative crafting, high-impact visuals, scroll-stopping hooks, cultural relevance, and hyper-retention editing.</p>
-            </div>
-          </div>
-        </div>
-        <div className="rounded-[32px] border border-white/5 bg-gradient-to-b from-[#0e0a24]/70 to-[#060411]/70 p-6 sm:p-8 backdrop-blur-md relative overflow-hidden flex flex-col justify-between">
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 border-b border-white/[0.04] pb-4">
-              <div>
-                <span className="font-mono text-[9px] text-[#a855f7] tracking-widest uppercase block mb-1">Brand Perception</span>
-                <h3 className="font-['Montserrat'] text-xl font-black text-white uppercase tracking-wide">
-                  How you look is <span className="text-[#adfa3b]">how you&apos;re seen</span>
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold opacity-30 font-mono text-white">08 Core Vectors</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', flex: 1, justifyContent: 'center', paddingTop: '8px' }}>
-              <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '13px', lineHeight: 1.85, fontFamily: "'Nunito Sans',sans-serif" }}>
-                Your brand's social presence is shaped by 8 core vectors — each one a deliberate lever that moves perception, builds authority, and compounds your digital growth over time.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {['Content Planning', 'Reels & Creatives', 'Copywriting', 'Scheduling', 'Community', 'Trend Content', 'Analytics', 'Platform Mgmt'].map((t, i) => (
-                  <span key={i} style={{
-                    fontSize: '9px', fontWeight: 800, letterSpacing: '0.12em',
-                    color: i % 2 === 0 ? '#adfa3b' : '#a855f7',
-                    textTransform: 'uppercase', padding: '4px 10px',
-                    border: `1px solid ${i % 2 === 0 ? 'rgba(173,250,59,0.2)' : 'rgba(168,85,247,0.2)'}`,
-                    borderRadius: '999px',
-                    background: i % 2 === 0 ? 'rgba(173,250,59,0.05)' : 'rgba(168,85,247,0.05)',
-                  }}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'rgba(255,255,255,0.2)', fontSize: '10px', fontFamily: "'Montserrat',sans-serif", fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.14em', marginTop: '4px' }}>
-                <div style={{ width: '24px', height: '1px', background: 'rgba(255,255,255,0.15)' }} />
-                Explore all vectors below ↓
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-/* ══════════════════════════════════════════════════════
-   🏆 POPULAR SOCIALS SECTION
-══════════════════════════════════════════════════════ */
-const PopularSocialsSection = () => {
-  const [tentIdx, setTentIdx] = useState(0);
-  const tentImages = [
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_1.jpg',
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_2.jpg',
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_3.jpg',
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_4.jpg',
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_5.jpg',
-    '/SERICES CONTENTS/TENT CINEMIA CAPMGAIN ARTICALE/insta_DXWr1E_FNzZ_6.jpg',
-  ];
-
-  const handleNextTent = () => {
-    setTentIdx((prev) => (prev + 1) % tentImages.length);
-  };
-
-  const handlePrevTent = () => {
-    setTentIdx((prev) => (prev - 1 + tentImages.length) % tentImages.length);
-  };
-
-  return (
-    <section className="popular-socials-section relative overflow-hidden px-6 py-20 sm:px-10 lg:py-28 bg-[#060811]">
-      <div className="bbbbb-bg-decorations pointer-events-none select-none opacity-90">
-        <div className="bbbbb-orb bbbbb-orb-purple" style={{ bottom: '10%', left: '10%' }} />
-        <div className="bbbbb-orb bbbbb-orb-lime" style={{ top: '10%', right: '10%' }} />
-        <div className="bbbbb-grid-perspective" />
-        <div className="bbbbb-tech-plus bbbbb-tp-1 font-black text-[#adfa3b] text-base" style={{ top: '30%', left: '15%' }}>+</div>
-        <div className="bbbbb-tech-plus bbbbb-tp-4 font-black text-[#C084FC] text-base" style={{ bottom: '30%', right: '15%' }}>+</div>
-      </div>
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        <div className="mb-14 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#a855f7] mb-3">Portfolio Showcase</p>
-          <h2 style={{
-            fontFamily: "'Bebas Neue', 'Montserrat', sans-serif",
-            fontSize: 'clamp(32px, 5vw, 64px)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.02em',
-            lineHeight: 0.95,
-            color: 'white',
-          }}>
-            Socials That We{' '}
-            <span style={{ color: '#adfa3b', fontStyle: 'italic', WebkitTextStroke: '1px rgba(255,255,255,0.2)' }}>Made Popular</span>
-          </h2>
-          <div className="h-[2px] w-24 bg-[#a855f7] mx-auto my-4 rounded-full" />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-20 font-sans">
-          
-          {/* Card 1: Viral Reels - WMN (col-span-3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div className="flex flex-col sm:flex-row gap-6 items-center justify-between h-full w-full">
-              <div className="flex-1 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-01 // VIRAL REELS</span>
-                    <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#adfa3b]/10 text-[#adfa3b]">WMN</span>
-                  </div>
-                  <h3 className="font-['Montserrat'] text-md font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors duration-300">
-                    Viral Health Campaign
-                  </h3>
-                  <p className="text-white/50 text-[12px] leading-relaxed mb-6">
-                    Our customized medical advisory campaigns for WMN Doctors achieved hyper-viral status. We simplified expert medical advice into scroll-stopping vertical Reels that amassed multi-million organic views.
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-[10px] font-mono font-black text-[#adfa3b] uppercase tracking-wider bg-[#adfa3b]/10 px-2 py-0.5 rounded">4.2M+ Views</span>
-                    <span className="text-[10px] font-mono font-black text-[#a855f7] uppercase tracking-wider bg-[#a855f7]/10 px-2 py-0.5 rounded">Organic</span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Phone Reel Player */}
-              <div className="relative w-[180px] h-[320px] rounded-[28px] border-[6px] border-[#333] bg-black shadow-[0_15px_30px_rgba(0,0,0,0.5)] overflow-hidden flex-shrink-0">
-                <div className="absolute left-1/2 top-0 z-10 h-3 w-16 -translate-x-1/2 rounded-b-[8px] bg-[#333]" />
-                <video 
-                  src="/SERICES CONTENTS/WMN .mp4" 
-                  className="w-full h-full object-cover" 
-                  autoPlay 
-                  loop 
-                  muted 
-                  playsInline 
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Fitness Factory - Infotainment Reels (col-span-3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div className="flex flex-col sm:flex-row gap-6 items-center justify-between h-full w-full">
-              <div className="flex-1 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-02 // INFOTAINMENT</span>
-                    <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#a855f7]/10 text-[#a855f7]">FITNESS FACTORY</span>
-                  </div>
-                  <h3 className="font-['Montserrat'] text-md font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#a855f7] transition-colors duration-300">
-                    Authority-Building Guides
-                  </h3>
-                  <p className="text-white/50 text-[12px] leading-relaxed mb-6">
-                    Combining sports science and hyper-retention visual editing, we created fitness advisory Reels that educate and entertain. Every frame is optimized to drive direct saves and profile visits.
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-[10px] font-mono font-black text-[#a855f7] uppercase tracking-wider bg-[#a855f7]/10 px-2 py-0.5 rounded">High Saves</span>
-                    <span className="text-[10px] font-mono font-black text-[#adfa3b] uppercase tracking-wider bg-[#adfa3b]/10 px-2 py-0.5 rounded">Scientific</span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Phone Reel Player */}
-              <div className="relative w-[180px] h-[320px] rounded-[28px] border-[6px] border-[#333] bg-black shadow-[0_15px_30px_rgba(0,0,0,0.5)] overflow-hidden flex-shrink-0">
-                <div className="absolute left-1/2 top-0 z-10 h-3 w-16 -translate-x-1/2 rounded-b-[8px] bg-[#333]" />
-                <video 
-                  src="/SERICES CONTENTS/FITNESS_INFOTAINMENT.mp4" 
-                  className="w-full h-full object-cover" 
-                  autoPlay 
-                  loop 
-                  muted 
-                  playsInline 
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Tent Cinema - High-Concept Carousels (col-span-4) */}
-          <div className="lg:col-span-4 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div className="flex flex-col lg:flex-row gap-6 items-center justify-between h-full w-full">
-              <div className="flex-1 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-03 // STORYTELLING</span>
-                    <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#00f0ff]/10 text-[#00f0ff]">TENT CINEMA</span>
-                  </div>
-                  <h3 className="font-['Montserrat'] text-md font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#00f0ff] transition-colors duration-300">
-                    High-Concept Carousels
-                  </h3>
-                  <p className="text-white/50 text-[12px] leading-relaxed mb-6">
-                    Multi-slide storytelling grids designed for Tent Cinema. Each slide flows seamlessly into the next, utilizing custom crop frameworks and cinematic text copy to maximize audience reading time and saves.
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-[10px] font-mono font-black text-[#00f0ff] uppercase tracking-wider bg-[#00f0ff]/10 px-2 py-0.5 rounded">Fluid Swipes</span>
-                    <span className="text-[10px] font-mono font-black text-white/40 uppercase tracking-wider bg-white/5 px-2 py-0.5 rounded">6 Slide Arc</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Instagram Style Carousel Mockup */}
-              <div className="relative w-[260px] h-[320px] rounded-[28px] border-[6px] border-[#333] bg-[#0c0d12] shadow-[0_15px_30px_rgba(0,0,0,0.5)] overflow-hidden flex-shrink-0 flex flex-col justify-between group/carousel">
-                {/* Status Bar */}
-                <div className="flex justify-between items-center px-4 py-2 border-b border-white/5 bg-[#12131a] relative z-20">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-[#00f0ff] to-[#a855f7] flex items-center justify-center font-bold text-[7px] text-white">TC</div>
-                    <span className="text-[8px] font-black text-white uppercase tracking-wide">tentcinema</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[8px] font-mono font-black bg-[#adfa3b] text-black px-1 rounded">{tentIdx + 1}/6</span>
-                  </div>
-                </div>
-
-                {/* Slides wrapper */}
-                <div className="flex-1 relative overflow-hidden flex items-center justify-center">
-                  <img 
-                    src={tentImages[tentIdx]} 
-                    alt={`Tent Cinema Slide ${tentIdx + 1}`} 
-                    className="w-full h-full object-cover select-none transition-all duration-300"
-                  />
-
-                  {/* Navigation Arrows */}
-                  <button 
-                    onClick={handlePrevTent} 
-                    className="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/70 border border-white/10 flex items-center justify-center text-white text-xs font-black hover:bg-black hover:scale-105 active:scale-95 transition-all z-20"
-                    type="button"
-                  >
-                    ←
-                  </button>
-                  <button 
-                    onClick={handleNextTent} 
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/70 border border-white/10 flex items-center justify-center text-white text-xs font-black hover:bg-black hover:scale-105 active:scale-95 transition-all z-20"
-                    type="button"
-                  >
-                    →
-                  </button>
-                </div>
-
-                {/* Dot Indicators */}
-                <div className="flex justify-center gap-1 py-1.5 border-t border-white/5 bg-[#12131a]">
-                  {tentImages.map((_, i) => (
-                    <span 
-                      key={i} 
-                      onClick={() => setTentIdx(i)}
-                      className={`h-1.5 rounded-full cursor-pointer transition-all duration-300 ${i === tentIdx ? 'w-4 bg-[#adfa3b]' : 'w-1.5 bg-white/30 hover:bg-white/50'}`} 
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Little Kidz - Announcement Poster (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-04 // POSTERS</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#ff007f]/10 text-[#ff007f]">LITTLE KIDZ</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#ff007f] transition-colors duration-300">
-                Announcement Posters
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Vibrant, engaging announcement creative crafted with premium branding to drive school admissions and parental interactions.
-              </p>
-            </div>
-            
-            {/* Announcement Mockup */}
-            <div className="w-full h-[180px] bg-gradient-to-tr from-[#ffe2e2] to-[#e8f0fe] rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col p-4 justify-between font-sans">
-              <div className="absolute top-0 right-0 p-2 bg-[#ff007f] text-white text-[8px] font-mono font-black uppercase rounded-bl-xl tracking-widest shadow-md">
-                ADMISSIONS
-              </div>
-              <div className="flex items-center gap-2">
-                <img src="/CLIENTS/Little Kidz.png" alt="Little Kidz" className="h-8 object-contain" />
-                <div>
-                  <span className="block text-[9px] font-black text-black/70 uppercase tracking-wider leading-none">Little Kidz</span>
-                  <span className="text-[6.5px] text-black/55 font-bold uppercase tracking-wider">Play-School Campaigns</span>
-                </div>
-              </div>
-              <div className="flex-1 flex flex-col justify-center">
-                <h4 className="text-black font-black uppercase text-[12px] leading-tight tracking-wide">
-                  Global Admissions <span className="text-[#ff007f]">& Carnival</span> 2026
-                </h4>
-                <p className="text-black/60 text-[8.5px] font-medium mt-1 leading-relaxed">
-                  Sleek and playful layout designed for maximum parental engagement.
-                </p>
-              </div>
-              <div className="flex justify-between items-center text-[7px] font-mono font-black text-black/40 uppercase tracking-widest border-t border-black/5 pt-2">
-                <span>Join The Fun</span>
-                <span>Active Campaign</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 5: AI-Powered Reels - Buzziwah Labs (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-05 // AI CREATIVE</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#adfa3b]/10 text-[#adfa3b]">BUZZIWAH LABS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#adfa3b] transition-colors duration-300">
-                AI-Powered Reels
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Next-gen video content leveraging customized neural rendering and high-retention audio-reactive visualizer templates.
-              </p>
-            </div>
-            
-            {/* Phone Reel Player */}
-            <div className="w-full h-[180px] bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center p-1">
-              <video 
-                src="/SERICES CONTENTS/AI_CONTENT.mp4" 
-                className="w-full h-full rounded-xl object-cover bg-black" 
-                autoPlay 
-                loop 
-                muted 
-                playsInline 
-              />
-            </div>
-          </div>
-
-          {/* Card 6: Trendy Posts - Durandhar (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-06 // TREND MARKETING</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#a855f7]/10 text-[#a855f7]">DURANDHAR</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#a855f7] transition-colors duration-300">
-                Trendy Posts
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Agile cultural piggybacking and meme assets built to hook community attention and scale social interaction rates.
-              </p>
-            </div>
-            
-            {/* Post Mockup */}
-            <div className="w-full h-[180px] bg-black rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col justify-between p-4">
-              <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#adfa3b] to-[#a855f7] flex items-center justify-center font-bold text-[8px] text-white">D</div>
-                  <div>
-                    <span className="block text-[8.5px] font-black text-white uppercase tracking-wider">Durandhar Posts</span>
-                    <span className="text-[6.5px] text-white/40 font-semibold uppercase tracking-widest">Culture & Trends</span>
-                  </div>
-                </div>
-                <span className="text-[7.5px] font-mono font-black text-[#adfa3b] px-2 py-0.5 rounded bg-[#adfa3b]/10 tracking-widest">MEME</span>
-              </div>
-              <div className="flex-1 flex flex-col justify-center py-2">
-                <div className="bg-[#111] p-3 rounded-lg border border-white/5 font-mono text-[9px] text-[#adfa3b]">
-                  {"{ trend: 'Viral Audio Shift', reach: '+1420%', sentiment: 'Highly Positive' }"}
-                </div>
-                <p className="text-white/80 text-[9.5px] font-semibold mt-2 leading-relaxed italic">
-                  "Agile marketing triggering massive comments and story shares."
-                </p>
-              </div>
-              <div className="flex justify-between items-center text-[7.5px] font-mono text-white/30 uppercase tracking-wider">
-                <span>❤️ 4.8K Likes</span>
-                <span>💬 382 Comments</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 7: Special Wishes - Celeb Pages (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-07 // CELEB GRAPHICS</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#00f0ff]/10 text-[#00f0ff]">CELEB PAGES</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-3 group-hover:text-[#00f0ff] transition-colors duration-300">
-                Special Wishes
-              </h3>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Premium, highly stylized wishes and milestone greetings created to stand out and build personalized audience relationships.
-              </p>
-            </div>
-            
-            {/* Wishes Mockup */}
-            <div className="w-full h-[180px] bg-gradient-to-br from-[#120e24] via-[#090615] to-[#04020a] rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col p-4 justify-between">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
-              <div className="flex items-center justify-between pb-2 border-b border-white/5 relative z-10">
-                <span className="text-[8px] font-black text-amber-400 uppercase tracking-widest">Celeb Milestones</span>
-                <span className="text-[7.5px] font-mono font-black text-amber-400/80 px-2 py-0.5 rounded bg-amber-400/5 tracking-widest">VIP</span>
-              </div>
-              <div className="flex-1 flex flex-col justify-center text-center relative z-10">
-                <span className="text-[8px] font-bold text-amber-200/50 uppercase tracking-[0.2em] leading-none">Celebrating Excellence</span>
-                <h4 className="text-white font-black uppercase text-[11px] tracking-wider mt-2" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                  FESTIVAL WISHES <span className="text-amber-400">&</span> SHOWCASE
-                </h4>
-                <span className="text-[7.5px] text-white/40 mt-2 font-mono uppercase">Premium Gold Aesthetic Layout</span>
-              </div>
-              <div className="flex justify-between items-center text-[7px] font-mono text-white/30 uppercase tracking-wider relative z-10 border-t border-white/5 pt-2">
-                <span>Festival Wishes</span>
-                <span>Milestones</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 8: Case Studies (col-span-6) */}
-          <div className="lg:col-span-6 rounded-[32px] border border-[#a855f7]/30 bg-gradient-to-br from-[#120a26]/70 to-[#070312]/70 p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,_var(--tw-gradient-stops))] from-[#a855f7]/10 via-transparent to-transparent pointer-events-none" />
-            
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 relative z-10 pb-4 border-b border-white/5">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg">📁</span>
-                  <h3 className="font-['Montserrat'] text-md font-black text-white uppercase tracking-wide">
-                    Our Social Media Case Studies
-                  </h3>
-                </div>
-                <p className="text-white/60 text-xs leading-relaxed max-w-2xl">
-                  Take a deep dive into our detailed execution strategies, visual assets, and metrics where storytelling drives high organic growth.
-                </p>
-              </div>
-              <a 
-                href="/case-studies" 
-                className="inline-flex items-center gap-2 text-xs font-black uppercase bg-[#adfa3b] text-black px-4 py-2 rounded-xl hover:bg-[#a855f7] hover:text-white tracking-wider transition-all duration-300 shadow-[0_5px_15px_rgba(173,250,59,0.3)] hover:shadow-none"
-              >
-                Explore Case Studies →
-              </a>
-            </div>
-
-            {/* Case Studies Visual Panel */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-              {[
-                {
-                  title: "WMN Doctors",
-                  image: "/best works/wmn_case.png",
-                  metric: "+2.4M Views",
-                  metricColor: "#adfa3b",
-                  tag: "Healthcare",
-                  strategy: "Strategic medical infotainment loops."
-                },
-                {
-                  title: "Tent Cinema",
-                  image: "/best works/tentcinema_case.png",
-                  metric: "+65K Followers",
-                  metricColor: "#a855f7",
-                  tag: "Entertainment",
-                  strategy: "Cinematic student-actor journeys."
-                },
-                {
-                  title: "Kovedaa",
-                  image: "/best works/kovedaa_case.png",
-                  metric: "+450K Reach",
-                  metricColor: "#00f0ff",
-                  tag: "Ayurveda",
-                  strategy: "Modernizing traditional wellness content."
-                }
-              ].map((cs, cIdx) => (
-                <div key={cIdx} className="bg-black/40 rounded-2xl border border-white/5 p-4 flex flex-col justify-between group/cs hover:border-white/10 transition-all duration-300">
-                  <div>
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="text-[7.5px] font-mono font-black tracking-widest bg-white/5 px-2 py-0.5 rounded text-white/50 uppercase">{cs.tag}</span>
-                      <span className="text-[9px] font-mono font-black uppercase tracking-wider" style={{ color: cs.metricColor }}>{cs.metric}</span>
-                    </div>
-                    <h4 className="font-['Montserrat'] text-xs font-bold text-white uppercase tracking-wider mb-2 group-hover/cs:text-[#adfa3b] transition-colors">{cs.title}</h4>
-                    <p className="text-white/40 text-[10px] leading-relaxed mb-4">{cs.strategy}</p>
-                  </div>
-                  
-                  {/* Visual Case Preview */}
-                  <div className="w-full h-[120px] rounded-xl overflow-hidden border border-white/5 relative bg-zinc-950">
-                    <img 
-                      src={cs.image} 
-                      alt={cs.title} 
-                      className="w-full h-full object-cover group-hover/cs:scale-105 transition-transform duration-500" 
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2 opacity-0 group-hover/cs:opacity-100 transition-opacity">
-                      <span className="text-[8px] font-black uppercase tracking-widest text-[#adfa3b]">View Case Study →</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* ══════════════════════════════════════════════════════
-   ❓ FAQ
-══════════════════════════════════════════════════════ */
-const faqs = [
+const FAQS = [
   { q: 'What services does Buzziwah Studio offer?', a: 'We offer end-to-end social media management including content strategy, reel creation, carousel design, Instagram stories, special day creatives, and performance analytics.' },
   { q: 'Which platforms do you manage?', a: 'We primarily focus on Instagram, but also manage Facebook, YouTube Shorts, and LinkedIn depending on your brand needs.' },
   { q: 'How long does it take to see results?', a: 'Most clients see measurable engagement growth within 30–60 days. Viral results like our Samrat campaign can happen much faster with the right strategy.' },
   { q: 'Do you work with small businesses?', a: 'Absolutely. We work with everyone from local restaurants and pre-schools to production houses and celebrity pages. Every brand deserves great content.' },
   { q: 'What makes Buzziwah different from other agencies?', a: "We combine deep cultural understanding, meme-driven creativity, and data-backed strategy. We don't just post — we craft content that resonates and converts." },
-  { q: 'How do I get started with Buzziwah?', a: "Simply click \"Get Started\" or reach out via our contact page. We'll schedule a discovery call to understand your brand and build a custom strategy." },
+  { q: 'How do I get started with Buzziwah?', a: 'Simply click "Get Started" or reach out via our contact page. We\'ll schedule a discovery call to understand your brand and build a custom strategy.' },
 ];
 
-const SMFaqCard = ({ f, i }) => {
-  const [open, setOpen] = useState(false);
+/* ── helpers ── */
+const useCycle = (n, ms) => {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => (x + 1) % n), ms);
+    return () => clearInterval(t);
+  }, [n, ms]);
+  return [i, setI];
+};
+
+/* ── Socials that we made popular: editorial portfolio — big title on the left, intro on the right,
+   then a staggered four-column grid of work tiles with "Brand — what we did" captions underneath ── */
+const TentCarousel = () => {
+  const [t, setT] = useCycle(TENT.length, 3000);
   return (
-    <div className={`faq-card ${open ? 'open' : ''}`}>
-      <button className="faq-question" type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span>{`${i + 1}. ${f.q}`}</span>
-        <span className="faq-arrow">⌄</span>
-      </button>
-      <div className="faq-answer">{f.a}</div>
-    </div>
+    <>
+      <img src={TENT[t]} alt={`Tent Cinema carousel slide ${t + 1}`} loading="lazy" className={`aspect-[4/5] ${mediaCls}`} />
+      <Stat>6-slide arc</Stat>
+      <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+        {TENT.map((src, k) => (
+          <button key={src} type="button" onClick={() => setT(k)} aria-label={`Slide ${k + 1}`} className={`h-2 rounded-full transition-all ${k === t ? 'w-5 bg-white' : 'w-2 bg-white/50'}`} />
+        ))}
+      </div>
+    </>
   );
 };
 
-const SMFaq = () => (
-  <section className="faq-showcase" style={{ background: 'transparent' }}>
-    <div className="faq-inner relative overflow-hidden">
-      <div className="bbbbb-bg-decorations pointer-events-none select-none opacity-80" style={{ zIndex: 0 }}>
-        <div className="bbbbb-orb bbbbb-orb-purple" style={{ bottom: '10%', right: '10%' }} />
-        <div className="bbbbb-orb bbbbb-orb-lime" style={{ top: '10%', left: '10%' }} />
-        <div className="bbbbb-grid-perspective" />
-      </div>
-      <div className="relative z-10">
-        <div className="faq-header">
-          <div className="faq-title-block">
-            <h2>Any questions?</h2>
-            <h3>We got you.</h3>
-          </div>
-          <p className="faq-intro">Have something on your mind? Whether it&apos;s about our services, process, timelines, or pricing — we&apos;ve answered the most common questions to help you move forward with clarity and confidence.</p>
+const PopularSocials = () => (
+  <section className="bg-[#fbfaff] px-[5vw] py-[clamp(64px,7vw,110px)] text-[#0b0b0f]">
+    <div className="mx-auto max-w-[1320px]">
+      {/* header: title + count left, intro right */}
+      <div className="grid items-start gap-6 md:grid-cols-[1.3fr_1fr]">
+        <div>
+          <span className="inline-block rounded-full bg-[#8b5cf6] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">✦ Portfolio showcase ✦</span>
+          <h2 className="m-0 mt-5 text-[length:clamp(34px,5vw,76px)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em]">
+            Socials that
+            <br />
+            <span className="text-[#8b5cf6]">we made popular</span>
+          </h2>
         </div>
-        <div className="faq-grid">
-          {faqs.map((f, i) => <SMFaqCard key={i} f={f} i={i} />)}
+        <p className="m-0 max-w-[420px] text-[length:clamp(15px,1.2vw,17px)] leading-relaxed text-[#4e4e63] md:justify-self-end md:pt-[clamp(40px,5vw,72px)]">
+          Brands we&apos;ve grown on Instagram, YouTube and beyond — viral reels, carousels people save, posters that fill seats and trend posts that get everyone talking.
+        </p>
+      </div>
+
+      {/* staggered work grid: four columns, each starting at a different height */}
+      <div className="mt-[clamp(40px,5vw,72px)] grid items-start gap-x-[clamp(16px,1.8vw,26px)] gap-y-[clamp(28px,3vw,44px)] sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-[clamp(28px,3vw,44px)]">
+          <Work brand="WMN Doctors" title="Viral health campaign" desc="Expert medical advice turned into scroll-stopping reels with multi-million organic views.">
+            <ReelVideo src="/SERICES CONTENTS/WMN .mp4" poster="/social-media/posters/wmn.webp" label="WMN Doctors reel" />
+            <Stat>4.2M+ views</Stat>
+          </Work>
+          <Work brand="Durandhar" title="Trendy posts" desc="Meme-led posts that ride culture and spark comments and shares.">
+            <div className="flex aspect-square flex-col justify-between bg-[#ddd6fe] p-[clamp(20px,2.4vw,32px)] text-[#2e1065]">
+              <span className="w-fit -rotate-3 rounded-full bg-[#8b5cf6] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">Meme</span>
+              <span className="text-[length:clamp(22px,1.9vw,30px)] font-extrabold leading-[1.02] tracking-[-0.03em]">&ldquo;Agile marketing that triggers massive comments.&rdquo;</span>
+              <span className="flex gap-4 text-[13px] font-extrabold">
+                <span>♥ 4.8K likes</span>
+                <span>💬 382 comments</span>
+              </span>
+            </div>
+          </Work>
+        </div>
+
+        <div className="flex flex-col gap-[clamp(28px,3vw,44px)] lg:pt-[clamp(80px,9vw,140px)]">
+          <Work brand="Little Kidz" title="Announcement posters" desc="Playful admission creatives that drive enquiries from parents.">
+            <img src="/creatives/hero/little-kidz.webp" alt="Little Kidz admissions poster" loading="lazy" className={`aspect-[4/5] ${mediaCls}`} />
+            <Stat>Admissions</Stat>
+          </Work>
+          <Work brand="Tent Cinema" title="High-concept carousels" desc="Multi-slide stories where every swipe flows into the next.">
+            <TentCarousel />
+          </Work>
+        </div>
+
+        <div className="flex flex-col gap-[clamp(28px,3vw,44px)] lg:pt-[clamp(24px,3vw,48px)]">
+          <Work brand="Fitness Factory" title="Authority-building guides" desc="Sports-science reels edited for retention, saves and profile visits.">
+            <ReelVideo src="/SERICES CONTENTS/FITNESS_INFOTAINMENT.mp4" poster="/social-media/posters/fitness.webp" label="Fitness Factory reel" />
+            <Stat>High saves</Stat>
+          </Work>
+          <Work brand="Celeb Pages" title="Special wishes" desc="Stylised milestone and festival greetings that build personal connections.">
+            <div className="flex aspect-square flex-col justify-between bg-gradient-to-br from-[#6d28d9] to-[#2e1065] p-[clamp(20px,2.4vw,32px)] text-white">
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ddd0ff]">Celeb milestones · VIP</span>
+              <span className="text-[length:clamp(24px,2vw,34px)] font-extrabold uppercase leading-[0.95] [overflow-wrap:anywhere] tracking-[-0.03em] transition-transform duration-500 group-hover:-rotate-2">
+                Celebrating
+                <br />
+                excellence ✦
+              </span>
+            </div>
+          </Work>
+        </div>
+
+        <div className="flex flex-col gap-[clamp(28px,3vw,44px)] lg:pt-[clamp(140px,15vw,240px)]">
+          <Work brand="Buzziwah Labs" title="AI-powered reels" desc="Next-gen video built with custom AI rendering and audio-reactive visuals.">
+            <ReelVideo src="/SERICES CONTENTS/AI_CONTENT.mp4" poster="/social-media/posters/ai.webp" label="AI-powered reel" />
+            <Stat>AI creative</Stat>
+          </Work>
+        </div>
+      </div>
+
+      {/* case studies */}
+      <div className="mt-[clamp(56px,6vw,96px)] border-t border-[#e4dcf7] pt-[clamp(32px,4vw,56px)]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h3 className="m-0 text-[length:clamp(24px,2.8vw,40px)] font-extrabold uppercase leading-none tracking-[-0.03em]">
+            Social media <span className="text-[#8b5cf6]">case studies</span>
+          </h3>
+          <a href="/case-studies" className="rounded-full bg-[#2e1065] px-5 py-2.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-white no-underline transition-colors hover:bg-[#8b5cf6]">
+            Explore case studies →
+          </a>
+        </div>
+        <div className="mt-[clamp(24px,3vw,40px)] grid gap-[clamp(16px,2vw,28px)] md:grid-cols-3">
+          {CASES.map((c) => (
+            <a key={c.title} href="/case-studies" className="group block text-[#0b0b0f] no-underline">
+              <div className="relative overflow-hidden rounded-[clamp(18px,1.8vw,26px)] shadow-[0_22px_44px_-30px_rgba(20,6,50,0.6)]">
+                <img src={c.image} alt={`${c.title} social media creative`} loading="lazy" className={`aspect-[4/5] object-top ${mediaCls}`} />
+                <Stat>{c.metric}</Stat>
+              </div>
+              <p className="mb-0 mt-3 text-[14px] leading-snug text-[#6b6b7b]">
+                <span className="font-extrabold text-[#0b0b0f]">{c.title}</span> — {c.strategy} <span className="font-bold text-[#8b5cf6] transition-transform group-hover:translate-x-1">View →</span>
+              </p>
+            </a>
+          ))}
         </div>
       </div>
     </div>
   </section>
 );
 
-/* ══════════════════════════════════════════════════════
-   🌐 MAIN PAGE
-══════════════════════════════════════════════════════ */
-/* ══════════════════════════════════════════════════════
-   BRAND PERCEPTION — 08 CORE VECTORS
-══════════════════════════════════════════════════════ */
-const smmVectors = [
-  {
-    num: '01',
-    title: 'Content Planning & Calendar',
-    desc: 'Structured blueprints mapping every post and execution cycle. No guesswork — just a clear roadmap that keeps your brand consistent and active across every platform.',
-    icon: '/social-media/vector_calendar.png',
-    tags: ['Strategy', 'Planning', 'Execution'],
-    accent: '#adfa3b',
-  },
-  {
-    num: '02',
-    title: 'Reels, Carousels & Creatives',
-    desc: 'High-retention scroll stoppers custom tailored for each platform. Every frame designed to hold attention, trigger saves, and drive shares.',
-    icon: '/social-media/vector_creatives.png',
-    tags: ['Reels', 'Design', 'Creatives'],
-    accent: '#a855f7',
-  },
-  {
-    num: '03',
-    title: 'Captions & Copywriting',
-    desc: 'Hook-driven text optimized for conversation and conversions. Words that stop the scroll, spark emotion, and move your audience to act.',
-    icon: '/social-media/vector_copywriting.png',
-    tags: ['Copy', 'Hooks', 'CTA'],
-    accent: '#adfa3b',
-  },
-  {
-    num: '04',
-    title: 'Posting & Scheduling',
-    desc: 'Precision posting aligned with your peak audience activity cycles. Right content, right time — every single day without fail.',
-    icon: '/social-media/vector_scheduling.png',
-    tags: ['Scheduling', 'Timing', 'Automation'],
-    accent: '#a855f7',
-  },
-  {
-    num: '05',
-    title: 'Community Management',
-    desc: 'Automated & active comment and DM nurturing to scale trust. Every reply, reaction, and conversation is an opportunity to deepen brand loyalty.',
-    icon: '/social-media/vector_community.png',
-    tags: ['Engagement', 'DMs', 'Trust'],
-    accent: '#adfa3b',
-  },
-  {
-    num: '06',
-    title: 'Trend-Based Content',
-    desc: 'Agile piggybacking on active memes, audios, and subcultures. We move fast so your brand stays culturally relevant and always in the conversation.',
-    icon: '/social-media/vector_trends.png',
-    tags: ['Trends', 'Culture', 'Viral'],
-    accent: '#a855f7',
-  },
-  {
-    num: '07',
-    title: 'Performance & Insights',
-    desc: 'Data-backed reports explaining engagement metrics and growth. Clear numbers that tell the story of what\'s working and where to push harder.',
-    icon: '/social-media/vector_insights.png',
-    tags: ['Analytics', 'Reports', 'Growth'],
-    accent: '#adfa3b',
-  },
-  {
-    num: '08',
-    title: 'Platform Management',
-    desc: 'Complete channel oversight on Instagram, YouTube, and beyond. We handle every aspect of your digital presence so you never have to worry about what\'s going live.',
-    icon: '/social-media/vector_platforms.png',
-    tags: ['Instagram', 'YouTube', 'LinkedIn'],
-    accent: '#a855f7',
-  },
-];
+/* ── hero: off-white, with a drifting strip of creatives that open into a full card on hover ── */
+// compressed copies of public/creatives/*.png (4:5 posters — the hover card shows them in full)
+// the Kovedaa 'effortless' poster is left out of this page's hero strip
+const HERO_CREATIVES = ALL_CREATIVES.filter((c) => !c.hero.includes('kovedaa-effortless')).map((c) => ({ name: c.name, src: c.hero }));
+const HERO_LOOP = [...HERO_CREATIVES, ...HERO_CREATIVES];
 
-const SMMVectorRow = ({ item, index }) => {
-  const reversed = index % 2 !== 0;
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+// corner radii as [h1,h2,h3,h4,v1,v2,v3,v4] in %: every creative is the same stadium
+const STADIUM = [28, 28, 28, 28, 50, 50, 50, 50];
+// hovered creative opens into an upright card so the whole image shows
+const CARD_R = [7, 7, 7, 7, 5.5, 5.5, 5.5, 5.5];
+const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+const radius = (v) => `${v.slice(0, 4).map((n) => `${n.toFixed(1)}%`).join(' ')} / ${v.slice(4).map((n) => `${n.toFixed(1)}%`).join(' ')}`;
 
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold: 0.12 }
-    );
-    obs.observe(el); return () => obs.disconnect();
-  }, []);
-
-  const textBlock = (
-    <div style={{
-      flex: '1 1 min(100%, 400px)',
-      minWidth: 0,
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '18px',
-      opacity: visible ? 1 : 0,
-      transform: visible ? 'translateX(0)' : `translateX(${reversed ? '48px' : '-48px'})`,
-      transition: 'opacity 0.65s ease, transform 0.65s ease',
-      position: 'relative',
-      zIndex: 2,
-    }}>
-      {/* Number label */}
-      <div style={{ fontFamily: "'Bebas Neue','Impact',sans-serif", fontSize: 'clamp(60px,10vw,100px)', lineHeight: 1, color: 'transparent', WebkitTextStroke: `1px ${item.accent}22`, userSelect: 'none', pointerEvents: 'none', marginBottom: '-12px' }}>
-        {item.num}
-      </div>
-
-      {/* Tag */}
-      <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.26em', color: item.accent, textTransform: 'uppercase', padding: '5px 14px', border: `1px solid ${item.accent}30`, background: `${item.accent}10`, borderRadius: '999px', display: 'inline-block', width: 'fit-content' }}>
-        VECTOR {item.num}
-      </span>
-
-      {/* Title */}
-      <h3 style={{ fontFamily: "'Bebas Neue','Impact',sans-serif", fontSize: 'clamp(28px,3.5vw,48px)', color: '#fff', WebkitTextStroke: `2px ${item.accent}55`, letterSpacing: '0.04em', lineHeight: 0.92, margin: 0, wordBreak: 'break-word' }}>
-        {item.title}
-      </h3>
-
-      {/* Divider */}
-      <div style={{ width: '40px', height: '3px', background: `linear-gradient(90deg, ${item.accent}, transparent)`, borderRadius: '2px' }} />
-
-      {/* Description */}
-      <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 'clamp(13px,1.4vw,15px)', lineHeight: 1.8, margin: 0 }}>
-        {item.desc}
-      </p>
-
-      {/* Tags row */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        {item.tags.map((t, i) => (
-          <span key={i} style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', padding: '4px 12px', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '999px', background: 'rgba(255,255,255,0.03)' }}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-
-  const visualBlock = (
-    <div style={{
-      flex: '1 1 min(100%, 480px)',
-      minWidth: 0,
-      opacity: visible ? 1 : 0,
-      transform: visible ? 'translateX(0) scale(1)' : `translateX(${reversed ? '-48px' : '48px'}) scale(0.96)`,
-      transition: 'opacity 0.65s ease 0.1s, transform 0.65s ease 0.1s',
-      position: 'relative',
-      zIndex: 1,
-    }}>
-      <div style={{
-        borderRadius: '24px',
-        background: `linear-gradient(135deg, ${item.accent}08, rgba(255,255,255,0.02))`,
-        border: `1px solid ${item.accent}20`,
-        padding: '12px',
-        position: 'relative',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease',
-        cursor: 'pointer',
-      }}
-      onMouseOver={(e) => {
-        e.currentTarget.style.transform = 'translateY(-6px)';
-        e.currentTarget.style.borderColor = `${item.accent}40`;
-      }}
-      onMouseOut={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.borderColor = `${item.accent}20`;
-      }}
-      >
-        {/* BG glow */}
-        <div style={{ position: 'absolute', top: '-30%', right: '-20%', width: '280px', height: '280px', background: `radial-gradient(circle, ${item.accent}12, transparent 70%)`, borderRadius: '50%', pointerEvents: 'none' }} />
-
-        {/* Premium Bespoke 3D Vector Graphic */}
-        <div style={{
-          width: '100%',
-          borderRadius: '14px',
-          overflow: 'hidden',
-          border: '1px solid rgba(255,255,255,0.06)',
-          background: 'rgba(0,0,0,0.35)',
-          position: 'relative',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-          zIndex: 2,
-        }}>
-          <img 
-            src={item.icon} 
-            alt={item.title} 
-            style={{ 
-              width: '100%', 
-              height: 'auto',
-              display: 'block',
-              objectFit: 'cover',
-              transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-            onMouseOver={(e) => e.currentTarget.style.transform = 'scale(1.06)'}
-            onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
-          />
-        </div>
-
-        {/* Bottom accent bar */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: `linear-gradient(90deg, transparent, ${item.accent}60, transparent)` }} />
-      </div>
-    </div>
-  );
-
+// classic symmetric heart, filled with a glossy brand-purple gradient + highlight
+const HEART_PATH = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+const Heart = ({ className = '' }) => {
+  const id = useId().replace(/:/g, '');
   return (
-    <div ref={ref} style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: 'clamp(28px,5vw,64px)',
-      alignItems: 'center',
-      flexDirection: reversed ? 'row-reverse' : 'row',
-      padding: 'clamp(40px,5vw,72px) 0',
-      borderBottom: '1px solid rgba(255,255,255,0.04)',
-    }}>
-      {textBlock}
-      {visualBlock}
-    </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <defs>
+        <radialGradient id={`hf${id}`} cx="35%" cy="28%" r="80%">
+          <stop offset="0" stopColor="#9b7af7" />
+          <stop offset="0.45" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#4c1d95" />
+        </radialGradient>
+        <linearGradient id={`hg${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`hc${id}`}>
+          <path d={HEART_PATH} />
+        </clipPath>
+      </defs>
+      <path d={HEART_PATH} fill={`url(#hf${id})`} />
+      <g clipPath={`url(#hc${id})`}>
+        <ellipse cx="8" cy="6.6" rx="4.1" ry="2.4" transform="rotate(-28 8 6.6)" fill={`url(#hg${id})`} />
+        <ellipse cx="16.6" cy="6.2" rx="1.6" ry="0.9" transform="rotate(20 16.6 6.2)" fill="#fff" opacity="0.1" />
+      </g>
+      <path d={HEART_PATH} fill="none" stroke="#2e1065" strokeOpacity="0.35" strokeWidth="0.5" />
+    </svg>
   );
 };
 
-const SMMCoreVectorsSection = () => {
+const SmmHero = () => {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const itemRefs = useRef([]);
+  const cursorRef = useRef(null);
+  const lastTap = useRef({ k: -1, t: 0 });
+  const [pops, setPops] = useState({}); // loop slot -> pop count, re-keys the big heart so it replays
+
+  // double-tap / double-click like Instagram
+  const onTap = (k) => {
+    const now = performance.now();
+    if (lastTap.current.k === k && now - lastTap.current.t < 350) {
+      lastTap.current = { k: -1, t: 0 };
+      setPops((p) => ({ ...p, [k]: (p[k] || 0) + 1 }));
+    } else {
+      lastTap.current = { k, t: now };
+    }
+  };
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return undefined;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const noHover = window.matchMedia('(hover: none)').matches; // phones have no cursor: hint sits on the creative nearest the centre
+    let x = 0;
+    let last = 0;
+    let raf = 0;
+    let pointerX = null; // pointer position inside the strip, null when outside
+    let pointerY = 0;
+    const hover = itemRefs.current.map(() => 0); // eased 0..1 hover progress per item
+    const onMove = (e) => {
+      const r = viewport.getBoundingClientRect();
+      pointerX = e.clientX - r.left;
+      pointerY = e.clientY - r.top;
+    };
+    const onLeave = () => { pointerX = null; };
+    viewport.addEventListener('pointermove', onMove);
+    viewport.addEventListener('pointerleave', onLeave);
+
+    const frame = (ts) => {
+      const dt = last ? Math.min(ts - last, 50) : 0;
+      last = ts;
+      const half = track.scrollWidth / 2;
+      if (!still) x = (x + dt * 0.045) % half;
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+
+      const ease = Math.min(1, dt / 120);
+      const mid = viewport.clientWidth / 2;
+      let nearest = -1;
+      let nearestDist = Infinity;
+      const hints = [];
+      let overCreative = false;
+      itemRefs.current.forEach((el, k) => {
+        if (!el) return;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const c = el.offsetLeft + w / 2 - x;
+        const isHover = pointerX !== null && Math.abs(pointerX - c) < w / 2;
+        if (isHover) overCreative = true;
+        hover[k] += ((isHover ? 1 : 0) - hover[k]) * (dt ? ease : 1);
+        const hp = hover[k] * hover[k] * (3 - 2 * hover[k]);
+
+        const shapeR = mix(STADIUM, CARD_R, hp);
+
+        const cardH = h * 1.6;
+        const shape = el.firstChild;
+        shape.style.width = `${w + (cardH * 0.8 - w) * hp}px`;
+        shape.style.height = `${h + (cardH - h) * hp}px`;
+        shape.style.borderRadius = radius(shapeR);
+        shape.style.transform = 'translate(-50%,-50%)';
+        shape.style.zIndex = hp > 0.01 ? '2' : '1';
+
+        if (Math.abs(c - mid) < nearestDist) {
+          nearestDist = Math.abs(c - mid);
+          nearest = k;
+        }
+        hints[k] = shape.querySelector('[data-hint]');
+      });
+      hints.forEach((hint, k) => {
+        if (!hint) return;
+        const show = noHover && k === nearest;
+        hint.style.opacity = show ? '1' : '0';
+        hint.style.transform = `translate(-50%, ${show ? '0' : '-8px'})`;
+      });
+
+      // desktop hint: a pill that follows the cursor while it's over a creative
+      const pill = cursorRef.current;
+      if (pill) {
+        const show = !noHover && overCreative;
+        const flip = pointerX !== null && pointerX + pill.offsetWidth + 24 > viewport.clientWidth;
+        const px = pointerX === null ? 0 : flip ? pointerX - pill.offsetWidth - 14 : pointerX + 18;
+        pill.style.opacity = show ? '1' : '0';
+        pill.style.transform = `translate(${px}px, ${pointerY + 16}px) scale(${show ? 1 : 0.85})`;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      viewport.removeEventListener('pointermove', onMove);
+      viewport.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
   return (
-    <section style={{ background: 'linear-gradient(160deg, #060811 0%, #0a0519 40%, #060811 100%)', padding: 'clamp(60px,8vw,100px) clamp(20px,5vw,48px)', overflow: 'hidden' }}>
+    <section className="relative overflow-hidden bg-[#fbfaff] pb-[clamp(40px,5vw,72px)] pt-[clamp(120px,10vw,160px)] text-[#0b0b0f]">
+      <div className="relative mx-auto max-w-[1280px] px-4 text-center">
+        <H1 className="!text-[length:clamp(34px,5.4vw,92px)] sm:whitespace-nowrap">
+          Social Media <span className="text-[#8b5cf6]">Marketing</span>
+          <span className="sr-only"> Agency in Bengaluru</span>
+        </H1>
+        <Lead className="mx-auto mt-5 max-w-[640px]">{serviceConfig.subtitle}</Lead>
+      </div>
+
       <style>{`
-        @keyframes smmVecGlow { 0%,100%{opacity:0.5} 50%{opacity:1} }
+        @keyframes smm-heart-pop {
+          /* pops in straight, holds, then tilts and drifts up like it's flying off */
+          0% { transform: translate(-50%, -50%) rotate(0deg) scale(0); opacity: 0; }
+          12% { transform: translate(-50%, -50%) rotate(0deg) scale(1.25); opacity: 1; }
+          24% { transform: translate(-50%, -50%) rotate(0deg) scale(0.95); }
+          36%, 48% { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 1; }
+          70% { transform: translate(-45%, -70%) rotate(-12deg) scale(0.95); opacity: 1; }
+          100% { transform: translate(-35%, -120%) rotate(-22deg) scale(0.75); opacity: 0; }
+        }
+        @keyframes smm-heart-beat {
+          0%, 60%, 100% { transform: scale(1); }
+          20% { transform: scale(1.3); }
+          40% { transform: scale(0.95); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .smm-pop, .smm-beat { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
       `}</style>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
-        {/* Section header */}
-        <div style={{ textAlign: 'center', marginBottom: 'clamp(48px,6vw,80px)', position: 'relative' }}>
-          {/* Decorative glow */}
-          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '500px', height: '200px', background: 'radial-gradient(ellipse, rgba(173,250,59,0.07), transparent 70%)', pointerEvents: 'none', animation: 'smmVecGlow 6s ease-in-out infinite' }} />
-
-          <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.28em', color: '#adfa3b', textTransform: 'uppercase', display: 'block', marginBottom: '16px', position: 'relative', zIndex: 1 }}>✦ BRAND PERCEPTION ✦</span>
-
-          <h2 style={{ fontFamily: "'Bebas Neue','Impact',sans-serif", fontSize: 'clamp(40px,7vw,86px)', lineHeight: 0.88, margin: '0 0 20px', position: 'relative', zIndex: 1 }}>
-            <span style={{ color: '#adfa3b', WebkitTextStroke: '2px white', display: 'block' }}>HOW YOU LOOK</span>
-            <span style={{ color: 'transparent', WebkitTextStroke: '2px rgba(255,255,255,0.35)', display: 'block' }}>IS HOW YOU'RE SEEN</span>
-          </h2>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px', padding: '10px 24px', borderRadius: '999px', border: '1px solid rgba(168,85,247,0.3)', background: 'rgba(168,85,247,0.06)', position: 'relative', zIndex: 1 }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#a855f7', animation: 'smmVecGlow 2s ease-in-out infinite', boxShadow: '0 0 8px #a855f7' }} />
-            <span style={{ fontFamily: "'Bebas Neue','Impact',sans-serif", fontSize: '18px', color: '#a855f7', letterSpacing: '0.18em' }}>08 CORE VECTORS</span>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#adfa3b', animation: 'smmVecGlow 2s ease-in-out infinite 1s', boxShadow: '0 0 8px #adfa3b' }} />
-          </div>
+      {/* creatives strip */}
+      <div ref={viewportRef} className="relative mt-[clamp(4px,1vw,16px)] select-none overflow-hidden py-[clamp(48px,5vw,80px)]">
+        <div ref={trackRef} className="flex w-max will-change-transform">
+          {HERO_LOOP.map((c, k) => {
+            return (
+              <div key={`${c.name}-${k}`} className="shrink-0 px-[clamp(10px,1.4vw,22px)]">
+                <div ref={(el) => { itemRefs.current[k] = el; }} className="relative h-[clamp(130px,15vw,230px)] w-[clamp(230px,27vw,400px)]">
+                  <div
+                    onPointerUp={() => onTap(k)}
+                    className="absolute left-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation overflow-hidden bg-[#6d28d9] will-change-[border-radius,transform,width,height]"
+                  >
+                    <img src={c.src} alt={`${c.name} social media creative`} draggable="false" loading={k < 4 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
+                    {pops[k] ? (
+                      <Heart
+                        key={pops[k]}
+                        className="smm-pop pointer-events-none absolute left-1/2 top-1/2 w-[clamp(64px,7vw,110px)] opacity-0 drop-shadow-[0_8px_20px_rgba(46,16,101,0.45)] [animation:smm-heart-pop_1.4s_cubic-bezier(0.33,0,0.25,1)_forwards]"
+                      />
+                    ) : null}
+                    <span
+                      data-hint
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-[calc(50%-12px)] flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#0b0b0f] bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0b0b0f] opacity-0 shadow-[2px_2px_0_#0b0b0f] transition-[opacity,transform] duration-300 [@media(hover:hover)]:hidden"
+                    >
+                      <Heart className="smm-beat h-3.5 w-3.5 [animation:smm-heart-beat_1.6s_ease-in-out_infinite]" />
+                      Double tap
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Alternating rows */}
-        {smmVectors.map((item, i) => (
-          <SMMVectorRow key={i} item={item} index={i} />
-        ))}
+        <span
+          ref={cursorRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-20 flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#0b0b0f] bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0b0b0f] opacity-0 shadow-[3px_3px_0_#0b0b0f] transition-opacity duration-200 [@media(hover:none)]:hidden"
+        >
+          <Heart className="smm-beat h-3.5 w-3.5 [animation:smm-heart-beat_1.6s_ease-in-out_infinite]" />
+          Double tap
+        </span>
+      </div>
+
+    </section>
+  );
+};
+
+/* ── Being present vs. being positioned — in the style of web dev "Types of websites we do": lavender section,
+   purple kicker, big uppercase title, deep-purple block with tilted colour-block cards rising in on scroll ── */
+const PRESENT = ['Simple posting', 'Static noise', 'Basic layouts', 'Waiting for the algorithm'];
+// the cards fall in (bottom ones first) and pile up at the bottom of the purple block.
+// pos = where each one lands on wide screens (two rows); narrower screens wrap them bottom-up so the first to fall sits lowest; r = resting tilt
+const POSITIONED = [
+  { label: 'Hyper-retention editing', tone: 'bg-[#8b5cf6] text-white', r: -3, pos: 'lg:left-0 lg:bottom-0' },
+  { label: 'Cultural relevance', tone: 'bg-white text-[#2e1065]', r: 4, pos: 'lg:left-[36%] lg:bottom-0' },
+  { label: 'High-impact visuals', tone: 'bg-[#ddd6fe] text-[#2e1065]', r: -5, pos: 'lg:left-[64%] lg:bottom-0' },
+  { label: 'Scroll-stopping hooks', tone: 'bg-[#9333ea] text-white', r: 6, pos: 'lg:left-[14%] lg:bottom-[50px]' },
+  { label: 'Strategic narratives', tone: 'bg-[#7c3aed] text-white', r: -6, pos: 'lg:left-[47%] lg:bottom-[52px]' },
+];
+const POSITIONED_CREATIVES = ['/creatives/hero/samrat.webp', '/creatives/hero/svatantra.webp'];
+
+const riseIn = (on, i) => ({
+  translate: on ? '0 0' : '0 80px',
+  opacity: on ? 1 : 0,
+  transition: `translate 800ms cubic-bezier(0.22,1,0.36,1) ${on ? i * 90 : 0}ms, opacity 500ms ease ${on ? i * 90 : 0}ms, transform 300ms`,
+});
+
+const PositioningSection = () => {
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setOn(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section className="relative overflow-hidden bg-[#f3eeff] px-[5vw] py-[clamp(56px,6vw,96px)] text-[#0b0b0f]">
+      <style>{`
+        /* gravity: speeds up as it falls, lands tilted, bounces twice and settles */
+        @keyframes smm-fall {
+          0% { transform: translateY(-700px) rotate(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+          55% { transform: translateY(0) rotate(var(--r)); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+          70% { transform: translateY(-26px) rotate(calc(var(--r) * 0.6)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+          84% { transform: translateY(0) rotate(var(--r)); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+          92% { transform: translateY(-7px) rotate(var(--r)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+          100% { transform: translateY(0) rotate(var(--r)); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .smm-fall-pill { animation: none !important; transform: rotate(var(--r)) !important; opacity: 1 !important; }
+        }
+      `}</style>
+      <div className="mx-auto max-w-[1320px]">
+        <div className="mx-auto max-w-[1100px] text-center">
+          <span className="inline-block rounded-full bg-[#8b5cf6] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">✦ Positioning strategy ✦</span>
+          <h2 className="m-0 mt-5 text-[length:clamp(30px,4.2vw,62px)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] lg:whitespace-nowrap">
+            Being present <span className="text-[#8b5cf6]">vs. being positioned</span>
+          </h2>
+          <p className="mx-auto mb-0 mt-4 max-w-[720px] text-[length:clamp(16px,1.4vw,20px)] leading-relaxed text-[#4e4e63]">
+            Social media management is a continuous process of telling your audience who you are and positioning your brand in their minds.
+          </p>
+        </div>
+
+        <div ref={ref} className="relative mt-[clamp(48px,6vw,88px)] grid gap-[clamp(20px,2.4vw,32px)] md:grid-cols-[0.8fr_1.2fr]">
+          {/* the usual: flat, grey, forgettable */}
+          <div className="flex flex-col rounded-[36px] bg-white p-[clamp(24px,2.8vw,40px)] shadow-[0_22px_44px_-30px_rgba(20,6,50,0.35)] ring-1 ring-[#e4dcf7]" style={riseIn(on, 0)}>
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8a8a99]">The usual</span>
+            {/* a placeholder post: no idea, no hook */}
+            <div aria-hidden="true" className="mx-auto mt-6 w-[min(200px,60%)] rounded-[18px] bg-[#f4f3f7] p-3 ring-1 ring-[#e8e6ee]">
+              <div className="flex items-center gap-2">
+                <span className="h-6 w-6 rounded-full bg-[#dedce5]" />
+                <span className="h-2 w-16 rounded-full bg-[#dedce5]" />
+              </div>
+              <div className="mt-3 grid aspect-square place-items-center rounded-[12px] bg-[#e9e8ee]">
+                <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#c9c7d2]" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <circle cx="9" cy="10" r="1.6" />
+                  <path d="M4 18l5-5 4 4 3-3 4 4" />
+                </svg>
+              </div>
+              <span className="mt-3 block h-2 w-[80%] rounded-full bg-[#dedce5]" />
+              <span className="mt-1.5 block h-2 w-[55%] rounded-full bg-[#e6e4ec]" />
+            </div>
+            <h3 className="m-0 mt-auto pt-7 text-[length:clamp(26px,2.4vw,36px)] font-extrabold uppercase leading-none tracking-[-0.02em] text-[#a3a1b3]">Being present</h3>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {PRESENT.map((p) => (
+                <span key={p} className="rounded-full bg-[#f1f0f5] px-3 py-1.5 text-[13px] font-bold text-[#8a8a99]">{p}</span>
+              ))}
+            </div>
+            <p className="mb-0 mt-4 text-[15px] leading-relaxed text-[#8a8a99]">Just another account on the list.</p>
+          </div>
+
+          {/* vs */}
+          <span
+            aria-hidden="true"
+            className="z-10 mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-[18px] font-extrabold uppercase tracking-[-0.02em] text-[#8b5cf6] shadow-[0_14px_30px_-14px_rgba(46,16,101,0.6)] ring-[6px] ring-[#f3eeff] max-md:-my-9 md:absolute md:left-[40%] md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
+          >
+            vs
+          </span>
+
+          {/* the Buzziwah way: a deep-purple block, real creatives, tilted cards */}
+          <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-b from-[#6d28d9] to-[#2e1065] p-[clamp(24px,2.8vw,40px)] text-white shadow-[0_40px_80px_-40px_rgba(46,16,101,0.8)]">
+            <div className="grid items-center gap-6 lg:grid-cols-[1fr_auto]">
+              <div style={riseIn(on, 1)}>
+                <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#ddd0ff]">Buzziwah style</span>
+                <h3 className="m-0 mt-4 text-[length:clamp(30px,3.2vw,48px)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+                  Being
+                  <br />
+                  positioned
+                </h3>
+                <p className="mb-0 mt-4 max-w-[380px] text-[15px] leading-relaxed text-white/80">
+                  Every post is part of a story your audience remembers — so your brand is the one they think of first.
+                </p>
+              </div>
+              {/* fanned creatives */}
+              <div aria-hidden="true" className="relative mx-auto h-[clamp(240px,22vw,340px)] w-[clamp(240px,21vw,310px)]">
+                {POSITIONED_CREATIVES.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    className={`absolute top-0 aspect-[4/5] w-[72%] rounded-[18px] object-cover shadow-[0_22px_44px_-18px_rgba(20,6,50,0.8)] transition-transform duration-300 hover:rotate-0 ${i === 0 ? 'left-0 -rotate-[8deg]' : 'right-0 top-[14%] rotate-[7deg]'}`}
+                    style={riseIn(on, 2 + i)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* the pile */}
+            <div className="relative mt-[clamp(20px,2.4vw,32px)] flex flex-wrap-reverse justify-center gap-x-1.5 gap-y-2 lg:block lg:h-[118px]">
+              {POSITIONED.map((p, i) => (
+                <span
+                  key={p.label}
+                  className={`smm-fall-pill whitespace-nowrap lg:absolute rounded-[14px] px-3 py-2 text-[13px] font-extrabold leading-tight tracking-[-0.02em] shadow-[0_18px_30px_-16px_rgba(20,6,50,0.9)] sm:rounded-[16px] sm:px-[clamp(14px,1.4vw,20px)] sm:py-[clamp(10px,1vw,13px)] sm:text-[length:clamp(15px,1.3vw,19px)] ${p.tone} ${p.pos}`}
+                  style={
+                    on
+                      ? { '--r': `${p.r}deg`, animation: `smm-fall 1.25s ${200 + i * 170}ms both` }
+                      : { '--r': `${p.r}deg`, transform: 'translateY(-700px)', opacity: 0 }
+                  }
+                >
+                  {p.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ── How you look is how you're seen: the 8 core vectors as a pinned deck of colour-block cards.
+   Scrolling lifts the top card up with a half flip and fades it out, revealing the next one underneath. ── */
+// Line art for the vector cards (drawn in the card's text colour, one lime accent dot), in place of illustrations
+const DOT = (cx, cy, r = 16) => <circle cx={cx} cy={cy} r={r} fill="#adfa3b" stroke="none" />;
+const VECTOR_ART = {
+  // calendar with a ticked day
+  '01': (
+    <>
+      {DOT(150, 52)}
+      <rect x="40" y="56" width="120" height="104" rx="14" />
+      <path d="M40 86h120M72 44v24M128 44v24" />
+      <path d="M62 108h12M94 108h12M126 108h12M62 134h12M94 134h12" />
+      <path d="M122 132l8 8 16-18" />
+    </>
+  ),
+  // phone playing a reel, with a carousel card behind
+  '02': (
+    <>
+      {DOT(52, 56)}
+      <rect x="116" y="58" width="52" height="92" rx="10" />
+      <rect x="64" y="38" width="66" height="124" rx="14" />
+      <path d="M88 82l24 18-24 18z" />
+      <path d="M86 150h22" />
+    </>
+  ),
+  // pen nib writing a line, with quote marks
+  '03': (
+    <>
+      {DOT(148, 150)}
+      <path d="M118 42l40 40-58 58-44 6 6-44z" />
+      <path d="M62 102l40 40M104 76a8 8 0 1 0 0.1 0" />
+      <path d="M40 168c20-10 40 6 60-2s30-6 44 0" />
+      <path d="M44 48c-8 4-10 12-8 20M58 48c-8 4-10 12-8 20" />
+    </>
+  ),
+  // clock with a send arrow
+  '04': (
+    <>
+      {DOT(150, 50)}
+      <circle cx="92" cy="106" r="54" />
+      <path d="M92 72v36l22 14" />
+      <path d="M140 150l26-26M146 124h20v20" />
+    </>
+  ),
+  // three people in a circle of conversation
+  '05': (
+    <>
+      {DOT(100, 44, 14)}
+      <circle cx="100" cy="88" r="16" />
+      <path d="M72 140c0-18 12-28 28-28s28 10 28 28" />
+      <circle cx="50" cy="108" r="12" />
+      <path d="M28 152c0-14 9-22 22-22 8 0 14 3 18 8" />
+      <circle cx="150" cy="108" r="12" />
+      <path d="M172 152c0-14-9-22-22-22-8 0-14 3-18 8" />
+    </>
+  ),
+  // a wave rising into an arrow, with sparks
+  '06': (
+    <>
+      {DOT(52, 54)}
+      <path d="M30 150c22 0 26-30 48-30s22 20 42 14 26-50 46-80" />
+      <path d="M144 52h22v22" />
+      <path d="M118 52l6-10M100 62l-4-10M148 110l10 4" />
+    </>
+  ),
+  // bar chart with a trend line
+  '07': (
+    <>
+      {DOT(156, 46)}
+      <path d="M36 164h132" />
+      <rect x="48" y="120" width="22" height="44" rx="4" />
+      <rect x="88" y="96" width="22" height="68" rx="4" />
+      <rect x="128" y="72" width="22" height="92" rx="4" />
+      <path d="M46 98l40-26 26 12 40-34" />
+    </>
+  ),
+  // stacked app tiles: camera, play, profile
+  '08': (
+    <>
+      {DOT(48, 150)}
+      <rect x="40" y="40" width="64" height="64" rx="18" />
+      <circle cx="72" cy="72" r="14" />
+      <path d="M90 52h.1" strokeWidth="6" />
+      <rect x="104" y="64" width="64" height="64" rx="18" />
+      <path d="M128 84l18 12-18 12z" />
+      <rect x="72" y="112" width="64" height="56" rx="16" />
+      <circle cx="104" cy="132" r="8" />
+      <path d="M88 158c2-8 8-12 16-12s14 4 16 12" />
+    </>
+  ),
+};
+
+const VECTOR_TONES = [
+  { card: 'bg-[#5b21b6] text-white', sub: 'text-white/75', tag: 'bg-white/15 text-white' },
+  { card: 'bg-[#8b5cf6] text-white', sub: 'text-white/80', tag: 'bg-white/20 text-white' },
+  { card: 'bg-[#2e1065] text-white', sub: 'text-white/70', tag: 'bg-white/15 text-[#ddd0ff]' },
+  { card: 'bg-[#ddd6fe] text-[#1a0b3d]', sub: 'text-[#3b2a63]', tag: 'bg-white text-[#2e1065]' },
+  { card: 'bg-[#7c3aed] text-white', sub: 'text-white/75', tag: 'bg-white/15 text-white' },
+  { card: 'bg-[#4c1d95] text-white', sub: 'text-white/70', tag: 'bg-white/15 text-white' },
+  { card: 'bg-[#9333ea] text-white', sub: 'text-white/80', tag: 'bg-white/20 text-white' },
+  { card: 'bg-[#6d28d9] text-white', sub: 'text-white/75', tag: 'bg-white/15 text-white' },
+];
+
+const VectorDeck = () => {
+  const wrapRef = useRef(null);
+  const cardRefs = useRef([]);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return undefined;
+    const n = VECTORS.length;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    const update = () => {
+      raf = 0;
+      const r = wrap.getBoundingClientRect();
+      const travel = wrap.offsetHeight - window.innerHeight;
+      const p = clamp(-r.top / Math.max(travel, 1), 0, 1) * (n - 1); // 0 .. n-1: how many cards have gone
+
+      cardRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const t = p - i;
+        if (t >= 0) {
+          // leaving: flies up and half flips — hinged at the top, the bottom edge swings forward toward you — and fades
+          const k = clamp(t, 0, 1);
+          const e = k * k * (3 - 2 * k);
+          el.style.transform = still ? 'none' : `translateY(${-e * 90}vh) rotateX(${e * 80}deg)`;
+          el.style.opacity = String(1 - clamp((k - 0.45) / 0.45, 0, 1));
+        } else {
+          // waiting underneath: peeks out below, a little smaller
+          const d = Math.min(-t, 3);
+          el.style.transform = `translateY(${d * 24}px) scale(${1 - d * 0.04})`;
+          el.style.opacity = -t > 2.6 ? '0' : '1';
+        }
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <section className="relative bg-[#f5f3ee] px-[5vw] text-[#0b0b0f]">
+      {/* tall track; heading + deck stay pinned while you scroll through it */}
+      <div ref={wrapRef} className="relative" style={{ height: `${VECTORS.length * 60 + 40}vh` }}>
+        <div className="sticky top-0 flex h-screen flex-col items-center pb-[clamp(28px,5vh,56px)] pt-[clamp(84px,12vh,124px)]">
+          <div className="relative z-0 mx-auto max-w-[1000px] shrink-0 text-center">
+            <span className="inline-block rounded-full bg-[#8b5cf6] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">✦ Brand perception ✦</span>
+            <h2 className="m-0 mt-4 text-[length:clamp(26px,3.6vw,54px)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em]">
+              How you look <span className="text-[#8b5cf6]">is how you&rsquo;re seen</span>
+            </h2>
+            <p className="mx-auto mb-0 mt-3 max-w-[680px] text-[length:clamp(14px,1.2vw,17px)] leading-relaxed text-[#4e4e63]">
+              Your brand&apos;s social presence is shaped by 8 core vectors — each one a deliberate lever that moves perception, builds authority, and compounds your digital growth over time.
+            </p>
+          </div>
+
+          <div className="flex min-h-0 w-full flex-1 items-start justify-center pt-[clamp(28px,5vh,56px)]">
+          <div className="relative h-full max-h-[420px] w-full max-w-[880px] [perspective:1400px] [perspective-origin:50%_0%]">
+            {VECTORS.map((v, i) => {
+              const tone = VECTOR_TONES[i % VECTOR_TONES.length];
+              return (
+                <article
+                  key={v.num}
+                  ref={(el) => { cardRefs.current[i] = el; }}
+                  style={{ zIndex: VECTORS.length - i }}
+                  className={`absolute inset-0 grid origin-[50%_0%] grid-rows-[1fr_auto] gap-[clamp(14px,1.8vw,24px)] overflow-hidden rounded-[clamp(22px,2.2vw,30px)] p-[clamp(18px,2.4vw,34px)] shadow-[0_30px_60px_-30px_rgba(20,6,50,0.7)] will-change-transform md:grid-cols-[1fr_auto] md:grid-rows-1 ${tone.card}`}
+                >
+                  <div className="flex min-h-0 flex-col">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="m-0 max-w-[520px] text-[length:clamp(22px,2.7vw,40px)] font-extrabold leading-[0.98] tracking-[-0.03em]">{v.title}</h3>
+                      <span className={`shrink-0 pt-1 text-[length:clamp(14px,1.2vw,18px)] font-bold md:hidden ${tone.sub}`}>({v.num})</span>
+                    </div>
+                    <p className={`mb-0 mt-[clamp(10px,1.1vw,16px)] max-w-[440px] text-[length:clamp(13px,1vw,15px)] leading-relaxed ${tone.sub}`}>{v.desc}</p>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                      {v.tags.map((t) => (
+                        <span key={t} className={`rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.1em] ${tone.tag}`}>
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex min-h-0 flex-col items-end justify-between gap-3 max-md:items-start">
+                    <span className={`text-[length:clamp(14px,1.2vw,18px)] font-bold max-md:hidden ${tone.sub}`}>({v.num})</span>
+                    <div className="grid aspect-square w-[clamp(120px,22vw,240px)] place-items-center rounded-[clamp(14px,1.4vw,20px)] bg-white/10 ring-1 ring-inset ring-white/20">
+                      <svg
+                        viewBox="0 0 200 200"
+                        aria-hidden="true"
+                        className="h-[80%] w-[80%] fill-none stroke-current"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {VECTOR_ART[v.num]}
+                      </svg>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          </div>
+        </div>
       </div>
     </section>
   );
 };
 
 const SocialMediaPage = () => {
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') {
-      document.querySelectorAll('.scroll-reveal').forEach(el => el.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
-    }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
-    document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="social-media-page">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@700;800;900&family=Nunito+Sans:wght@400;600;700;800;900&display=swap');
-
-        .social-media-page {
-          background-color: #060811 !important;
-          color: #ffffff;
-          position: relative;
-          z-index: 10;
-          width: 100%;
-          overflow: hidden;
-        }
-        .social-media-page, .social-media-page * {
-          font-family: 'Nunito Sans', sans-serif !important;
-        }
-
-        /* ── BUZZIWAH SPLIT ── */
-        @keyframes buzzSplitLeft {
-          0%, 100% { transform: translateX(0) rotate(0deg); }
-          50% { transform: translateX(-14px) rotate(-2deg); }
-        }
-        @keyframes wahSplitRight {
-          0%, 100% { transform: translateX(0) rotate(0deg); }
-          50% { transform: translateX(14px) rotate(2deg); }
-        }
-        @keyframes iconBounce {
-          0%, 100% { transform: scale(1) translateY(0); }
-          50% { transform: scale(1.12) translateY(-8px); }
-        }
-        @keyframes crackGlow {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 1; box-shadow: 0 0 20px #adfa3b; }
-        }
-
-        /* ── FLOATING ICONS ── */
-        @keyframes smFloatWobble {
-          0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
-          50% { transform: translateY(-18px) rotate(4deg) scale(1.08); }
-        }
-        @keyframes smHeartFloat {
-          0% { transform: translateY(0) scale(0.8); opacity: 0; }
-          10% { opacity: 1; }
-          80% { opacity: 0.8; }
-          100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
-        }
-
-        /* ── TICKER ── */
-        @keyframes smTicker {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-
-        /* ── SCROLL BOUNCE ── */
-        @keyframes scrollBounce {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(6px); }
-        }
-
-        /* ── PLATFORM PILL ── */
-        .smm-platform-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 14px 6px 8px;
-          border-radius: 999px;
-          font-family: 'Montserrat', sans-serif !important;
-          font-size: 11px;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          border: 1.5px solid;
-          backdrop-filter: blur(10px);
-          transition: all 0.3s ease;
-          cursor: default;
-          white-space: nowrap;
-        }
-        .smm-platform-pill:hover {
-          transform: translateY(-3px) scale(1.04);
-        }
-
-        /* ── BENTO DECORATIONS ── */
-        .bbbbb-bg-decorations { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-        .bbbbb-orb { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-        .bbbbb-orb-purple { width: 500px; height: 500px; background: radial-gradient(circle, rgba(139,92,246,0.18), transparent 70%); }
-        .bbbbb-orb-lime { width: 400px; height: 400px; background: radial-gradient(circle, rgba(173,250,59,0.14), transparent 70%); }
-        .bbbbb-grid-perspective { position: absolute; bottom: -20%; left: 0; width: 100%; height: 150%; background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px); background-size: 80px 80px; transform: perspective(1000px) rotateX(75deg); transform-origin: bottom center; opacity: 0.7; pointer-events: none; animation: gridDrift 40s linear infinite; }
-        @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 0 -160px; } }
-        .bbbbb-tech-plus { position: absolute; font-size: 14px; opacity: 0.35; animation: smFloatWobble 6s ease-in-out infinite; }
-        .bbbbb-tp-1 { animation-delay: 0s; }
-        .bbbbb-tp-2 { animation-delay: 1.5s; }
-        .bbbbb-tp-3 { animation-delay: 3s; }
-        .bbbbb-tp-4 { animation-delay: 4.5s; }
-        @keyframes aaaa-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-        /* ── SCROLL REVEAL ── */
-        .scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-        .scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
-        .reveal-zoom-in { transform: scale(0.96) translateY(20px); }
-        .reveal-zoom-in.is-visible { transform: scale(1) translateY(0); }
-        .smm-fade { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(0.96); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s); }
-        .smm-fade.is-visible { opacity: 1; transform: translate(0, 0) scale(1); }
-
-        /* ── FAQ ── */
-        .faq-showcase { padding: 80px 20px; }
-        .faq-inner { max-width: 1100px; margin: 0 auto; padding: 60px 40px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 40px; }
-        .faq-header { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; margin-bottom: 48px; }
-        .faq-title-block h2 { font-family: 'Bebas Neue', 'Montserrat', sans-serif !important; font-size: clamp(40px, 6vw, 72px); color: white; line-height: 1; margin: 0; letter-spacing: 0.02em; }
-        .faq-title-block h3 { font-family: 'Bebas Neue', 'Montserrat', sans-serif !important; font-size: clamp(36px, 5vw, 64px); color: #adfa3b; line-height: 1; margin: 0; -webkit-text-stroke: 1px rgba(255,255,255,0.2); }
-        .faq-intro { max-width: 560px; color: rgba(255,255,255,0.55); font-size: 15px; line-height: 1.7; }
-        .faq-grid { display: flex; flex-direction: column; gap: 12px; }
-        .faq-card { border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,0.015); transition: border-color 0.2s; }
-        .faq-card.open { border-color: rgba(173,250,59,0.2); }
-        .faq-question { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; background: none; border: none; cursor: pointer; color: white; font-size: 15px; font-weight: 600; text-align: left; font-family: 'Nunito Sans', sans-serif; }
-        .faq-arrow { font-size: 20px; color: #adfa3b; transition: transform 0.3s; flex-shrink: 0; }
-        .faq-card.open .faq-arrow { transform: rotate(180deg); }
-        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s; padding: 0 24px; color: rgba(255,255,255,0.65); font-size: 14px; line-height: 1.7; }
-        .faq-card.open .faq-answer { max-height: 200px; padding: 0 24px 18px; }
-      `}</style>
-
-      {/* ── HERO ── */}
-      <HeroSection />
-
-      {/* ── STATS TICKER ── */}
-      <StatsTicker />
+    <BrandPage lightTop>
+      <SmmHero />
 
       <PositioningSection />
 
-      {/* ── BRAND PERCEPTION: 08 CORE VECTORS ── */}
-      <SMMCoreVectorsSection />
+      <VectorDeck />
 
-      {/* ── PLATFORM DIVIDER STRIP ── */}
-      <div style={{
-        position: 'relative',
-        overflow: 'hidden',
-        padding: '28px 0',
-        background: 'linear-gradient(90deg, #060811, #1a0d3d, #060811)',
-        borderTop: '1px solid rgba(255,255,255,0.04)',
-        borderBottom: '1px solid rgba(255,255,255,0.04)',
-      }}>
-        <div style={{ display: 'flex', width: 'max-content', animation: 'smTicker 18s linear infinite' }}>
-          {[...Array(4)].flatMap(() => [
-            { icon: <InstaIcon size={32} />, label: 'INSTAGRAM' },
-            { icon: <FbIcon size={32} />, label: 'FACEBOOK' },
-            { icon: <YTIcon size={32} />, label: 'YOUTUBE' },
-            { icon: <span style={{ fontSize: '32px' }}>🔗</span>, label: 'LINKEDIN' },
-          ]).map((p, i) => (
-            <div key={i} style={{
-              display: 'flex', alignItems: 'center', gap: '10px',
-              padding: '0 28px', whiteSpace: 'nowrap',
-              opacity: 0.5,
-            }}>
-              {p.icon}
-              <span style={{ fontFamily: "'Bebas Neue','Montserrat',sans-serif", fontSize: '18px', color: 'white', letterSpacing: '0.15em' }}>{p.label}</span>
-              <span style={{ color: 'rgba(255,255,255,0.2)', fontSize: '20px', marginLeft: '12px' }}>✦</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <PopularSocials />
 
-      <PopularSocialsSection />
-      <Section5 />
-      <Section6 />
-      <Section7 />
-      <SMFaq />
-    </div>
+      {/* FAQ — same chat-style design as the homepage */}
+      <FaqChat
+        items={FAQS.map((f) => ({ question: f.q, answer: f.a }))}
+        title={
+          <>
+            Any questions?
+            <br />
+            <span>We got you.</span>
+          </>
+        }
+        intro="Have something on your mind? Whether it's about our services, process, timelines, or pricing — we've answered the most common questions to help you move forward with clarity and confidence."
+      />
+    </BrandPage>
   );
 };
+
 export default SocialMediaPage;

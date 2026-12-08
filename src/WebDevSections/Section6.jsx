@@ -1,100 +1,32 @@
+import { Hl, Title } from './ui';
 
+// A glimpse into our work: website screenshots scrolling past in outlined frames
+const SHOTS = ['/corsal/image.webp', '/corsal/2.webp', '/corsal/3.webp', '/corsal/4.webp', '/corsal/5.webp', '/corsal/6.webp', '/corsal/7.webp'];
 
-
-const Section6 = () => {
-  // Hardcoded list based on public/corsal contents, will expand as user adds more
-  const carouselImages = [
-    '/corsal/image.png',
-    '/corsal/2.png',
-    '/corsal/3.png',
-    '/corsal/4.png',
-    '/corsal/5.png',
-    '/corsal/6.png',
-    '/corsal/7.png',
-  ];
-
-  return (
-    <section style={{
-      background: '#0d0d1a',
-      padding: '80px 0',
-      overflow: 'hidden',
-      position: 'relative'
-    }}>
-      {/* Background Glows */}
-      <div style={{ position: 'absolute', top: '20%', left: '5%', width: 200, height: 200, borderRadius: '50%', background: 'rgba(124,58,237,0.15)', filter: 'blur(60px)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '20%', right: '5%', width: 180, height: 180, borderRadius: '50%', background: 'rgba(124,58,237,0.1)', filter: 'blur(50px)', pointerEvents: 'none' }} />
-
-      <h2 className="section6-headline" style={{
-        fontFamily: "'Syne', sans-serif",
-        fontWeight: 800,
-        color: '#c8ff00',
-        textAlign: 'center',
-        textTransform: 'uppercase',
-        letterSpacing: '0.1em',
-        marginBottom: 60,
-        position: 'relative',
-        zIndex: 1
-      }}>
-        A GLIMPSE INTO OUR IMPACTFUL SOLUTIONS
-      </h2>
-
-      {/* Marquee Wrapper */}
-      <div style={{
-        display: 'flex',
-        width: 'max-content',
-        gap: 30,
-        animation: 'carouselScroll 35s linear infinite',
-        padding: '0 20px'
-      }}>
-        {[...carouselImages, ...carouselImages, ...carouselImages].map((src, i) => (
-          <div key={i} className="carousel-card" style={{
-            flexShrink: 0,
-            aspectRatio: '9/16',
-            borderRadius: 12,
-            overflow: 'hidden',
-            boxShadow: '0 10px 40px rgba(0,0,0,0.6)',
-            border: '2px solid rgba(255,255,255,0.05)',
-            background: '#1a1a2e',
-            transition: 'transform 0.4s ease',
-            cursor: 'pointer'
-          }}>
-            <img
-              src={src}
-              alt={`Solution ${i}`}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.style.background = '#1a1a2e'; }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <style>{`
-        @keyframes carouselScroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-33.33%); }
-        }
-        .section6-headline {
-          font-size: clamp(20px, 3vw, 28px);
-        }
-        .carousel-card {
-          width: 320px;
-        }
-        @media (max-width: 768px) {
-          .section6-headline {
-            font-size: 20px !important;
-            padding: 0 5%;
-          }
-          .carousel-card {
-            width: 240px !important;
-          }
-        }
-      `}</style>
-    </section>
-  );
-};
-
-/* ════════════════════════════════════════════
-   SECTION 7 — Process Timeline
- ════════════════════════════════════════════ */
+const Section6 = () => (
+  <section className="overflow-hidden bg-[#f5f5f3] py-[clamp(70px,9vw,130px)] text-[#0b0b0f]">
+    <Title className="mx-auto max-w-[1200px] px-[5vw] text-center">
+      <span className="block sm:whitespace-nowrap">A glimpse into our</span>
+      <span className="block sm:whitespace-nowrap">
+        <Hl>impactful</Hl> solutions
+      </span>
+    </Title>
+    <div className="mt-[clamp(36px,4.4vw,64px)] flex w-max animate-[wd-glimpse_40s_linear_infinite] gap-[clamp(16px,2vw,28px)] px-3">
+      {[...SHOTS, ...SHOTS].map((src, i) => (
+        <div
+          key={i}
+          aria-hidden={i >= SHOTS.length}
+          className={`aspect-[9/16] w-[clamp(220px,22vw,320px)] shrink-0 overflow-hidden rounded-[22px] border-2 border-[#0b0b0f] bg-white shadow-[5px_5px_0_#0b0b0f] ${i % 2 ? 'rotate-[1.5deg]' : '-rotate-[1.5deg]'}`}
+        >
+          <img src={src} alt={i < SHOTS.length ? `Website built by Buzziwah ${i + 1}` : ''} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+        </div>
+      ))}
+    </div>
+    <style>{`
+      @keyframes wd-glimpse { to { transform: translateX(-50%); } }
+      @media (prefers-reduced-motion: reduce) { .animate-\\[wd-glimpse_40s_linear_infinite\\] { animation: none; } }
+    `}</style>
+  </section>
+);
 
 export default Section6;

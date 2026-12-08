@@ -1,130 +1,37 @@
+import { Hl, Sticker, Title } from './ui';
 
-
+// Website maintenance: statement on the left, explanation on the right, then the site mockups in outlined frames
+const SHOTS = [6, 7, 8, 9, 10, 11].map((n) => `/section 9/Copy of Website Ad Landing Page ${n}.webp`);
 
 const Section9 = () => (
-  <section style={{
-    background: '#ececec',
-    padding: '44px 5% 66px',
-    boxSizing: 'border-box',
-  }}>
-    {/* Section label + decorative divider */}
-    <div style={{ textAlign: 'center', marginBottom: 34 }}>
-      <p style={{
-        fontSize: 34,
-        fontWeight: 800,
-        color: '#6f34d2',
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
-        marginBottom: 8,
-      }}>
-        What's Website Maintenance?
-      </p>
-      {/* Decorative center divider */}
-      <div style={{
-        display: 'flex', alignItems: 'center',
-        justifyContent: 'center', gap: 10, marginBottom: 0,
-      }}>
-        <div style={{ height: 1, width: 260, background: 'rgba(111,52,210,0.5)' }} />
-        <span style={{ color: '#6f34d2', fontSize: 18, lineHeight: 1 }}>❈</span>
-        <div style={{ height: 1, width: 260, background: 'rgba(111,52,210,0.5)' }} />
+  <section className="bg-[#f5f5f3] px-[5vw] py-[clamp(70px,9vw,130px)] text-[#0b0b0f]">
+    <div className="mx-auto max-w-[1320px]">
+      <div className="text-center">
+        <Sticker tone="purple">Website maintenance</Sticker>
       </div>
-    </div>
-
-    {/* Two-column header */}
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 1.35fr',
-      gap: 30,
-      maxWidth: 1420, margin: '0 auto 46px',
-      alignItems: 'flex-start',
-    }}>
-      <div>
-        <p style={{
-          fontSize: 'clamp(26px, 2.1vw, 38px)',
-          fontWeight: 700,
-          color: '#111',
-          lineHeight: 1.25,
-          margin: 0,
-        }}>
-          A website is not a{' '}
-          <span style={{ color: '#5f2cb8' }}>one-time build</span>
+      <div className="mt-[clamp(24px,3vw,40px)] grid items-end gap-[clamp(18px,3vw,48px)] lg:grid-cols-[1fr_1.1fr]">
+        <Title className="lg:text-[length:clamp(40px,3.7vw,56px)]">
+          <span className="block sm:whitespace-nowrap">A website is not a</span>
+          <span className="block sm:whitespace-nowrap">
+            <Hl>one-time build</Hl>
+          </span>
+        </Title>
+        <p className="m-0 text-[length:clamp(18px,1.7vw,24px)] font-medium leading-[1.4]">
+          It needs to stay <span className="font-extrabold text-[#6d28d9]">updated, secure, and functional</span>. Because an
+          outdated website doesn&rsquo;t just look bad, it affects trust, performance, and user experience.
         </p>
       </div>
-      <div>
-        <p style={{
-          fontSize: 24,
-          color: '#111',
-          lineHeight: 1.32,
-          margin: 0,
-          fontWeight: 700,
-        }}>
-          It needs to stay{' '}
-          <span style={{ color: '#5f2cb8', fontWeight: 700 }}>updated, secure, and functional</span>.
-          {' '}Because an outdated website doesn't just look bad, it affects trust, performance, and user experience.
-        </p>
+      <div className="mt-[clamp(36px,4.4vw,64px)] grid gap-[clamp(14px,1.8vw,24px)] sm:grid-cols-2 lg:grid-cols-3">
+        {SHOTS.map((src, i) => (
+          <div key={src} className="overflow-hidden rounded-[22px] border-2 border-[#0b0b0f] bg-white shadow-[5px_5px_0_#0b0b0f]">
+            <img src={src} alt={`Website maintained by Buzziwah ${i + 1}`} loading="lazy" decoding="async" className="block aspect-[16/10] h-auto w-full scale-[1.5] object-contain" />
+          </div>
+        ))}
       </div>
     </div>
-
-    {/* Grid Content */}
-    <div className="section9-grid" style={{
-      display: 'grid',
-      maxWidth: 1560,
-      margin: '0 auto',
-      position: 'relative',
-      zIndex: 1,
-    }}>
-      {[
-        '/section 9/Copy of Website Ad Landing Page 6.png',
-        '/section 9/Copy of Website Ad Landing Page 7.png',
-        '/section 9/Copy of Website Ad Landing Page 8.png',
-        '/section 9/Copy of Website Ad Landing Page 9.png',
-        '/section 9/Copy of Website Ad Landing Page 10.png',
-        '/section 9/Copy of Website Ad Landing Page 11.png',
-      ].map((src, i) => (
-        <div key={i} className="portfolio-item" style={{
-          position: 'relative',
-          borderRadius: 12,
-          overflow: 'hidden',
-          boxShadow: 'none',
-          border: 'none',
-          background: 'transparent',
-          aspectRatio: '16/9.2',
-        }}>
-          <img
-            src={src}
-            alt={`Portfolio ${i + 1}`}
-            style={{
-              width: '112%',
-              height: '112%',
-              objectFit: 'contain',
-              borderRadius: 12,
-              marginLeft: '-6%',
-              marginTop: '-6%',
-            }}
-          />
-        </div>
-      ))}
-    </div>
-    <style>{`
-      .section9-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px 16px;
-      }
-      @media (max-width: 1200px) {
-        .section9-grid {
-          grid-template-columns: repeat(2, 1fr) !important;
-          gap: 18px !important;
-        }
-      }
-      @media (max-width: 1024px) {
-        .section9-grid {
-          grid-template-columns: 1fr !important;
-          gap: 16px !important;
-        }
-      }
-    `}</style>
   </section>
 );
+
 /* ════════════════════════════════════════════
    SECTION 10 — Google Reviews
 ════════════════════════════════════════════ */

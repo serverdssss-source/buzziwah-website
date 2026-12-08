@@ -1,238 +1,87 @@
-import React, { useRef } from 'react';
-import VariableProximity from '../components/VariableProximity';
-import './ServicesNew.css';
+import { FiBarChart2, FiEdit3, FiFilm, FiMonitor, FiPenTool, FiSearch, FiSmartphone, FiUsers } from 'react-icons/fi';
+import { Accent, BrandPage, Button, CARD, Lead, Pill, Section, Sticker } from '../components/brand';
 
 const services = [
-  {
-    num: '01',
-    title: 'Social Media Management',
-    text: 'Content, community, and growth strategies to keep your brand active and loved.',
-    href: '/social-media',
-    gradient: 'from-pink-500 to-purple-600',
-    accentColor: 'text-pink-400',
-    icon: '📱',
-  },
-  {
-    num: '02',
-    title: 'Performance Marketing',
-    text: 'ROI-first paid campaigns across search, social, and display with transparent reporting.',
-    href: '/performance-marketing',
-    gradient: 'from-purple-500 to-indigo-600',
-    accentColor: 'text-purple-400',
-    icon: '📊',
-  },
-  {
-    num: '03',
-    title: 'Branding & Identity',
-    text: 'Build memorable brands with naming, visual systems, and clear messaging.',
-    href: '/branding',
-    gradient: 'from-lime-400 to-green-500',
-    accentColor: 'text-lime-400',
-    icon: '✨',
-  },
-  {
-    num: '04',
-    title: 'Website Development',
-    text: 'Fast, beautiful, conversion-focused websites engineered for growth.',
-    href: '/website-development',
-    gradient: 'from-cyan-400 to-blue-500',
-    accentColor: 'text-cyan-400',
-    icon: '💻',
-  },
-  {
-    num: '05',
-    title: 'Video Production',
-    text: 'Cinematic storytelling, ads, and product films that stop the scroll.',
-    href: '/video-production',
-    gradient: 'from-red-500 to-orange-500',
-    accentColor: 'text-red-400',
-    icon: '🎬',
-  },
-  {
-    num: '06',
-    title: 'Search Engine Optimization',
-    text: 'Technical and on-page optimization to keep your brand discoverable.',
-    href: '/seo',
-    gradient: 'from-green-400 to-emerald-500',
-    accentColor: 'text-green-400',
-    icon: '🔍',
-  },
-  {
-    num: '07',
-    title: 'Influencer Marketing',
-    text: 'Creator partnerships that build trust and amplify reach.',
-    href: '/influencer-marketing',
-    gradient: 'from-yellow-400 to-orange-500',
-    accentColor: 'text-yellow-400',
-    icon: '👥',
-  },
-  {
-    num: '08',
-    title: 'Content Solutions',
-    text: 'Strategy, copy, and creative assets tailored to your brand voice.',
-    href: '/content-solution',
-    gradient: 'from-indigo-400 to-purple-500',
-    accentColor: 'text-indigo-400',
-    icon: '📝',
-  },
-  {
-    num: '09',
-    title: 'Outdoor Marketing',
-    text: 'Command attention and build immense brand trust in high-traffic real-world zones.',
-    href: '/outdoor-marketing',
-    gradient: 'from-teal-400 to-cyan-500',
-    accentColor: 'text-teal-400',
-    icon: '🏙️',
-  },
+  { num: '01', title: 'Social Media Management', text: 'Content, community, and growth strategies to keep your brand active and loved.', href: '/social-media', icon: FiSmartphone },
+  { num: '02', title: 'Performance Marketing', text: 'ROI-first paid campaigns across search, social, and display with transparent reporting.', href: '/performance-marketing', icon: FiBarChart2 },
+  { num: '03', title: 'Branding & Identity', text: 'Build memorable brands with naming, visual systems, and clear messaging.', href: '/branding', icon: FiPenTool },
+  { num: '04', title: 'Website Development', text: 'Fast, beautiful, conversion-focused websites engineered for growth.', href: '/website-development', icon: FiMonitor },
+  { num: '05', title: 'Video Production', text: 'Cinematic storytelling, ads, and product films that stop the scroll.', href: '/video-production', icon: FiFilm },
+  { num: '06', title: 'Search Engine Optimization', text: 'Technical and on-page optimization to keep your brand discoverable.', href: '/seo', icon: FiSearch },
+  { num: '07', title: 'Influencer Marketing', text: 'Creator partnerships that build trust and amplify reach.', href: '/influencer-marketing', icon: FiUsers },
+  { num: '08', title: 'Content Solutions', text: 'Strategy, copy, and creative assets tailored to your brand voice.', href: '/content-solution', icon: FiEdit3 },
+  // Outdoor Marketing is switched off
+  // { num: '09', title: 'Outdoor Marketing', text: 'Command attention and build immense brand trust in high-traffic real-world zones.', href: '/outdoor-marketing', icon: '🏙️' },
 ];
 
+// card colours cycle like the Case Studies list
+const TONES = ['bg-white', 'bg-[#f3eeff]', 'bg-[#2e1065] text-white', 'bg-white', 'bg-[#adfa3b]', 'bg-[#f3eeff]'];
 
-
-const ServiceCard3D = ({ service }) => {
-  const cardRef = useRef(null);
-  const [rotate, setRotate] = React.useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = React.useState(false);
-
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left - width / 2;
-    const mouseY = e.clientY - rect.top - height / 2;
-
-    const rX = -(mouseY / height) * 15;
-    const rY = (mouseX / width) * 15;
-
-    setRotate({ x: rX, y: rY });
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setRotate({ x: 0, y: 0 });
-  };
-
-  return (
-    <a
-      href={service.href}
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={handleMouseLeave}
-      className="service-card-3d"
-      style={{
-        transform: `perspective(1000px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) scale(${isHovered ? 1.03 : 1})`,
-        transition: isHovered ? 'none' : 'transform 0.5s ease-out'
-      }}
-    >
-      <div className={`service-card-bg bg-gradient-to-br ${service.gradient}`} />
-      <div className="service-card-grid" />
-      <div className="service-card-corners">
-        <div className="corner-tl" />
-        <div className="corner-tr" />
-        <div className="corner-bl" />
-        <div className="corner-br" />
+const Services = () => (
+  <BrandPage>
+    {/* hero: outlined card on purple (Case Studies style) */}
+    <section className="bg-[#8b5cf6] px-[clamp(12px,3vw,40px)] pb-[clamp(40px,5vw,72px)] pt-[clamp(96px,8vw,120px)]">
+      <div className={`relative mx-auto max-w-[1280px] bg-[#fbfaff] px-[clamp(20px,4vw,64px)] py-[clamp(36px,5vw,72px)] text-center ${CARD}`}>
+        <Sticker className="absolute left-[4%] top-[10%] -rotate-6 max-md:hidden">✦ Strategy</Sticker>
+        <Sticker tone="purple" className="absolute right-[4%] top-[14%] rotate-6 max-md:hidden">✦ Production</Sticker>
+        <Sticker tone="white" className="absolute bottom-[12%] right-[8%] -rotate-3 max-md:hidden">✦ Performance</Sticker>
+        <Pill>✦ Buzziwah ✦</Pill>
+        <h1 className="m-0 mt-5 text-[length:clamp(38px,6.6vw,104px)] font-extrabold uppercase leading-[0.9] tracking-[-0.045em]">
+          <span className="sr-only">Digital Marketing Services in Bengaluru: </span>
+          <span className="block">Everything you need</span>
+          <span className="block text-[#8b5cf6]">to grow online</span>
+        </h1>
+        <Lead className="mx-auto mt-5 max-w-[640px]">
+          We design integrated service stacks that connect your brand story with measurable outcomes. Choose a single
+          service or combine them into a tailored growth plan.
+        </Lead>
+        <ul className="m-0 mt-6 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 p-0 text-[13px] font-extrabold uppercase tracking-[0.12em] md:hidden">
+          {['Strategy', 'Production', 'Performance'].map((f) => (
+            <li key={f}>
+              <span className="text-[#8b5cf6]">✦</span> {f}
+            </li>
+          ))}
+        </ul>
       </div>
+    </section>
 
-      <div className="service-card-content">
-        <div className="service-card-header">
-          <div className="service-card-icon-box">
-            <span className="service-icon-emoji">{service.icon}</span>
-          </div>
-          <span className="service-card-num">{service.num}</span>
-        </div>
-
-        <div className="service-card-body">
-          <h3 className={`service-card-title ${service.accentColor}`}>
-            {service.title}
-          </h3>
-          <div className={`service-card-line bg-gradient-to-r ${service.gradient}`} />
-          <p className="service-card-text">{service.text}</p>
-        </div>
-
-        <div className="service-card-footer">
-          <span className="service-card-cta">
-            View service <span className="service-arrow">→</span>
-          </span>
-        </div>
+    {/* services */}
+    <Section>
+      <div className="grid gap-[clamp(18px,2.2vw,30px)] sm:grid-cols-2 lg:grid-cols-3">
+        {services.map((s, i) => {
+          const tone = TONES[i % TONES.length];
+          const dark = tone.includes('#2e1065');
+          const Icon = s.icon;
+          return (
+            <a
+              key={s.num}
+              href={s.href}
+              className={`group flex flex-col p-[clamp(22px,2.4vw,32px)] no-underline transition-transform duration-200 hover:-translate-y-1 ${tone} ${dark ? '' : 'text-[#0b0b0f]'} ${CARD}`}
+            >
+              <div className="flex items-start justify-between">
+                <span className={`grid h-14 w-14 place-items-center rounded-[16px] border-2 border-[#0b0b0f] text-[26px] text-[#0b0b0f] shadow-[3px_3px_0_#0b0b0f] ${i % 2 ? 'rotate-6' : '-rotate-6'} ${dark ? 'bg-[#adfa3b]' : 'bg-white'}`}>
+                  <Icon aria-hidden="true" strokeWidth={1.75} />
+                </span>
+                <span className="text-[13px] font-extrabold tracking-[0.12em] opacity-60">({s.num})</span>
+              </div>
+              <h2 className="m-0 mt-6 text-[length:clamp(22px,2vw,28px)] font-extrabold uppercase leading-[1] tracking-[-0.025em]">{s.title}</h2>
+              <p className={`mb-6 mt-3 text-[15px] leading-relaxed ${dark ? 'text-white/75' : 'text-[#4e4e63]'}`}>{s.text}</p>
+              <span
+                className={`mt-auto inline-flex w-fit items-center gap-2 rounded-full border-2 border-[#0b0b0f] px-4 py-2 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[#0b0b0f] transition-colors ${dark ? 'bg-[#adfa3b]' : 'bg-white group-hover:bg-[#adfa3b]'}`}
+              >
+                View service <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          );
+        })}
       </div>
-    </a>
-  );
-};
-
-const Services = () => {
-  const containerRef = useRef(null);
-  
-  return (
-    <div className="services-page-new">
-      <section className="services-hero-new" ref={containerRef}>
-        <div className="services-hero-bg">
-          <div className="hero-orb hero-orb-purple" />
-          <div className="hero-orb hero-orb-lime" />
-          <div className="hero-grid" />
-        </div>
-
-        <div className="services-hero-content">
-          <div className="services-badge">
-            <span className="badge-dot" />
-            OVERVIEW // BUZZIWAH
-          </div>
-
-          <h1 className="services-hero-title">
-            <span className="sr-only">Digital Marketing Services in Bengaluru: </span>
-            <div style={{ marginBottom: '8px' }}>
-              <VariableProximity
-                label="Everything you need"
-                fromFontVariationSettings="'wght' 400, 'opsz' 9"
-                toFontVariationSettings="'wght' 1000, 'opsz' 40"
-                containerRef={containerRef}
-                mode="sequential"
-                autoSpeed={1.2}
-                autoIntensity={1}
-              />
-            </div>
-            <div style={{ color: '#adfa3b' }}>
-              <VariableProximity
-                label="to grow online"
-                fromFontVariationSettings="'wght' 400, 'opsz' 9"
-                toFontVariationSettings="'wght' 1000, 'opsz' 40"
-                containerRef={containerRef}
-                mode="sequential"
-                autoSpeed={1.2}
-                autoIntensity={1}
-              />
-            </div>
-          </h1>
-
-          <p className="services-hero-subtitle">
-            We design integrated service stacks that connect your brand story with measurable outcomes.
-            Choose a single service or combine them into a tailored growth plan.
-          </p>
-
-          <div className="services-hero-features">
-            <div className="hero-feature">
-              <span className="feature-icon">✦</span>
-              <span>Strategy</span>
-            </div>
-            <div className="hero-feature">
-              <span className="feature-icon">✦</span>
-              <span>Production</span>
-            </div>
-            <div className="hero-feature">
-              <span className="feature-icon">✦</span>
-              <span>Performance</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="services-grid-new">
-        {services.map((service) => (
-          <ServiceCard3D key={service.num} service={service} />
-        ))}
-      </section>
-    </div>
-  );
-};
+      <div className="mt-[clamp(40px,5vw,64px)] text-center">
+        <Button href="/contact">
+          Build my growth plan <Accent light>→</Accent>
+        </Button>
+      </div>
+    </Section>
+  </BrandPage>
+);
 
 export default Services;

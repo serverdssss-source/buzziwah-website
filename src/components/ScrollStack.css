@@ -1,20 +1,3 @@
-.scroll-stack-scroller {
-  position: relative;
-  width: 100%;
-  overflow-x: visible;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: scroll-position;
-}
-
-.scroll-stack-scroller:not(.is-window) {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-}
-
 .scroll-stack-inner {
   padding: 20vh 5rem 50rem;
   min-height: 100vh;

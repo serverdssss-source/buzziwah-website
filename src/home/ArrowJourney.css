@@ -1,0 +1,12 @@
+/* Fixed over the page (below the navbar) and click-through, so it never blocks the sections */
+.arrow-journey {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.arrow-journey,
+.arrow-journey * {
+  pointer-events: none !important;
+}

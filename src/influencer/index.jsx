@@ -1,722 +1,481 @@
-import React, { useRef, useState, useEffect } from 'react';
-import VariableProximity from '../components/VariableProximity';
-import '../home/Home.css';
+/* eslint-disable react/prop-types */
+import { useEffect, useRef, useState } from 'react';
 import servicesData from '../servicesData.json';
+import { BrandPage, H2, InViewVideo, Pill, StatsStrip } from '../components/brand';
 
 const serviceConfig = servicesData['influencer'];
 
-/* ── count-up hook ── */
-const useCountUp = (end, duration = 1800) => {
-  const [count, setCount] = useState(0);
-  const [inView, setInView] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect(); } }, { threshold: 0.3 });
-    obs.observe(el); return () => obs.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!inView) return;
-    let s; const step = ts => { if (!s) s = ts; const p = Math.min((ts-s)/duration,1); const e = 1-Math.pow(1-p,3); setCount(Math.floor(end*e)); if(p<1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }, [inView, end, duration]);
-  return [ref, count];
+const STATS = [
+  { end: 500, suffix: '+', label: 'Creator Partnerships' },
+  { end: 45, suffix: 'M+', label: 'Total Reach' },
+  { end: 8, suffix: 'x', label: 'Avg ROI for Brands' },
+  { end: 92, suffix: '%', label: 'Campaign Accuracy' },
+  { end: 3, suffix: 'x', label: 'Viral Rate' },
+];
+
+const PILLARS = [
+  { icon: '🎯', label: 'Relevance First', desc: 'We match creators by niche, audience fit, and brand values — not just follower count.' },
+  { icon: '🤝', label: 'End-to-End Managed', desc: 'From discovery and outreach to contracts, briefs, content review, and reporting.' },
+  { icon: '📈', label: 'ROI Tracked', desc: 'Every collaboration is measured — reach, saves, clicks, and conversions.' },
+];
+
+// tiles loop a short, small preview; the full reel opens in the player
+const VAIBHAV_REELS = [
+  { label: 'High-Energy Workout', src: '/SERICES CONTENTS/VAIBHAV_FITNESS_1.mp4', preview: '/influencer/previews/vaibhav-1.mp4', views: '1.2M+' },
+  { label: 'Form & Science', src: '/SERICES CONTENTS/VAIBHAV_FITNESS_2.mp4', preview: '/influencer/previews/vaibhav-2.mp4', views: '840K+' },
+  { label: 'Routine Breakdown', src: '/SERICES CONTENTS/VAIBHAV_FITNESS_3.mp4', preview: '/influencer/previews/vaibhav-3.mp4', views: '1.5M+' },
+  { label: 'Community Challenge', src: '/SERICES CONTENTS/VAIBHAV_FITNESS_4.mp4', preview: '/influencer/previews/vaibhav-4.mp4', views: '920K+' },
+];
+
+// creators shown as profile cards (no video)
+const CREATORS = [
+  {
+    code: 'ST-03 // Tech & Adventure',
+    brand: 'Buzziwah Collabs',
+    name: 'Nikhil Goal',
+    handle: 'nikhilgoal',
+    role: 'Tech & Travel Explorer',
+    stats: [['Reach', '480K+'], ['Engagement', '9.2%'], ['Saves', '12K+']],
+    initials: 'N',
+    tone: 'bg-white',
+  },
+  {
+    code: 'ST-04 // Fashion',
+    brand: 'Buzziwah Collabs',
+    name: 'Mahira',
+    handle: 'mahira',
+    role: 'Fashion & Creative Director',
+    stats: [['Total reach', '620K+'], ['Engagement', '12.8%']],
+    initials: 'M',
+    tone: 'bg-[#f3eeff]',
+  },
+  {
+    code: 'ST-05 // Celebrity Wellness',
+    brand: 'Fitness Factory',
+    name: 'Shwetha Prasad',
+    handle: 'shwethaprasad',
+    role: 'Actor & Wellness Influencer',
+    stats: [['Reach', '2.4M+'], ['Engagement', '11.5%'], ['Type', 'Celebrity']],
+    initials: 'SP',
+    tone: 'bg-[#2e1065] text-white',
+  },
+];
+
+const SAMRAT_VIDEO = 'https://demo.sripadastudios.com/wp-content/uploads/2025/05/Samrat-food.mp4.mp4';
+
+// the Buzziwah arrowhead (as in the logo / homepage arrow), drawn in code: two facets for a folded, 3D-ish look
+const BuzzArrow = ({ className = '', light = '#a78bfa', dark = '#6d28d9' }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+    <path d="M21.5 2.5L2.5 9.2l8.6 3.7z" fill={light} />
+    <path d="M21.5 2.5L11.1 12.9l3.7 8.6z" fill={dark} />
+  </svg>
+);
+
+// creator card in the page's poster style: colour block with the big name on top, details and big stats below
+const INFO_TONES = {
+  purple: { top: 'bg-[#8b5cf6] text-white', pill: 'bg-white/20 text-white', arrow: ['#ffffff', '#d8ccff'] },
+  lime: { top: 'bg-[#dff7bd] text-[#2e1065]', pill: 'bg-[#2e1065]/10 text-[#2e1065]', arrow: ['#8b5cf6', '#4c1d95'] },
+  deep: { top: 'bg-[#4c1d95] text-white', pill: 'bg-white/15 text-white', arrow: ['#ecfccb', '#c6ef8c'] },
 };
 
-/* ── Influencer Stats Strip ── */
-const InfluencerStatsStrip = () => {
-  const stats = [
-    { end: 500, suffix: '+', label: 'Creator Partnerships' },
-    { end: 45, suffix: 'M+', label: 'Total Reach' },
-    { end: 8, suffix: 'x', label: 'Avg ROI for Brands' },
-    { end: 92, suffix: '%', label: 'Campaign Accuracy' },
-    { end: 3, suffix: 'x', label: 'Viral Rate' },
-  ];
+const InfoCard = ({ name, role, stats, tone = 'purple', children }) => {
+  const t = INFO_TONES[tone];
   return (
-    <div style={{ background:'#060811', borderTop:'1px solid rgba(173,250,59,0.18)', borderBottom:'1px solid rgba(173,250,59,0.18)', padding:'22px 5%', overflow:'hidden', position:'relative' }}>
-      <div style={{ position:'absolute', inset:0, background:'linear-gradient(90deg, rgba(124,58,237,0.06) 0%, rgba(173,250,59,0.04) 50%, rgba(124,58,237,0.06) 100%)', pointerEvents:'none' }} />
-      <div style={{ display:'flex', gap:'clamp(24px,4vw,60px)', justifyContent:'center', flexWrap:'wrap', maxWidth:'1100px', margin:'0 auto', position:'relative', zIndex:1 }}>
-        {stats.map((s, i) => {
-          const [ref, count] = useCountUp(s.end, 1600 + i*200);
-          return (
-            <div key={i} ref={ref} style={{ textAlign:'center', minWidth:'90px' }}>
-              <div style={{ fontFamily:"'Bebas Neue',Impact,sans-serif", fontSize:'clamp(26px,3.5vw,44px)', color:'#adfa3b', letterSpacing:'0.03em', lineHeight:1, textShadow:'0 0 20px rgba(173,250,59,0.3)' }}>
-                {count}{s.suffix}
-              </div>
-              <div style={{ fontSize:'10px', color:'rgba(255,255,255,0.45)', textTransform:'uppercase', letterSpacing:'0.18em', marginTop:'4px', fontWeight:600 }}>
-                {s.label}
-              </div>
+    <article className="flex h-full flex-col overflow-hidden rounded-[clamp(20px,2.4vw,32px)] bg-white shadow-[0_24px_50px_-30px_rgba(46,16,101,0.6)]">
+      <div className={`relative overflow-hidden px-[clamp(20px,2.4vw,30px)] pb-[clamp(18px,2vw,26px)] pt-[clamp(16px,1.8vw,22px)] ${t.top}`}>
+        {/* soft blob in the corner */}
+        <span aria-hidden="true" className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+        <h3 className="relative m-0 mt-[clamp(10px,1.4vw,18px)] flex items-end justify-between gap-3 text-[length:clamp(28px,3vw,42px)] font-extrabold leading-[0.92] tracking-[-0.04em]">
+          <span>{name}</span>
+          <BuzzArrow className="h-[0.8em] w-[0.8em] shrink-0" light={t.arrow[0]} dark={t.arrow[1]} />
+        </h3>
+      </div>
+      <div className="flex flex-1 flex-col px-[clamp(20px,2.4vw,30px)] pb-[clamp(20px,2.4vw,30px)] pt-[clamp(16px,1.8vw,22px)]">
+        <p className="m-0 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#8b5cf6]">{role}</p>
+        {children}
+        <div className="mt-auto grid gap-3 pt-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))' }}>
+          {stats.map(([k, v]) => (
+            <div key={k} className="min-w-0 rounded-[16px] bg-[#f1ecff] px-3 py-3">
+              <span className={`block font-extrabold leading-none tracking-[-0.03em] text-[#4c1d95] ${stats.length > 2 ? 'text-[length:clamp(17px,1.5vw,22px)]' : 'text-[length:clamp(20px,2vw,28px)]'}`}>{v}</span>
+              <span className="mt-1 block break-words text-[10px] font-bold uppercase tracking-[0.06em] text-[#6b6b7b]">{k}</span>
             </div>
-          );
-        })}
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+};
+
+// pop-up player for a reel
+const VideoModal = ({ video, onClose }) => {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={video.label} className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative w-full max-w-[min(420px,48vh)]" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center justify-between gap-3 text-white">
+          <span className="text-[18px] font-extrabold">{video.label}</span>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full border-none bg-[#adfa3b] text-[18px] font-bold text-[#0b0b0f]">✕</button>
+        </div>
+        <video src={video.src} className="block aspect-[9/16] w-full rounded-[20px] bg-black object-contain" controls autoPlay playsInline />
       </div>
     </div>
   );
 };
 
-/* ── Floating Influencer Badges ── */
-const FloatingInfluencerBadges = () => {
-  const badges = [
-    { label:'⭐ VIRAL', color:'#adfa3b', textColor:'#060811', x:'3%', y:'15%', rot:'-7deg', delay:'0s', dur:'7s' },
-    { label:'🤝 500+ CREATORS', color:'rgba(124,58,237,0.85)', textColor:'#fff', x:'87%', y:'22%', rot:'5deg', delay:'1.3s', dur:'9s' },
-    { label:'📱 REEL KINGS', color:'rgba(255,255,255,0.07)', textColor:'#adfa3b', x:'4%', y:'70%', rot:'4deg', delay:'0.7s', dur:'8s' },
-    { label:'🔥 45M REACH', color:'rgba(173,250,59,0.12)', textColor:'#adfa3b', x:'84%', y:'74%', rot:'-5deg', delay:'1.9s', dur:'10s' },
-  ];
-  return (
-    <>
-      <style>{`@keyframes infFloat{0%,100%{transform:translateY(0)rotate(var(--rot));}50%{transform:translateY(-14px)rotate(var(--rot));}}`}</style>
-      {badges.map((b,i)=>(
-        <div key={i} style={{ position:'absolute', left:b.x, top:b.y, background:b.color, color:b.textColor, fontFamily:"'Bebas Neue',Impact,sans-serif", fontSize:'11px', letterSpacing:'0.18em', padding:'5px 12px', borderRadius:'6px', border:`1px solid ${b.textColor === '#060811' ? 'transparent' : 'rgba(173,250,59,0.25)'}`, '--rot':b.rot, animation:`infFloat ${b.dur} ease-in-out infinite`, animationDelay:b.delay, pointerEvents:'none', zIndex:1, whiteSpace:'nowrap', backdropFilter:'blur(8px)' }}>
-          {b.label}
-        </div>
-      ))}
-    </>
-  );
-};
-
-/* ── Credible Collaborations Section ── */
-const IMCredibleSection = () => {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+const Collaborations = () => {
+  const [playing, setPlaying] = useState(null);
+  const reelsRef = useRef(null);
+  const [ribbonIn, setRibbonIn] = useState(false);
   useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.1 });
-    obs.observe(el); return () => obs.disconnect();
+    const el = reelsRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setRibbonIn(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => setRibbonIn(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
-
-  const pillars = [
-    { icon: '🎯', label: 'Relevance First', desc: 'We match creators by niche, audience fit, and brand values — not just follower count.' },
-    { icon: '🤝', label: 'End-to-End Managed', desc: 'From discovery and outreach to contracts, briefs, content review, and reporting.' },
-    { icon: '📈', label: 'ROI Tracked', desc: 'Every collaboration is measured — reach, saves, clicks, and conversions.' },
-  ];
-
   return (
-    <section ref={ref} style={{ background: 'linear-gradient(160deg, #060811 0%, #0d0820 50%, #060811 100%)', padding: 'clamp(60px,8vw,100px) clamp(20px,5vw,60px)', overflow: 'hidden', position: 'relative' }}>
-      {/* BG orbs */}
-      <div style={{ position:'absolute', top:'-10%', left:'-5%', width:'500px', height:'500px', background:'radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%)', borderRadius:'50%', filter:'blur(80px)', pointerEvents:'none' }} />
-      <div style={{ position:'absolute', bottom:'-10%', right:'-5%', width:'400px', height:'400px', background:'radial-gradient(circle, rgba(173,250,59,0.1) 0%, transparent 65%)', borderRadius:'50%', filter:'blur(80px)', pointerEvents:'none' }} />
-
-      <div style={{ maxWidth:'1200px', margin:'0 auto', position:'relative', zIndex:1 }}>
-        <div style={{ display:'flex', flexWrap:'wrap', gap:'clamp(40px,6vw,80px)', alignItems:'center' }}>
-
-          {/* Left: copy */}
-          <div style={{
-            flex:'1 1 min(100%, 500px)', minWidth:0,
-            opacity: visible ? 1 : 0,
-            transform: visible ? 'translateX(0)' : 'translateX(-48px)',
-            transition: 'opacity 0.7s ease, transform 0.7s ease',
-          }}>
-            {/* Label */}
-            <span style={{ fontSize:'10px', fontWeight:800, letterSpacing:'0.28em', color:'#adfa3b', textTransform:'uppercase', display:'block', marginBottom:'16px' }}>
-              ✦ INFLUENCER MARKETING ✦
-            </span>
-
-            {/* Heading */}
-            <h2 style={{ fontFamily:"'Bebas Neue','Impact',sans-serif", fontSize:'clamp(40px,6vw,78px)', lineHeight:0.88, margin:'0 0 24px', color:'#fff', WebkitTextStroke:'2px rgba(173,250,59,0.4)', letterSpacing:'0.03em' }}>
-              Credible<br />
-              <span style={{ color:'#adfa3b', WebkitTextStroke:'2px white' }}>Collaborations</span>
+    <section className="overflow-hidden bg-[#f1ecff] px-[5vw] py-[clamp(64px,8vw,120px)] text-[#4c1d95]">
+      <div className="mx-auto max-w-[1200px]">
+        {/* poster: headline in two halves around the photos */}
+        <div className="grid items-center gap-[clamp(16px,2.4vw,32px)] sm:grid-cols-[1.2fr_1fr]">
+          <div>
+            <span className="inline-block rounded-full bg-[#4c1d95] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">✦ Creator network ✦</span>
+            <h2 className="m-0 mt-4 text-[length:clamp(48px,8vw,124px)] font-extrabold leading-[0.9] tracking-[-0.05em]">
+              Collaborations
+              <br />
+              we did.
+              <BuzzArrow className="ml-[0.15em] inline-block h-[0.6em] w-[0.6em] align-baseline" />
             </h2>
-
-            {/* Divider */}
-            <div style={{ width:'48px', height:'3px', background:'linear-gradient(90deg, #adfa3b, transparent)', borderRadius:'2px', marginBottom:'24px' }} />
-
-            {/* Body copy */}
-            <p style={{ color:'rgba(255,255,255,0.75)', fontSize:'clamp(15px,1.6vw,18px)', lineHeight:1.85, margin:'0 0 16px', fontWeight:500 }}>
-              People trust people more than brands. And the right voice can make your brand feel <span style={{ color:'#adfa3b', fontWeight:700 }}>real, relatable and trusted.</span>
-            </p>
-            <p style={{ color:'rgba(255,255,255,0.5)', fontSize:'clamp(13px,1.4vw,15px)', lineHeight:1.9, margin:0 }}>
-              We connect your brand with the right creators — not just based on reach, but <strong style={{ color:'rgba(255,255,255,0.75)' }}>relevance and alignment.</strong> From identifying influencers to managing collaborations and content, we handle everything end-to-end.
-            </p>
           </div>
-
-          {/* Right: pillars */}
-          <div style={{
-            flex:'1 1 min(100%, 420px)', minWidth:0,
-            display:'flex', flexDirection:'column', gap:'16px',
-            opacity: visible ? 1 : 0,
-            transform: visible ? 'translateX(0)' : 'translateX(48px)',
-            transition: 'opacity 0.7s ease 0.15s, transform 0.7s ease 0.15s',
-          }}>
-            {pillars.map((p, i) => (
-              <div key={i} style={{
-                display:'flex', alignItems:'flex-start', gap:'18px',
-                padding:'22px 24px',
-                borderRadius:'20px',
-                background:`rgba(255,255,255,0.02)`,
-                border:`1px solid ${i === 0 ? 'rgba(173,250,59,0.15)' : 'rgba(255,255,255,0.05)'}`,
-                transition:'border-color 0.3s',
-              }}>
-                <div style={{ fontSize:'28px', lineHeight:1, flexShrink:0, marginTop:'2px' }}>{p.icon}</div>
-                <div>
-                  <div style={{ fontFamily:"'Bebas Neue','Impact',sans-serif", fontSize:'18px', color:'#adfa3b', letterSpacing:'0.1em', marginBottom:'6px' }}>{p.label}</div>
-                  <div style={{ fontSize:'13px', color:'rgba(255,255,255,0.5)', lineHeight:1.7 }}>{p.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const InfluencerPage = () => {
-  const containerRef = useRef(null);
-
-  return (
-    <div className="im-font">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
-        .im-font,
-        .im-font * {
-          font-family: 'Nunito Sans', sans-serif !important;
-        }
-
-        /* ── CODED PAGE BANNER STYLES ── */
-        .coded-page-banner {
-          position: relative;
-          width: 100%;
-          min-height: 360px;
-          background:
-            radial-gradient(circle at 30% 20%, rgba(139, 92, 246, 0.35), transparent 45%),
-            radial-gradient(circle at 75% 80%, rgba(173, 250, 59, 0.22), transparent 35%),
-            linear-gradient(180deg, #180d32 0%, #0d0a1b 100%);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
-          padding: 120px 20px 60px;
-          overflow: hidden;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .coded-page-banner-grid {
-          position: absolute;
-          bottom: -20%;
-          left: 0;
-          width: 100%;
-          height: 150%;
-          background-image:
-            linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-          background-size: 80px 80px;
-          transform: perspective(1000px) rotateX(75deg);
-          transform-origin: bottom center;
-          pointer-events: none;
-          opacity: 0.85;
-          animation: gridDrift 40s linear infinite;
-        }
-
-        @keyframes gridDrift {
-          from { background-position: 0 0; }
-          to { background-position: 0 -160px; }
-        }
-
-        .coded-page-banner-purple-glow {
-          position: absolute;
-          top: -10%;
-          right: -10%;
-          width: 60%;
-          height: 80%;
-          background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, transparent 70%);
-          filter: blur(80px);
-          pointer-events: none;
-          animation: purpleGlowBreath 12s infinite ease-in-out alternate;
-        }
-
-        .coded-page-banner-green-glow {
-          position: absolute;
-          bottom: -10%;
-          left: -10%;
-          width: 50%;
-          height: 70%;
-          background: radial-gradient(circle, rgba(173, 250, 59, 0.22) 0%, transparent 70%);
-          filter: blur(80px);
-          pointer-events: none;
-          animation: greenGlowBreath 15s infinite ease-in-out alternate;
-        }
-
-        @keyframes purpleGlowBreath {
-          0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
-          100% { transform: scale(1.15) translate(-20px, 10px); opacity: 1; }
-        }
-
-        @keyframes greenGlowBreath {
-          0% { transform: scale(1) translate(0, 0); opacity: 0.7; }
-          100% { transform: scale(1.2) translate(15px, -15px); opacity: 1; }
-        }
-
-        /* Particles container & particle animations */
-        .coded-page-banner-particles {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        .coded-banner-particle {
-          position: absolute;
-          background: rgba(255, 255, 255, 0.06);
-          border-radius: 50%;
-          pointer-events: none;
-          filter: blur(1.5px);
-          animation: floatParticle infinite linear;
-        }
-
-        @keyframes floatParticle {
-          0% {
-            transform: translateY(120vh) translateX(0);
-            opacity: 0;
-          }
-          10% {
-            opacity: 1;
-          }
-          90% {
-            opacity: 1;
-          }
-          100% {
-            transform: translateY(-20vh) translateX(20px);
-            opacity: 0;
-          }
-        }
-
-        .coded-page-banner-badge {
-          font-family: 'Montserrat', sans-serif !important;
-          font-size: 11px;
-          font-weight: 800;
-          text-transform: uppercase;
-          color: #adfa3b;
-          letter-spacing: 0.25em;
-          padding: 6px 16px;
-          border-radius: 999px;
-          background: rgba(173, 250, 59, 0.06);
-          border: 1px solid rgba(173, 250, 59, 0.16);
-          backdrop-filter: blur(10px);
-          margin-bottom: 16px;
-          position: relative;
-          z-index: 2;
-          display: inline-block;
-          animation: badgePulse 4s infinite ease-in-out;
-        }
-
-        @keyframes badgePulse {
-          0%, 100% {
-            box-shadow: 0 0 10px rgba(173, 250, 59, 0.05);
-            border-color: rgba(173, 250, 59, 0.16);
-          }
-          50% {
-            box-shadow: 0 0 20px rgba(173, 250, 59, 0.2);
-            border-color: rgba(173, 250, 59, 0.35);
-          }
-        }
-
-        .coded-page-banner-title {
-          font-family: 'Bebas Neue', 'Impact', 'Arial Black', sans-serif !important;
-          font-size: clamp(34px, 4.5vw, 58px);
-          font-weight: 400;
-          color: #adfa3b;
-          -webkit-text-stroke: 2.5px white;
-          text-shadow: 6px 6px 0 rgba(0,0,0,0.55), 0 0 40px rgba(173,250,59,0.15);
-          -webkit-text-fill-color: unset;
-          background: none;
-          margin: 0;
-          line-height: 0.92;
-          letter-spacing: 0.04em;
-          position: relative;
-          z-index: 2;
-          animation: titleFadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .coded-page-banner-subtitle {
-          font-size: clamp(14px, 1.8vw, 18px);
-          font-weight: 500;
-          color: rgba(255, 255, 255, 0.65);
-          margin-top: 14px;
-          max-width: 600px;
-          line-height: 1.6;
-          position: relative;
-          z-index: 2;
-          animation: titleFadeInUp 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes titleFadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-      <section className="page-banner-section" ref={containerRef}>
-        <div className="coded-page-banner">
-          <div className="coded-page-banner-grid" />
-          <div className="coded-page-banner-purple-glow" />
-          <div className="coded-page-banner-green-glow" />
-
-          {/* Floating influencer badges */}
-          <FloatingInfluencerBadges />
-
-          {/* Floating Particle Layer */}
-          <div className="coded-page-banner-particles">
-            {Array.from({ length: 15 }).map((_, i) => {
-              const left = `${Math.random() * 100}%`;
-              const top = `${Math.random() * 100}%`;
-              const size = `${Math.random() * 3 + 1.5}px`;
-              const delay = `${Math.random() * -20}s`;
-              const duration = `${Math.random() * 10 + 15}s`;
-              return (
-                <div
-                  key={i}
-                  className="coded-banner-particle"
-                  style={{
-                    left,
-                    top,
-                    width: size,
-                    height: size,
-                    animationDelay: delay,
-                    animationDuration: duration,
-                  }}
-                />
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col items-center justify-center w-full max-w-[900px] gap-6 px-6 z-10 text-center relative">
-            {/* Background Diagonal Laser Lines (Layout 5 Specific Aesthetic) */}
-            <div className="absolute left-[-100px] top-[-50px] w-[500px] h-[1px] bg-[#adfa3b]/20 rotate-[-12deg] pointer-events-none" />
-            <div className="absolute right-[-100px] bottom-[-50px] w-[500px] h-[1px] bg-purple-500/10 rotate-[-12deg] pointer-events-none" />
-
-            {/* Centered Column: Ultra-Modern Slanted Title & Subtitle */}
-            <div className="flex flex-col items-center text-center relative z-10">
-              <div className="coded-page-banner-badge">{serviceConfig.badge}</div>
-              <h1 className="coded-page-banner-title text-center skew-x-[-4deg] mb-4" style={{ letterSpacing: '-0.03em' }}>
-                <VariableProximity
-                  label={`${serviceConfig.title} ${serviceConfig.accentTitle}`}
-                  fromFontVariationSettings="'wght' 400, 'opsz' 9"
-                  toFontVariationSettings="'wght' 1000, 'opsz' 40"
-                  containerRef={containerRef}
-                  radius={100}
-                  falloff="linear"
-                />
-                <span className="sr-only"> Services in Bengaluru</span>
-              </h1>
-              <div className="h-[2px] w-24 bg-[#adfa3b] my-4 rounded-full" />
-              <p className="coded-page-banner-subtitle text-center max-w-[650px] mx-auto">
-                {serviceConfig.subtitle}
-              </p>
-            </div>
+          <div className="overflow-hidden rounded-[clamp(16px,1.8vw,24px)]">
+            <img src={HERO_IMG} alt="Creators from the Buzziwah network" loading="lazy" className="block aspect-[16/10] w-full object-cover" />
           </div>
         </div>
-      </section>
 
-      {/* ── Influencer Stats Strip ── */}
-      <InfluencerStatsStrip />
+        {/* Vaibhav's four co-brand reels: rounded tiles in a gentle arc; click to play in the pop-up */}
+        <div ref={reelsRef} className="relative mt-[clamp(24px,3.4vw,48px)]">
+        {/* full-width purple arched ribbon behind the reels (like the homepage ribbon) */}
+        <svg aria-hidden="true" viewBox="0 0 1440 440" fill="none" className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[30.56vw] w-screen -translate-x-1/2 -translate-y-[42%]">
+          {/* drawn from right to left each time the reels come into view */}
+          <path
+            d="M 1580 400 C 1110 90, 330 90, -140 400"
+            stroke="#8b5cf6"
+            strokeWidth="150"
+            strokeLinecap="round"
+            pathLength="1"
+            strokeDasharray="1.1"
+            style={{ strokeDashoffset: ribbonIn ? 0 : 1.1, transition: 'stroke-dashoffset 1.4s cubic-bezier(0.65,0,0.35,1)' }}
+          />
+        </svg>
+        <div className="relative z-10 grid grid-cols-2 gap-[clamp(10px,1.6vw,22px)] sm:grid-cols-4">
+          {VAIBHAV_REELS.map((r, i) => (
+            <button
+              key={r.src}
+              type="button"
+              onClick={() => setPlaying(r)}
+              aria-label={`Play ${r.label}`}
+              className={`group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[clamp(16px,1.8vw,24px)] border-none bg-black p-0 shadow-[0_20px_44px_-26px_rgba(46,16,101,0.7)] ${['sm:translate-y-6', 'sm:translate-y-0', 'sm:translate-y-0', 'sm:translate-y-6'][i]}`}
+            >
+              <InViewVideo src={r.preview || r.src} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+              <span className="absolute bottom-3 right-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#8b5cf6] text-white transition-transform group-hover:scale-110">
+                  <svg viewBox="0 0 24 24" className="h-[42%] w-[42%] fill-current" aria-hidden="true">
+                    <path d="M8.5 5.2v13.6a1 1 0 0 0 1.5.86l10.5-6.8a1 1 0 0 0 0-1.72L10 4.34a1 1 0 0 0-1.5.86z" transform="translate(-2.2 0)" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+        </div>
 
-      {/* ── Credible Collaborations ── */}
-      <IMCredibleSection />
-
-      {/* ── Collaborations We Did ── */}
-      <IMCollaborationsSection />
-
-    </div>
-  );
-};
-
-/* ═══════════════════════════════════════════════════════
-   🌟 INTERACTIVE INFLUENCER COLLABORATIONS ROSTER
-═══════════════════════════════════════════════════════ */
-const IMCollaborationsSection = () => {
-  const [activeVaibhavIdx, setActiveVaibhavIdx] = useState(0);
-  
-  const vaibhavReels = [
-    { label: "High-Energy Workout", src: "/SERICES CONTENTS/VAIBHAV_FITNESS_1.mp4", views: "1.2M+" },
-    { label: "Form & Science", src: "/SERICES CONTENTS/VAIBHAV_FITNESS_2.mp4", views: "840K+" },
-    { label: "Routine Breakdown", src: "/SERICES CONTENTS/VAIBHAV_FITNESS_3.mp4", views: "1.5M+" },
-    { label: "Community Challenge", src: "/SERICES CONTENTS/VAIBHAV_FITNESS_4.mp4", views: "920K+" }
-  ];
-
-  return (
-    <section className="relative overflow-hidden px-6 py-24 sm:px-10 lg:py-28" style={{ background: '#0a0a0a' }}>
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
-        backgroundImage: 'radial-gradient(circle at 50% 10%, rgba(167,139,250,0.15) 0%, transparent 60%)'
-      }} />
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-      <div className="relative z-10 mx-auto max-w-[1200px]">
-        {/* Section Header */}
-        <div className="mb-16 text-center md:text-left md:flex justify-between items-end gap-8">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 bg-[#a78bfa]/10 border border-[#a78bfa]/20 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#a78bfa] animate-pulse" />
-              <span className="text-[10px] font-mono font-black tracking-widest text-[#a78bfa] uppercase font-bold">CREATOR NETWORK</span>
-            </div>
-            <h2 style={{ fontFamily:"'Bebas Neue','Impact',sans-serif", fontSize:'clamp(24px,3vw,44px)', color:'#adfa3b', WebkitTextStroke:'2px white', textShadow:'5px 5px 0 rgba(0,0,0,0.5)', letterSpacing:'0.04em', lineHeight:0.9, margin:'0 0 20px' }}>
-              Collaborations <span style={{ color:'#adfa3b', fontStyle:'italic' }}>we did</span>
-            </h2>
-            <p className="mt-4 text-white/50 text-sm sm:text-base leading-relaxed">
+        {/* description beside the food video */}
+        <div className="mt-[clamp(40px,5vw,72px)] grid items-center gap-[clamp(16px,2.4vw,32px)] sm:grid-cols-[1fr_1.2fr]">
+          <div className="overflow-hidden rounded-[clamp(16px,1.8vw,24px)] bg-black max-sm:order-last">
+            <InViewVideo src={SAMRAT_VIDEO} className="block aspect-[16/10] w-full object-cover" />
+          </div>
+          <div>
+            <p className="m-0 max-w-[460px] text-[length:clamp(15px,1.3vw,18px)] leading-relaxed text-[#4e4e63]">
               We scout, contract, and manage top-tier regional and national creators to weave your brand story directly into community culture.
             </p>
-          </div>
-          <div className="mt-6 md:mt-0">
-            <div className="font-mono text-xs text-white/40 tracking-widest bg-white/[0.02] border border-white/5 px-4 py-2 rounded-xl inline-block">
-              ACTIVE ROSTER: 350+ CREATORS
-            </div>
+            <span className="mt-4 inline-block rounded-full bg-[#adfa3b] px-4 py-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0b0b0f]">Active roster: 350+ creators</span>
           </div>
         </div>
 
-        {/* Bento Grid layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-6 gap-8 mb-20 font-sans">
-          
-          {/* Card 1: Vaibhav Srinivas (col-span-3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative min-h-[420px]">
-            <div className="flex flex-col sm:flex-row gap-6 items-center justify-between h-full w-full">
-              <div className="flex-1 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-01 // CO-BRAND REELS</span>
-                    <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#adfa3b]/10 text-[#adfa3b]">FITNESS FACTORY</span>
-                  </div>
-                  <h3 className="font-['Montserrat'] text-md font-extrabold text-white uppercase tracking-wider mb-2 group-hover:text-[#adfa3b] transition-colors duration-300">
-                    Vaibhav Srinivas
-                  </h3>
-                  <p className="text-[#a78bfa] text-xs font-bold uppercase tracking-widest mb-3">Fitness & Lifestyle Creator</p>
-                  <p className="text-white/50 text-[12px] leading-relaxed mb-6">
-                    We managed 4 high-octane campaigns featuring Vaibhav, driving extreme profile visits and gym sign-ups. Select a campaign reel to play the organic high-retention video.
-                  </p>
-                </div>
-                
-                {/* Reel selector tabs */}
-                <div className="space-y-2 mb-6">
-                  {vaibhavReels.map((item, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveVaibhavIdx(idx)}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-[10px] font-mono tracking-wider font-black uppercase transition-all flex justify-between items-center border ${
-                        activeVaibhavIdx === idx 
-                          ? 'bg-[#adfa3b]/10 text-[#adfa3b] border-[#adfa3b]/30' 
-                          : 'bg-white/5 text-white/60 border-transparent hover:text-white hover:bg-white/10'
-                      }`}
-                      type="button"
-                    >
-                      <span>{item.label}</span>
-                      <span className="text-[8.5px] opacity-60">{item.views} views</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-center pt-4 border-t border-white/10">
-                  <div>
-                    <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest block mb-1">AGGREGATE REACH</span>
-                    <span className="text-white text-md font-mono font-black">4.8M+</span>
-                  </div>
-                  <div className="border-l border-white/10">
-                    <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest block mb-1">ENGAGEMENT RATE</span>
-                    <span className="text-[#a78bfa] text-md font-mono font-black">14.2%</span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Phone Reel Player */}
-              <div className="relative w-[180px] h-[340px] rounded-[28px] border-[6px] border-[#333] bg-black shadow-[0_15px_30px_rgba(0,0,0,0.5)] overflow-hidden flex-shrink-0">
-                <div className="absolute left-1/2 top-0 z-10 h-3 w-16 -translate-x-1/2 rounded-b-[8px] bg-[#333]" />
-                <video 
-                  key={activeVaibhavIdx}
-                  src={vaibhavReels[activeVaibhavIdx].src}
-                  className="w-full h-full object-cover" 
-                  autoPlay 
-                  loop 
-                  muted 
-                  playsInline 
-                />
-              </div>
-            </div>
+        {/* the creators */}
+        <div className="mt-[clamp(40px,5vw,72px)] grid gap-[clamp(16px,2vw,24px)] md:grid-cols-2 lg:grid-cols-6">
+          <div className="lg:col-span-3">
+            <InfoCard
+              name="Vaibhav Srinivas"
+              role="Fitness & Lifestyle Creator"
+              stats={[['Aggregate reach', '4.8M+'], ['Engagement rate', '14.2%']]}
+              tone="purple"
+            />
           </div>
-
-          {/* Card 2: Bakasura Brahmana for Samrat (col-span-3) */}
-          <div className="lg:col-span-3 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 sm:p-8 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative min-h-[420px]">
-            <div className="flex flex-col sm:flex-row gap-6 items-center justify-between h-full w-full">
-              <div className="flex-1 flex flex-col justify-between h-full">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-02 // FOOD INFLUENCER</span>
-                    <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#a855f7]/10 text-[#a855f7]">SAMRAT RESTAURANT</span>
-                  </div>
-                  <h3 className="font-['Montserrat'] text-md font-extrabold text-white uppercase tracking-wider mb-2 group-hover:text-[#a855f7] transition-colors duration-300">
-                    Bakasura Brahmana
-                  </h3>
-                  <p className="text-[#adfa3b] text-xs font-bold uppercase tracking-widest mb-3">Food & Culinary Storyteller</p>
-                  <p className="text-white/50 text-[12px] leading-relaxed mb-6">
-                    For Samrat Restaurant Sheshadripuram, we deployed food-critic campaigns starring Bakasura Brahmana. The high-production culinary showcase triggered massive dining footfall and viral local authority.
-                  </p>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4 text-center pt-4 border-t border-white/10">
-                  <div>
-                    <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest block mb-1">CAMPAIGN REACH</span>
-                    <span className="text-white text-md font-mono font-black">850K+</span>
-                  </div>
-                  <div className="border-l border-white/10">
-                    <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest block mb-1">ENGAGEMENT RATE</span>
-                    <span className="text-[#adfa3b] text-md font-mono font-black">18.9%</span>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Phone Reel Player with culinary loop */}
-              <div className="relative w-[180px] h-[340px] rounded-[28px] border-[6px] border-[#333] bg-black shadow-[0_15px_30px_rgba(0,0,0,0.5)] overflow-hidden flex-shrink-0">
-                <div className="absolute left-1/2 top-0 z-10 h-3 w-16 -translate-x-1/2 rounded-b-[8px] bg-[#333]" />
-                <video 
-                  src="https://demo.sripadastudios.com/wp-content/uploads/2025/05/Samrat-food.mp4.mp4" 
-                  className="w-full h-full object-cover" 
-                  autoPlay 
-                  loop 
-                  muted 
-                  playsInline 
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Nikhil Goal (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-03 // TECH & ADVENTURE</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#00f0ff]/10 text-[#00f0ff]">BUZZIWAH COLLABS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-2 group-hover:text-[#00f0ff] transition-colors duration-300">
-                Nikhil Goal
-              </h3>
-              <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-3">Tech & Travel Explorer</p>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                We managed travel-tech lifestyle integrations showcasing next-gen setups. Delivering highly interactive, product-focused reels optimized to build viewer trust and conversions.
-              </p>
-            </div>
-            
-            {/* Travel setup mockup */}
-            <div className="w-full h-[180px] bg-gradient-to-tr from-[#141517] to-[#1e293b] rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col justify-between p-4">
-              <div className="absolute top-2 right-2 text-[9px] font-mono text-[#00f0ff] bg-[#00f0ff]/10 px-2 py-0.5 rounded">TRAVEL TECH</div>
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#00f0ff] to-[#a855f7] flex items-center justify-center text-[10px] font-black text-white">N</div>
-                <div>
-                  <span className="block text-[10px] font-black text-white uppercase">nikhilgoal</span>
-                  <span className="block text-[6.5px] text-white/40 uppercase">Creator network</span>
-                </div>
-              </div>
-              
-              <div className="bg-black/40 border border-white/5 p-2 rounded-lg font-mono text-[9px] text-[#00f0ff] mt-2">
-                {"{ reach: '480K+', eng: '9.2%', saves: '12K+' }"}
-              </div>
-
-              <div className="flex justify-between items-center text-[7.5px] font-mono text-white/30 uppercase tracking-widest mt-2 border-t border-white/5 pt-2">
-                <span>480K+ Reach</span>
-                <span>Active Collabs</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Mahira (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-04 // FASHION</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#ff007f]/10 text-[#ff007f]">BUZZIWAH COLLABS</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-2 group-hover:text-[#ff007f] transition-colors duration-300">
-                Mahira
-              </h3>
-              <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-3">Fashion & Creative Director</p>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                Targeting aesthetic-driven lifestyle brands, we created highly curated, editorial fashion integrations that gained high-fidelity viewer shares and organic community advocate growth.
-              </p>
-            </div>
-            
-            {/* Editorial card mockup */}
-            <div className="w-full h-[180px] bg-gradient-to-br from-[#1b1226] via-[#0d0914] to-[#040206] rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col p-4 justify-between">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,0,127,0.1)_0%,transparent_60%)] pointer-events-none" />
-              <div className="flex items-center justify-between relative z-10">
-                <span className="text-[9px] font-black text-[#ff007f] uppercase tracking-wider">Aesthetic Editorial</span>
-                <span className="text-[8.5px] font-mono text-[#ff007f] bg-[#ff007f]/10 px-2 rounded">FASHION</span>
-              </div>
-              <div className="text-center py-2 relative z-10">
-                <h4 className="text-white font-black uppercase text-xs tracking-wider" style={{ fontFamily: "'Montserrat', sans-serif" }}>MAHIRA COLLABS</h4>
-                <span className="text-[7.5px] font-mono text-[#ff007f] block mt-1 uppercase">620K+ TOTAL REACH</span>
-              </div>
-              <div className="flex justify-between items-center text-[7.5px] font-mono text-white/30 uppercase tracking-widest relative z-10 border-t border-white/5 pt-2">
-                <span>Engagement: 12.8%</span>
-                <span>Advocates</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 5: Shwetha Prasad (col-span-2) */}
-          <div className="lg:col-span-2 rounded-[32px] border border-white/10 bg-white/[0.01] p-6 flex flex-col justify-between shadow-[0_15px_35px_rgba(0,0,0,0.4)] group overflow-hidden relative">
-            <div>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-[9px] font-mono text-white/30 tracking-widest font-black uppercase">ST-05 // CELEBRITY WELLNESS</span>
-                <span className="text-[8px] font-mono font-black tracking-widest px-2 py-0.5 rounded-full bg-[#adfa3b]/10 text-[#adfa3b]">FITNESS FACTORY</span>
-              </div>
-              <h3 className="font-['Montserrat'] text-sm font-extrabold text-white uppercase tracking-wider mb-2 group-hover:text-[#adfa3b] transition-colors duration-300">
-                Shwetha Prasad
-              </h3>
-              <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-3">Actor & Wellness Influencer</p>
-              <p className="text-white/50 text-[11px] leading-relaxed mb-5">
-                We managed premium, high-production celebrity wellness integrations with Shwetha to represent clean health values. Built authority, trust, and massive organic reach.
-              </p>
-            </div>
-            
-            {/* Shwetha mockup */}
-            <div className="w-full h-[180px] bg-gradient-to-tr from-[#121f15] to-[#1c3221] rounded-2xl border border-white/10 shadow-lg relative overflow-hidden flex flex-col p-4 justify-between">
-              <div className="absolute top-2 right-2 text-[9px] font-mono text-[#adfa3b] bg-[#adfa3b]/10 px-2 py-0.5 rounded">CELEBRITY</div>
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-[#adfa3b] flex items-center justify-center text-[10px] font-black text-black">SP</div>
-                <div>
-                  <span className="block text-[10px] font-black text-white uppercase">shwethaprasad</span>
-                  <span className="block text-[6.5px] text-white/40 uppercase">Regional Actor</span>
-                </div>
-              </div>
-              
-              <div className="bg-black/40 border border-white/5 p-2 rounded-lg font-mono text-[9px] text-[#adfa3b] mt-2">
-                {"{ reach: '2.4M+', eng: '11.5%', type: 'Celebrity' }"}
-              </div>
-
-              <div className="flex justify-between items-center text-[7.5px] font-mono text-white/30 uppercase tracking-widest mt-2 border-t border-white/5 pt-2">
-                <span>Wellness Anchor</span>
-                <span>Verified creator</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Dynamic Premium Case Studies Redirect CTA Banner */}
-        <div className="rounded-[32px] border border-[#a78bfa]/20 bg-gradient-to-r from-[#170e30]/80 to-[#070412]/80 p-8 sm:p-12 backdrop-blur-md relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(167,139,250,0.06)_0%,transparent_70%)] pointer-events-none" />
-          <div className="text-center md:text-left relative z-10">
-            <span className="text-[10px] font-mono font-black tracking-[0.2em] text-[#adfa3b] uppercase mb-2 block">MEASURABLE IMPACT</span>
-            <h3 style={{ fontFamily:"'Bebas Neue','Impact',sans-serif", fontSize:'clamp(18px,2vw,30px)', color:'#adfa3b', WebkitTextStroke:'1.5px white', letterSpacing:'0.04em', lineHeight:0.9, marginBottom:'12px' }}>
-              Case Studies & Creator ROI
-            </h3>
-            <p className="text-white/60 text-sm max-w-lg leading-relaxed">
-              See how our targeted influencer collaborations turned social clout into pure brand conversions and business scale.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto relative z-10">
-            <a 
-              href="/case-studies"
-              className="rounded-full px-8 py-3.5 font-['Montserrat'] text-xs font-bold uppercase tracking-[0.08em] text-center text-black transition-all duration-200"
-              style={{ background: '#adfa3b' }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#a78bfa'; e.currentTarget.style.color = '#ffffff'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#adfa3b'; e.currentTarget.style.color = '#000000'; }}
+          <div className="lg:col-span-3">
+            <InfoCard
+              name="Bakasura Brahmana"
+              role="Food & Culinary Storyteller"
+              stats={[['Campaign reach', '850K+'], ['Engagement rate', '18.9%']]}
+              tone="lime"
             >
-              Know More
-            </a>
+              <div className="mb-4" />
+            </InfoCard>
           </div>
+          {CREATORS.map((c, k) => (
+            <div key={c.name} className="lg:col-span-2">
+              <InfoCard name={c.name} role={`${c.role} · @${c.handle}`} stats={c.stats} tone={['deep', 'purple', 'lime'][k]} />
+            </div>
+          ))}
         </div>
 
       </div>
+      {playing && <VideoModal video={playing} onClose={() => setPlaying(null)} />}
     </section>
   );
 };
+
+// Reel wall: vertical reels in a tilted grid (columns × rows) on a purple band.
+// Tiles show a still; hover plays the reel, click opens the player.
+const SC = '/SERICES CONTENTS';
+const PJ = '/PROJECTS HOME PAGE ';
+const DS = 'https://demo.sripadastudios.com/wp-content/uploads/2025/05';
+const REEL_WALL = [
+  { label: 'Fitness Factory', src: `${SC}/FITNESS_INFOTAINMENT.mp4`, poster: 'fitness-infotainment' },
+  { label: 'Samrat Restaurant', src: SAMRAT_VIDEO, poster: 'samrat-food' },
+  { label: 'HearFon', src: `${PJ}/hearphon.mp4`, poster: 'hearphon' },
+  { label: 'Photoshoot reel', src: `${SC}/PHOTOSHOOT_REEL.mp4`, poster: 'photoshoot-reel' },
+  { label: 'Kovedaa', src: `${PJ}/kovedaa.mp4`, poster: 'kovedaa' },
+  { label: 'WMN', src: `${PJ}/wmn.mp4`, poster: 'wmn' },
+  { label: 'Explainer reel', src: `${SC}/EXPLAINER_REEL.mp4`, poster: 'explainer-reel' },
+  { label: 'Tent Cinema', src: `${PJ}/tent cenima.mp4`, poster: 'tent-cenima' },
+  { label: 'Aanya Hospital', src: `${PJ}/aanya.mp4`, poster: 'aanya' },
+  { label: 'AI content reel', src: `${SC}/AI_CONTENT.mp4`, poster: 'ai-content' },
+  { label: 'Fitness Factory: 64 plus', src: `${DS}/gym1-mp4.mp4`, poster: 'gym1' },
+  { label: 'Lil Beez', src: `${DS}/lilbeez1-mp4-2.mp4`, poster: 'lilbeez1' },
+  { label: 'Studio shoot', src: '/home page join .mp4', poster: 'home-join' },
+  { label: 'Vaibhav: Form & Science', src: `${SC}/VAIBHAV_FITNESS_2.mp4`, poster: 'vaibhav-fitness-2' },
+  { label: 'Vaibhav: Routine Breakdown', src: `${SC}/VAIBHAV_FITNESS_3.mp4`, poster: 'vaibhav-fitness-3' },
+  { label: 'Vaibhav: Community Challenge', src: `${SC}/VAIBHAV_FITNESS_4.mp4`, poster: 'vaibhav-fitness-4' },
+].map((r) => ({ ...r, poster: `/influencer/reels/${r.poster}.webp` }));
+const WALL_COLS = Array.from({ length: REEL_WALL.length / 2 }, (_, c) => REEL_WALL.slice(c * 2, c * 2 + 2)); // 8 columns × 2 rows
+
+const WallTile = ({ reel, onPlay }) => {
+  const [hover, setHover] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => onPlay(reel)}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      aria-label={`Play ${reel.label}`}
+      className="group relative block aspect-[9/16] w-[clamp(104px,10.5vw,170px)] cursor-pointer overflow-hidden rounded-[clamp(14px,1.6vw,24px)] border-none bg-black p-0 shadow-[0_30px_60px_-30px_rgba(20,6,50,0.8)] transition-transform duration-300 hover:-translate-y-1.5 max-sm:w-[27vw]"
+    >
+      <img src={reel.poster} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      {hover && <video src={reel.src} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />}
+      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+      <span className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-[#adfa3b] text-[#0b0b0f] transition-transform group-hover:scale-110">
+        <svg viewBox="0 0 24 24" className="h-[42%] w-[42%] fill-current" aria-hidden="true">
+          <path d="M8.5 5.2v13.6a1 1 0 0 0 1.5.86l10.5-6.8a1 1 0 0 0 0-1.72L10 4.34a1 1 0 0 0-1.5.86z" transform="translate(-1.4 0)" />
+        </svg>
+      </span>
+    </button>
+  );
+};
+
+const ReelWall = () => {
+  const [playing, setPlaying] = useState(null);
+  const sectionRef = useRef(null);
+  const colRefs = useRef([]);
+
+  // As the page scrolls, alternate columns slide opposite ways (one rises while its neighbour sinks).
+  // The offset eases toward the scroll position, so the motion stays smooth; frames run only while
+  // the section is on screen and the columns are still catching up.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const section = sectionRef.current;
+    let raf = 0;
+    let current = 0;
+    let visible = false;
+    const travel = () => (window.innerWidth < 640 ? 130 : 240); // total travel (px) across the scroll
+    const target = () => {
+      const r = section.getBoundingClientRect();
+      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height) - 0.5; // -0.5 → 0.5 while on screen
+      return Math.max(-0.5, Math.min(0.5, p)) * travel();
+    };
+    const apply = () => {
+      colRefs.current.forEach((el, c) => {
+        if (el) el.style.transform = `translate3d(0, ${(c % 2 ? -1 : 1) * current}px, 0)`;
+      });
+    };
+    const tick = () => {
+      const t = target();
+      current += (t - current) * 0.09;
+      if (Math.abs(t - current) < 0.05) current = t;
+      apply();
+      raf = current !== t ? requestAnimationFrame(tick) : 0;
+    };
+    const start = () => { if (visible && !raf) raf = requestAnimationFrame(tick); };
+    current = target();
+    apply();
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) start();
+    });
+    io.observe(section);
+    window.addEventListener('scroll', start, { passive: true });
+    window.addEventListener('resize', start);
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', start);
+      window.removeEventListener('resize', start);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="relative h-[clamp(400px,40vw,580px)] overflow-hidden bg-[#8b5cf6] max-sm:h-[460px]">
+      <h2 className="sr-only">Reels we made with creators</h2>
+
+      {/* the wall: columns of reels, tilted, alternate columns dropped half a tile */}
+      <div className="absolute left-1/2 top-1/2 flex w-max -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] gap-[clamp(10px,1.2vw,20px)]">
+        {WALL_COLS.map((col, c) => (
+          <div key={c} className={c % 2 ? 'pt-[clamp(80px,8vw,130px)]' : ''}>
+            <div ref={(el) => (colRefs.current[c] = el)} className="flex flex-col gap-[clamp(10px,1.2vw,20px)] will-change-transform">
+              {col.map((r) => (
+                <WallTile key={r.src} reel={r} onPlay={setPlaying} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {playing && <VideoModal video={playing} onClose={() => setPlaying(null)} />}
+    </section>
+  );
+};
+
+// Case studies banner, below the reel wall
+const CaseStudiesBanner = () => (
+  <section className="bg-[#f1ecff] px-[5vw] py-[clamp(40px,5vw,72px)]">
+    <div className="mx-auto max-w-[1200px] flex flex-col items-start justify-between gap-6 rounded-[clamp(20px,2.4vw,32px)] bg-[#4c1d95] p-[clamp(24px,3.4vw,52px)] text-white md:flex-row md:items-center">
+      <div>
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#adfa3b]">Measurable impact</span>
+        <h3 className="m-0 mt-2 text-[length:clamp(24px,2.8vw,40px)] font-extrabold leading-none tracking-[-0.03em]">Case Studies & Creator ROI</h3>
+        <p className="mb-0 mt-3 max-w-[520px] text-[15px] leading-relaxed text-white/75">
+          See how our targeted influencer collaborations turned social clout into pure brand conversions and business scale.
+        </p>
+      </div>
+      <a href="/case-studies" className="shrink-0 rounded-full bg-[#adfa3b] px-7 py-3.5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#0b0b0f] no-underline transition-transform hover:-translate-y-0.5">
+        Know More →
+      </a>
+    </div>
+  </section>
+);
+
+const HERO_IMG = '/creatives/web/lg/influencers-hero.webp';
+const InfluencerHero = () => (
+  <section className="relative overflow-hidden px-[5vw] pb-[clamp(36px,4vw,60px)] pt-[clamp(96px,8vw,116px)]">
+    <img src={HERO_IMG} alt="" aria-hidden="true" fetchPriority="high" className="absolute inset-0 h-full w-full scale-110 object-cover" />
+    <span aria-hidden="true" className="absolute inset-0 bg-[#2e1065]/15" />
+    <div className="relative mx-auto max-w-[620px] -rotate-[1.5deg] rounded-[clamp(22px,2.6vw,36px)] bg-[#ede9fe] p-[clamp(12px,1.6vw,20px)] shadow-[0_40px_80px_-30px_rgba(20,6,50,0.6)]">
+      <img src={HERO_IMG} alt="Creators from the Buzziwah network" width="1366" height="768" className="block aspect-[2/1] w-full rounded-[clamp(16px,2vw,26px)] object-cover" />
+      <div className="px-[clamp(8px,1.6vw,22px)] pb-[clamp(6px,1vw,12px)] pt-[clamp(14px,1.8vw,22px)]">
+        <Pill>✦ {serviceConfig.badge} ✦</Pill>
+        <h1 className="m-0 mt-3 text-[length:clamp(34px,4.6vw,64px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-[#6d28d9]">
+          {serviceConfig.title} {serviceConfig.accentTitle}
+          <span className="sr-only"> Services in Bengaluru</span>
+        </h1>
+        <p className="mb-0 mt-3 max-w-[560px] text-[length:clamp(14px,1.2vw,17px)] font-medium leading-relaxed text-[#2e1065]">{serviceConfig.subtitle}</p>
+      </div>
+    </div>
+  </section>
+);
+
+const InfluencerPage = () => (
+  <BrandPage>
+    <InfluencerHero />
+    <StatsStrip stats={STATS} centered />
+
+    {/* Credible collaborations: poster style, organic blob art with a phone up top, solid purple band below */}
+    <section className="bg-[#f5f3ee] px-[clamp(12px,3vw,40px)] py-[clamp(36px,4.4vw,64px)]">
+      <div className="mx-auto max-w-[1240px] overflow-hidden rounded-[clamp(24px,3vw,40px)]">
+        {/* art panel */}
+        <div className="relative h-[clamp(260px,24vw,340px)] overflow-hidden bg-[#adfa3b] max-sm:h-auto max-sm:py-10">
+          <svg aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+            <g fill="#8b5cf6">
+              <path d="M-40 140C60 40 210 20 300 90s60 190 170 220 250-60 300 30-40 210-170 250-330 30-430-40S-140 240-40 140z" />
+              <path d="M760 -60c130-20 260 40 300 150s-30 170 40 240 190 40 200 160-120 170-260 150-170-120-270-170-200-90-180-220 40-290 170-310z" />
+              <path d="M110 470c60-50 160-40 200 20s10 150-60 170-170-10-190-80 0-70 50-110z" />
+            </g>
+            <g fill="#6d28d9" opacity="0.55">
+              <path d="M520 40c70-40 170-20 200 50s-20 140-90 150-150-20-170-80 0-90 60-120z" />
+              <path d="M980 430c50-30 120-10 140 40s-10 110-70 120-110-20-120-70 10-60 50-90z" />
+            </g>
+            <g fill="none" stroke="#adfa3b" strokeWidth="26" strokeLinecap="round" opacity="0.9">
+              <path d="M60 300c80-60 160 40 240-10s90-140 180-120" />
+              <path d="M820 120c60 60 150 20 190 90s-20 140 50 190" />
+            </g>
+          </svg>
+
+          {/* three cards with the pillars */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(14px,2vw,26px)] px-[4vw] max-sm:relative max-sm:inset-auto">
+            <ul className="m-0 grid w-full max-w-[980px] list-none gap-[clamp(12px,1.8vw,24px)] p-0 sm:grid-cols-3">
+              {PILLARS.map((p, i) => (
+                <li
+                  key={p.label}
+                  className={`flex min-h-[clamp(160px,14vw,200px)] flex-col justify-between gap-4 rounded-[clamp(18px,2vw,26px)] bg-white p-[clamp(18px,2vw,26px)] max-sm:min-h-0 shadow-[0_30px_60px_-30px_rgba(20,6,50,0.7)] ${['sm:-rotate-3 sm:translate-y-3', 'sm:rotate-1 sm:-translate-y-3', 'sm:rotate-3 sm:translate-y-4'][i]}`}
+                >
+                  <span className="block text-[length:clamp(17px,1.6vw,22px)] font-extrabold uppercase leading-tight tracking-[-0.01em] text-[#0b0b0f]">{p.label}</span>
+                  <span className="block text-[length:clamp(13px,1.1vw,15px)] leading-relaxed text-[#4e4e63]">{p.desc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* headline band */}
+        <div className="grid items-end gap-[clamp(20px,3vw,48px)] bg-[#6d28d9] px-[clamp(22px,4.4vw,72px)] pb-[clamp(26px,3vw,44px)] pt-[clamp(24px,2.8vw,40px)] text-white lg:grid-cols-[1fr_1fr]">
+          <div>
+            <span className="inline-block rounded-full bg-[#adfa3b] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0b0b0f]">✦ Let&apos;s Make Some Buzzz ✦</span>
+            <H2 className="mt-4 !text-[length:clamp(36px,4.4vw,64px)]">
+              Credible
+              <br />
+              collaborations.
+            </H2>
+          </div>
+          <div>
+            <p className="m-0 text-[length:clamp(17px,1.5vw,21px)] font-semibold leading-relaxed">
+              People trust people more than brands. And the right voice can make your brand feel{' '}
+              <span className="text-[#adfa3b]">real, relatable and trusted.</span>
+            </p>
+            <p className="mb-0 mt-4 text-[15px] leading-relaxed text-white/80">
+              We connect your brand with the right creators — not just based on reach, but <strong className="text-white">relevance and alignment.</strong> From
+              identifying influencers to managing collaborations and content, we handle everything end-to-end.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Collaborations />
+    <ReelWall />
+    <CaseStudiesBanner />
+  </BrandPage>
+);
 
 export default InfluencerPage;

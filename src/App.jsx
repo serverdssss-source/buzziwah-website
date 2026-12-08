@@ -15,7 +15,10 @@ const VideoProductionPage = lazy(() => import('./video-production'));
 const WebsiteDevelopment = lazy(() => import('./website-development'));
 const PerformanceMarketing = lazy(() => import('./performance-marketing'));
 const SEO = lazy(() => import('./seo'));
-const OutdoorMarketingPage = lazy(() => import('./outdoor-marketing'));
+// Outdoor Marketing page is switched off: its route is removed below, so /outdoor-marketing shows NotFound.
+// To bring it back, restore this import and its route in the switch below,
+// and uncomment it in STATIC_PAGES (scripts/prerender.js), the Navbar services list and src/services/index.jsx.
+// const OutdoorMarketingPage = lazy(() => import('./outdoor-marketing'));
 const Services = lazy(() => import('./services'));
 const CaseStudyPage = lazy(() => import('./case-studies'));
 const CaseStudiesList = lazy(() => import('./case-studies/CaseStudiesList'));
@@ -23,7 +26,7 @@ const SeoCaseStudies = lazy(() => import('./case-studies/SeoCaseStudies'));
 const PageEnding = lazy(() => import('./components/PageEnding'));
 const Careers = lazy(() => import('./carrer/carrer'));
 const BlogsList = lazy(() => import('./blogs/BlogsList'));
-const BlogPage = lazy(() => import('./blogs'));
+const BlogPage = lazy(() => import('./blogs/BlogPost'));
 const NotFound = lazy(() => import('./components/NotFound'));
 
 
@@ -76,8 +79,6 @@ function App() {
                 return <PerformanceMarketing />;
               case '/seo':
                 return <SEO />;
-              case '/outdoor-marketing':
-                return <OutdoorMarketingPage />;
               case '/services':
                 return <Services />;
               case '/case-studies':
@@ -95,7 +96,7 @@ function App() {
                 return <NotFound />;
             }
           })()}
-          {path !== '/about' && !isCaseStudy && <PageEnding showContactForm={path !== '/contact' && path !== '/case-studies' && path !== '/seo-case-studies' && !isBlog} isCareers={path === '/careers' || path === '/carrer'} />}
+          {!isCaseStudy && <PageEnding showContactForm={path !== '/contact' && path !== '/case-studies' && path !== '/seo-case-studies' && !isBlog} isCareers={path === '/careers' || path === '/carrer'} />}
 
         </Suspense>
       </>

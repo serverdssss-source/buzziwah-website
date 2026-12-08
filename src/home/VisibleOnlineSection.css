@@ -237,30 +237,6 @@
 .von-cta-ghost:hover .von-ga { transform: translateX(3px); }
 .von-ga { color: #a78bfa; transition: transform 0.3s; }
 
-.von-proof {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 44px;
-  padding-top: 32px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  opacity: 1;
-  animation: von-up 0.8s 0.7s forwards;
-}
-.von-avatars { display: flex; }
-.von-av {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  border: 2px solid #060612;
-  margin-right: -10px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.von-av img { width: 100%; height: 100%; object-fit: cover; }
-.von-proof-text { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.5; }
-.von-proof-text strong { color: #ffffff; font-weight: 500; }
-.von-stars { color: #fbbf24; font-size: 12px; }
-
 /* ── RIGHT ── */
 .von-right {
   flex: 1.2;
@@ -350,14 +326,6 @@
 }
 
 /* ── BLOCK ALL HOVER/CLICK EVENTS ON THE IFRAME TO HIDE WATERMARKS ── */
-.von-gif-blocker {
-  position: absolute;
-  inset: 12px;
-  background: transparent;
-  z-index: 10;
-  border-radius: 12px;
-  cursor: default;
-}
 
 .von-gif-badge {
   position: absolute;
@@ -383,53 +351,6 @@
 }
 
 /* ── CARDS ── */
-.von-card {
-  position: absolute;
-  backdrop-filter: blur(16px);
-  background: rgba(11,11,31,0.75);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 400;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-  white-space: nowrap;
-}
-.von-ci {
-  width: 36px; height: 36px;
-  border-radius: 10px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-}
-.von-cl { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 1px; }
-.von-cv { font-size: 14px; font-weight: 500; }
-
-.von-card1 { top: -24px; left: -36px; animation: von-float 6s 0.5s ease-in-out infinite; }
-.von-card1 .von-ci { background: rgba(123,92,255,0.2); }
-.von-card2 { bottom: -24px; right: -36px; animation: von-float 7s 1.2s ease-in-out infinite; }
-.von-card2 .von-ci { background: rgba(0,210,255,0.15); }
-.von-card3 { top: 42%; right: -52px; animation: von-float 8s 0.8s ease-in-out infinite; }
-.von-card3 .von-ci { background: rgba(167,139,250,0.15); }
-
-.von-bar-track {
-  width: 90px; height: 4px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 4px;
-  overflow: hidden;
-  margin-top: 6px;
-}
-.von-bar-fill {
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #7b5cff, #00d2ff);
-  width: 72%;
-}
 
 /* ── ANIMATIONS ── */
 @keyframes von-up {
@@ -451,7 +372,6 @@
     align-items: flex-start;
   }
   .von-right { width: 100%; }
-  .von-card1, .von-card2, .von-card3 { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -492,9 +412,6 @@
     font-size: 13px;
   }
   .von-right {
-    width: 100%;
-  }
-  .von-img-wrap img {
     width: 100%;
   }
 }
