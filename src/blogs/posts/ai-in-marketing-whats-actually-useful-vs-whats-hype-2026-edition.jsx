@@ -71,6 +71,10 @@ const post = {
       <p>
         The businesses getting real value from AI right now aren&apos;t the ones with the most tools. They&apos;re the ones who picked one thing, fixed it properly, and left the hype to everyone else&apos;s LinkedIn feed.
       </p>
+
+      <p>
+        <em>Not sure where AI fits in your marketing? Buzziwah is a <a href="/">digital marketing company in Bangalore</a> that uses AI where it saves time and keeps people on strategy and brand voice. See our <a href="/content-solution">content solutions</a>.</em>
+      </p>
     </div>
   )
 };

@@ -61,6 +61,10 @@ const post = {
       <p>
         Meta Business Agent isn&apos;t a future feature to plan around eventually. It&apos;s live now, was tested first in markets that include India, and it directly targets the exact gap most local businesses have on Instagram: DMs that don&apos;t get answered fast enough. Businesses that test it early, with a clean catalog and a clear sense of when to hand off to a human, will have a real head start once it stops being optional to compete with.
       </p>
+
+      <p>
+        <em>Want help turning Instagram DMs into customers? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, manages content, replies and community for local brands.</em>
+      </p>
     </div>
   )
 };

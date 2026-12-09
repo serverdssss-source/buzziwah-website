@@ -105,6 +105,10 @@ const post = {
       <p>
         <strong>Call to Action:</strong> Ready to embark on your e-commerce journey? Explore the options each platform offers and determine the best fit for your business. If you&apos;re still uncertain, consult with a professional to guide you through this pivotal decision. Take the first step today towards creating a powerful online presence!
       </p>
+
+      <p>
+        <em>Still deciding? Our <a href="/website-development">website development</a> team at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, can help you pick the right platform and build the store.</em>
+      </p>
     </div>
   )
 };

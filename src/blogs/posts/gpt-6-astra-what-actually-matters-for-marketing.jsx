@@ -70,6 +70,10 @@ const post = {
       <p>
         GPT-6 Astra is a genuine leap in what AI can operate, not just generate. That&apos;s worth taking seriously, not dismissing as hype and not treating as magic either. The agencies and businesses who benefit first won&apos;t be the ones who adopted it loudest. They&apos;ll be the ones who figured out exactly where it should do the work, and where a person still has to.
       </p>
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing company in Bangalore</a> that puts AI to work where it helps and keeps people on the judgment calls. See how our <a href="/content-solution">content team</a> works.</em>
+      </p>
     </div>
   )
 };

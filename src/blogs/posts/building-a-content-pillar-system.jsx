@@ -73,6 +73,10 @@ const post = {
       <p>
         You should be able to hand someone on the team a blank content calendar and one sentence — &quot;this week we need 2 Proof, 1 Perspective, 1 People&quot; — and they should be able to fill it without asking you what to post. That&apos;s the actual output of doing this work properly: not a prettier grid, but a team that doesn&apos;t need you in the room to stay consistent.
       </p>
+
+      <p>
+        <em>Need a pillar system built for your brand? Our <a href="/content-solution">content team</a> at Buzziwah, a <a href="/">digital marketing company in Bangalore</a>, sets up the pillars and the calendar that runs on them.</em>
+      </p>
     </div>
   )
 };

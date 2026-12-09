@@ -4,9 +4,9 @@ const SITE_NAME = 'Buzziwah';
 
 export const PAGE_SEO = {
   '/': {
-    title: 'Digital Marketing Agency in Bengaluru | Buzziwah',
-    description: 'Buzziwah is a Bengaluru digital marketing agency for branding, performance marketing, SEO, social media, web development and video campaigns that convert.',
-    keywords: 'Digital Marketing Company Bangalore, Digital Marketing Agency Bangalore, Best Digital Marketing Company Bangalore, Top Digital Marketing Agency Bangalore, Digital Marketing Services Bangalore, Online Marketing Agency Bangalore, Internet Marketing Company Bangalore, Digital Marketing Consultant Bangalore, Digital Growth Agency Bangalore, Creative Digital Agency Bangalore, Brand Development Agency Bangalore, Digital Transformation Services Bangalore, Full Service Digital Agency Bangalore, Integrated Marketing Agency Bangalore, Marketing Automation Bangalore, ROI Driven Marketing Bangalore, Data Driven Marketing Bangalore, B2B Digital Marketing Bangalore, Ecommerce Marketing Services Bangalore, Startup Marketing Services Bangalore, Small Business Marketing Bangalore, Digital Advertising Company Bangalore, Digital Strategy Consulting Bangalore, Corporate Digital Marketing Bangalore, Digital Marketing Packages Bangalore, Marketing Analytics Services Bangalore, Inbound Marketing Agency Bangalore, Growth Hacking Agency Bangalore, Digital Marketing Near Me, Digital Marketing Whitefield, Digital Marketing Electronic City, Digital Marketing Marathahalli, Digital Marketing BTM Layout, Digital Marketing Koramangala, Digital Marketing Indiranagar, Digital Marketing Hebbal, Digital Marketing Yelahanka, Content Marketing Services Bangalore, Email Marketing Agency Bangalore, Video Marketing Services Bangalore, Mobile Marketing Agency Bangalore, Affiliate Marketing Services Bangalore, Conversion Rate Optimization Bangalore, Online Reputation Management Bangalore, Local Marketing Services Bangalore, Lead Generation Agency Bangalore, Buzziwah digital marketing Bengaluru',
+    title: 'Digital Marketing Agency in Bengaluru (Bangalore) | Buzziwah',
+    description: 'Buzziwah is a digital marketing agency in Bengaluru (Bangalore) for branding, ads, SEO, social media, websites and video campaigns that convert.',
+    keywords: 'digital marketing agency Bengaluru, digital marketing company Bangalore, digital marketing services Bangalore, digital marketing agency Rajajinagar, Buzziwah',
     image: `${BASE_URL}/og-image.jpg`,
     type: 'website',
   },
@@ -20,28 +20,28 @@ export const PAGE_SEO = {
   '/branding': {
     title: 'Branding Agency in Bengaluru | Brand Identity — Buzziwah',
     description: 'Build a brand that commands attention. Buzziwah crafts bold brand identities, logos, visual systems, and brand strategies for businesses in Bengaluru and beyond.',
-    keywords: 'Branding Agency Bangalore, Brand Identity Design Bangalore, Logo Design Bangalore, Brand Strategy Bangalore, Visual Identity Bangalore, Brand Development Agency Bangalore, Creative Digital Agency Bangalore, Corporate Branding Bangalore, Brand Awareness Campaigns Bangalore, Online Brand Management Bangalore, Buzziwah branding Bengaluru',
+    keywords: 'branding agency Bangalore, brand identity design Bengaluru, logo design Bangalore, brand strategy, Buzziwah branding',
     image: `${BASE_URL}/banners/branding-page-banner.png`,
     type: 'website',
   },
   '/performance-marketing': {
     title: 'Performance Marketing Agency in Bengaluru | Buzziwah',
     description: 'Drive real results with Buzziwah\'s performance marketing. Meta Ads, Google Ads, and data-driven campaigns that deliver 300%+ ROI for brands in Bengaluru.',
-    keywords: 'Performance Marketing Agency Bangalore, Google Ads Agency Bangalore, PPC Company Bangalore, PPC Services Bangalore, Pay Per Click Agency Bangalore, Best PPC Agency Bangalore, Google Advertising Company Bangalore, Search Engine Marketing Bangalore, SEM Services Bangalore, Google Ads Expert Bangalore, Google Ads Consultant Bangalore, Performance Marketing Bangalore, Lead Generation PPC Bangalore, Lead Generation Agency Bangalore, ROI Driven Marketing Bangalore, Data Driven Marketing Bangalore, Conversion Rate Optimization Bangalore, Meta Ads Bangalore, Paid Advertising Bangalore, Buzziwah performance marketing',
+    keywords: 'performance marketing agency Bangalore, Google Ads agency Bengaluru, Meta Ads agency Bangalore, PPC services Bangalore, lead generation, Buzziwah performance marketing',
     image: `${BASE_URL}/banners/performance-marketing-page-banner.png`,
     type: 'website',
   },
   '/social-media': {
     title: 'Social Media Marketing Agency in Bengaluru | Buzziwah',
     description: 'Grow your brand on Instagram, YouTube, and LinkedIn with Buzziwah\'s social media management. Strategy, content creation, and community management in Bengaluru.',
-    keywords: 'Social Media Marketing Company Bangalore, Social Media Marketing Agency Bangalore, Social Media Marketing Bangalore, Best Social Media Marketing Bangalore, SMM Services Bangalore, Social Media Management Bangalore, Instagram Marketing Agency Bangalore, Facebook Advertising Agency Bangalore, LinkedIn Marketing Services Bangalore, Twitter Marketing Agency Bangalore, YouTube Marketing Services Bangalore, Pinterest Marketing Bangalore, Social Media Strategy Bangalore, Brand Awareness Campaigns Bangalore, Community Management Services Bangalore, Social Media Content Creation Bangalore, Paid Social Advertising Bangalore, Social Media ROI Bangalore, Viral Marketing Agency Bangalore, Social Media Consulting Bangalore, Social Media Optimization Bangalore, SMO Services Bangalore, Online Brand Management Bangalore, Social Media Analytics Bangalore, Social Media Audit Services Bangalore, B2B Social Media Marketing Bangalore, B2C Social Media Marketing Bangalore, Social Commerce Services Bangalore, Reels Marketing Bangalore, Short Video Marketing Bangalore, Social Media Marketing Whitefield, Social Media Marketing Electronic City, Social Media Marketing Marathahalli, Social Media Marketing BTM Layout, Social Media Marketing Koramangala, Social Media Marketing Indiranagar, Social Media Marketing Hebbal, Social Media Marketing Yelahanka, Social Media Marketing Near Me, Influencer Marketing Agency Bangalore, Buzziwah social media Bengaluru',
+    keywords: 'social media marketing agency Bangalore, social media management Bengaluru, Instagram marketing Bangalore, Reels marketing, Buzziwah social media',
     image: `${BASE_URL}/social media.png`,
     type: 'website',
   },
   '/seo': {
     title: 'SEO Agency in Bengaluru | Organic Growth — Buzziwah',
     description: 'Rank higher, grow faster. Buzziwah\'s SEO services include technical SEO, on-page optimization, link building, and content strategy for businesses in Bengaluru.',
-    keywords: 'SEO Agency Bangalore, Search Engine Optimization Bangalore, Technical SEO Bangalore, Local SEO Bangalore, Organic Growth Bangalore, On Page SEO Bangalore, Off Page SEO Bangalore, Link Building Services Bangalore, SEO Consultant Bangalore, SEO Expert Bangalore, SEO Services Bangalore, Google Ranking Bangalore, Keyword Research Bangalore, SEO Audit Bangalore, Content SEO Bangalore, Buzziwah SEO Bengaluru',
+    keywords: 'SEO agency Bangalore, SEO services Bengaluru, local SEO Bangalore, technical SEO, Buzziwah SEO',
     image: `${BASE_URL}/seo/Buzziwah SEO page.png`,
     type: 'website',
   },
@@ -69,7 +69,7 @@ export const PAGE_SEO = {
   '/influencer-marketing': {
     title: 'Influencer Marketing Agency in Bengaluru | Buzziwah',
     description: 'Connect with the right creators. Buzziwah manages end-to-end influencer marketing campaigns for brands in Bengaluru — from micro to macro influencers.',
-    keywords: 'Influencer Marketing Agency Bangalore, Influencer Marketing Bangalore, Creator Campaigns Bangalore, Brand Collaborations Bangalore, Micro Influencer Marketing Bangalore, Macro Influencer Bangalore, Social Media Influencer Agency Bangalore, Instagram Influencer Marketing Bangalore, YouTube Influencer Bangalore, Buzziwah influencer marketing',
+    keywords: 'influencer marketing agency Bangalore, Instagram influencer marketing Bengaluru, micro influencer campaigns, Buzziwah influencer marketing',
     image: `${BASE_URL}/banners/influencer-marketing-page-banner.png`,
     type: 'website',
   },
@@ -83,7 +83,7 @@ export const PAGE_SEO = {
   '/services': {
     title: 'Digital Marketing Services in Bengaluru | Buzziwah',
     description: 'Explore all services by Buzziwah — branding, SEO, performance marketing, social media, video production, web development, influencer marketing, and more.',
-    keywords: 'Digital Marketing Services Bangalore, Full Service Digital Agency Bangalore, Integrated Marketing Agency Bangalore, Online Marketing Agency Bangalore, Internet Marketing Company Bangalore, Digital Advertising Company Bangalore, Digital Strategy Consulting Bangalore, Marketing Automation Bangalore, Growth Hacking Agency Bangalore, Startup Marketing Services Bangalore, Small Business Marketing Bangalore, Ecommerce Marketing Services Bangalore, B2B Digital Marketing Bangalore, Corporate Digital Marketing Bangalore, Digital Marketing Packages Bangalore, Buzziwah services Bengaluru',
+    keywords: 'digital marketing services Bangalore, digital marketing agency services Bengaluru, full service digital agency Bangalore, Buzziwah services',
     image: `${BASE_URL}/banners/services-page-banner.png`,
     type: 'website',
   },

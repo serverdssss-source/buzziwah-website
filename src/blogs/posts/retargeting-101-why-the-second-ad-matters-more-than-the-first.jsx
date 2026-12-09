@@ -83,6 +83,10 @@ const post = {
       <p>
         The first ad&apos;s job is to get noticed. The second ad&apos;s job is to get chosen. Most of the actual revenue in a campaign lives in that second job — and it&apos;s the one most businesses skip because it doesn&apos;t feel as exciting as launching something new. If your ad spend has a ceiling you can&apos;t seem to break through, the fix is rarely a better first ad. It&apos;s usually a missing second one.
       </p>
+
+      <p>
+        <em>Want the second ad set up properly? Buzziwah is a <a href="/">digital marketing company in Bangalore</a>, and our <a href="/performance-marketing">performance marketing</a> team builds retargeting into every campaign.</em>
+      </p>
     </div>
   )
 };

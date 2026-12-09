@@ -94,6 +94,10 @@ const post = {
       <p>
         If SEO feels overwhelming, start with the two types that give the fastest, most controllable wins for a small local business: <strong>on-page SEO</strong> (clean up your existing pages) and <strong>local SEO</strong> (complete your Google Business Profile properly). Technical and off-page SEO matter, but they compound over a longer timeline — getting the fundamentals right first gives you a foundation the rest can build on.
       </p>
+
+      <p>
+        <em>Want help getting the fundamentals right? Our <a href="/seo">SEO team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, handles on-page, local, technical and off-page SEO.</em>
+      </p>
     </div>
   )
 };

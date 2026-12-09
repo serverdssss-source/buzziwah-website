@@ -140,6 +140,10 @@ const post = {
       <p>
         <strong>Quick start:</strong> Pick your five weekly buckets, fill next week&apos;s slots in the tracking table, and batch-shoot on a Sunday. Consistency beats creativity for the first 90 days — the polish can come later.
       </p>
+
+      <p>
+        <em>Want someone to run the calendar for you? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, plans, shoots and posts for brands every week.</em>
+      </p>
     </div>
   )
 };

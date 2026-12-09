@@ -158,6 +158,12 @@ const post = {
       <p>
         Logo files in all versions and formats (vector and image), colour codes, font details, templates and a brand guide, plus the editable source files.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a>, and our <a href="/branding">branding team</a> delivers the full identity, not just the logo.</em>
+      </p>
     </div>
   )
 };

@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unescaped-entities */
 const post = {
-  title: "Digital Marketing Company in Bangalore: What \"Full Service\" Should Actually Mean",
+  title: "What \"Full Service\" Should Actually Mean When You Hire a Marketing Agency",
   slug: "digital-marketing-company-in-bangalore-full-service",
   date: "October 6, 2026",
   readTime: "5 min read",
@@ -70,7 +70,7 @@ const post = {
         If you&apos;re comparing digital marketing companies in Bangalore and &quot;full service&quot; is part of the pitch, ask directly: do the people handling my branding, content, and ads actually work together, or will I be the one connecting the dots between them? The answer tells you more about what you&apos;re buying than the services list ever will.
       </p>
       <p>
-        <em>Curious what full service actually looks like for your specific business? That&apos;s exactly the conversation we&apos;d want to have at Buzziwah.</em>
+        <em>Curious what full service actually looks like for your specific business? That&apos;s exactly the conversation we&apos;d want to have at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>. Start with our full list of <a href="/services">digital marketing services</a>.</em>
       </p>
     </div>
   )

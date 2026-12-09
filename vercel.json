@@ -16,6 +16,11 @@
       "source": "/carrer",
       "destination": "/careers",
       "permanent": true
+    },
+    {
+      "source": "/blog/digital-marketing-agency-in-bengaluru",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [

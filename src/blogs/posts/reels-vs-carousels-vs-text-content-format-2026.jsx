@@ -72,7 +72,7 @@ const post = {
         &quot;Post more video&quot; isn&apos;t wrong, but it&apos;s only half the strategy. The businesses actually getting both reach and real engagement in 2026 aren&apos;t choosing one format and running it everywhere — they&apos;re using Reels to widen the funnel and carousels to deepen it, deliberately, rather than defaulting to whichever format feels trendiest this month.
       </p>
       <p>
-        <em>Not sure which format mix actually fits your business and audience? That&apos;s exactly the kind of platform strategy we build at Buzziwah.</em>
+        <em>Not sure which format mix actually fits your business and audience? That&apos;s exactly the kind of platform strategy we build at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>. See how our <a href="/social-media">social media team</a> works.</em>
       </p>
     </div>
   )

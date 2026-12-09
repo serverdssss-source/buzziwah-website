@@ -65,6 +65,10 @@ const post = {
       <p>
         &quot;Best time to post&quot; isn&apos;t a fixed answer waiting to be discovered — it&apos;s a starting hypothesis to test against your own audience. The businesses actually winning on Reels right now aren&apos;t the ones who found the mythical perfect hour. They&apos;re the ones who stopped chasing it, picked a reasonable consistent window, and put their energy into making the content itself worth watching once it&apos;s seen.
       </p>
+
+      <p>
+        <em>Want a posting plan built around your own audience? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, plans, shoots and tests Reels for brands every week.</em>
+      </p>
     </div>
   )
 };

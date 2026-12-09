@@ -182,6 +182,12 @@ const post = {
       <p>
         Often weeks to months, similar to SEO. Fixing errors and blocked pages can help sooner.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing company in Bangalore</a>, and our <a href="/seo">SEO team</a> prepares websites for both Google and AI search.</em>
+      </p>
     </div>
   )
 };

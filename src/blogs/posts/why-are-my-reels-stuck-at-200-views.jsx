@@ -130,7 +130,7 @@ const post = {
         Fix the first two seconds and the reason to send. Most of the rest follows.
       </p>
       <p>
-        <em>If your Reels keep stalling, send us your last five and we&apos;ll tell you which of these problems is yours. Our social media team has delivered 200M+ views across 60+ brands, and we&apos;d rather show you what&apos;s holding your content back than guess. If your Reel stalled for a different reason, read <a href="/blog/why-your-reels-get-views-but-no-comments-and-how-to-fix-it">why your Reels get views but no comments</a> next.</em>
+        <em>If your Reels keep stalling, <a href="/contact">send us your last five</a> and we&apos;ll tell you which of these problems is yours. Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, has delivered 200M+ views across 60+ brands, and we&apos;d rather show you what&apos;s holding your content back than guess. If your Reel stalled for a different reason, read <a href="/blog/why-your-reels-get-views-but-no-comments-and-how-to-fix-it">why your Reels get views but no comments</a> next.</em>
       </p>
     </div>
   )

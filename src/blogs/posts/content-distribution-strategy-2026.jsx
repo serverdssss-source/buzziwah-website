@@ -106,6 +106,10 @@ const post = {
       <p>
         Good content with no distribution plan is a single roll of the dice. A real distribution strategy gives that same piece of work several more chances to actually be seen — by the right person, in the right format, on the channel where they&apos;re already paying attention. In a year where getting noticed organically keeps getting harder, that plan isn&apos;t a nice-to-have anymore. It&apos;s most of the actual work.
       </p>
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a> that plans content and distribution together, so every piece gets more than one chance to be seen. See our <a href="/content-solution">content solutions</a>.</em>
+      </p>
     </div>
   )
 };

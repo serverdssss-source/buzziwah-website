@@ -156,6 +156,37 @@ function chunkAssets(manifest, entry) {
   return { css: [...css], js: [...js] };
 }
 
+// The homepage lazy-loads most of its sections (React.lazy), so a single
+// renderToStaticMarkup pass only outputs their Suspense fallbacks and crawlers
+// see little more than the H1 and FAQ. A first render starts those imports;
+// once they have resolved, React.lazy renders them synchronously on the next
+// pass. Must run before the Vite server closes (the imports go through it).
+async function warmHomeLazySections(vite, Home) {
+  if (!Home) return;
+  const src = fs.readFileSync(path.join(ROOT_DIR, HOME_MODULE), 'utf-8');
+  const homeDir = path.dirname(HOME_MODULE);
+  const lazyModules = [...src.matchAll(/React\.lazy\(\s*\(\)\s*=>\s*import\(\s*'([^']+)'\s*\)\s*\)/g)]
+    .map((m) => '/' + path.posix.join(homeDir, m[1]));
+  try {
+    renderToStaticMarkup(React.createElement(Home));
+  } catch { /* first pass only triggers the imports */ }
+  await Promise.allSettled(lazyModules.map((m) => vite.ssrLoadModule(m)));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+}
+
+// Sections that are prerendered for crawlers but sit below the fold must not
+// compete with the hero for bandwidth before React takes over.
+// Everything before `fromIndex` (the hero) is left untouched.
+function deferBelowFoldMedia(html, fromIndex = 0) {
+  const head = html.slice(0, fromIndex);
+  const tail = html.slice(fromIndex)
+    .replace(/<img\b(?![^>]*\bloading=)/g, '<img loading="lazy"')
+    .replace(/<video\b[^>]*>/g, (tag) => tag
+      .replace(/\s(?:autoplay|preload)(?:="[^"]*")?/g, '')
+      .replace(/^<video/, '<video preload="none"'));
+  return head + tail;
+}
+
 // ---------- page builder ----------
 
 function buildPage(template, page) {
@@ -258,6 +289,7 @@ async function run() {
         console.warn(`⚠️  Could not load ${mod}: ${err.message.split('\n')[0]}`);
       }
     }
+    await warmHomeLazySections(vite, pageComponents[HOME_MODULE]);
   } finally {
     await vite.close();
   }
@@ -447,7 +479,12 @@ async function run() {
   }), 'utf-8');
 
   // --- Homepage (written last: dist/index.html is the template above) ---
-  fs.writeFileSync(templatePath, buildStaticPage('/', HOME_MODULE), 'utf-8');
+  // Hero images stay eager (LCP); media in the sections below it is deferred
+  const homeBody = pageComponents[HOME_MODULE] ? renderBody('/', pageComponents[HOME_MODULE]) : '';
+  const heroEnd = homeBody.indexOf('</h1>');
+  fs.writeFileSync(templatePath, buildStaticPage('/', HOME_MODULE, {
+    body: deferBelowFoldMedia(homeBody, heroEnd === -1 ? 0 : heroEnd),
+  }), 'utf-8');
   count++;
 
   // --- sitemap.xml ---

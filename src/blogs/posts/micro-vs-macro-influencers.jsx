@@ -171,6 +171,12 @@ const post = {
       <p>
         Yes. ASCI guidelines in India require clear disclosure of brand collaborations, such as the paid partnership label or #ad.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a> that runs <a href="/influencer-marketing">influencer marketing</a> campaigns, from picking creators to tracking sales.</em>
+      </p>
     </div>
   )
 };

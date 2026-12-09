@@ -60,7 +60,7 @@ const post = {
         If you want a series that people watch to the end and send on, we&apos;d like to hear about your brand. <strong><a href="/contact">Start a Project →</a></strong>
       </p>
       <p>
-        See how our <a href="/social-media">social media management</a> works, or explore our <a href="/video-production">video production</a> work. You can also read the <a href="/case-study/wmn-healthcare">full case study</a> of our work with this client.
+        See how <a href="/social-media">social media management</a> works at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, or explore our <a href="/video-production">video production</a> work. You can also read the <a href="/case-study/wmn-healthcare">full case study</a> of our work with this client.
       </p>
     </div>
   )

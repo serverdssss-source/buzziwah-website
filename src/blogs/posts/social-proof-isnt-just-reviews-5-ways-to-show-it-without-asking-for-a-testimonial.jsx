@@ -72,6 +72,10 @@ const post = {
       <p>
         Reviews still matter, and you should keep asking for them. But if reviews are the only social proof strategy a business has, it&apos;s leaving a lot of quieter, more convincing evidence sitting unused in its own daily operations.
       </p>
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a>, and our <a href="/content-solution">content team</a> turns everyday proof into posts, pages and ads.</em>
+      </p>
     </div>
   )
 };

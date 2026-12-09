@@ -14,7 +14,6 @@ import p_why_are_my_reels_stuck_at_200_views from './why-are-my-reels-stuck-at-2
 import p_digital_marketing_company_in_bangalore_full_service from './digital-marketing-company-in-bangalore-full-service';
 import p_reels_vs_carousels_vs_text_content_format_2026 from './reels-vs-carousels-vs-text-content-format-2026';
 import p_meta_business_agent_instagram_customer_replies from './meta-business-agent-instagram-customer-replies';
-import p_digital_marketing_agency_in_bengaluru from './digital-marketing-agency-in-bengaluru';
 import p_gpt_6_astra_what_actually_matters_for_marketing from './gpt-6-astra-what-actually-matters-for-marketing';
 import p_advanced_seo_strategies_2027 from './advanced-seo-strategies-2027';
 import p_content_distribution_strategy_2026 from './content-distribution-strategy-2026';
@@ -48,7 +47,6 @@ export const BLOGS_DATA = {
   "digital-marketing-company-in-bangalore-full-service": p_digital_marketing_company_in_bangalore_full_service,
   "reels-vs-carousels-vs-text-content-format-2026": p_reels_vs_carousels_vs_text_content_format_2026,
   "meta-business-agent-instagram-customer-replies": p_meta_business_agent_instagram_customer_replies,
-  "digital-marketing-agency-in-bengaluru": p_digital_marketing_agency_in_bengaluru,
   "gpt-6-astra-what-actually-matters-for-marketing": p_gpt_6_astra_what_actually_matters_for_marketing,
   "advanced-seo-strategies-2027": p_advanced_seo_strategies_2027,
   "content-distribution-strategy-2026": p_content_distribution_strategy_2026,

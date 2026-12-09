@@ -128,6 +128,10 @@ const post = {
       <p>
         As your business navigates the intricate digital terrain, remember: with the right mix of strategy and creativity, paid media marketing can transform your aspirations into achievements.
       </p>
+
+      <p>
+        <em>Ready to run paid campaigns? Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a>. See our <a href="/performance-marketing">performance marketing</a> services.</em>
+      </p>
     </div>
   )
 };

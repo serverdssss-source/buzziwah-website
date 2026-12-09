@@ -68,6 +68,10 @@ const post = {
       <p>
         High views with no engagement isn't a mysterious algorithm glitch — it's usually a content that earns attention but doesn't ask anything of it. Comments are a visible symptom worth noticing, but they're not the actual target. Build content that gives people a specific reason to react, own the first hour after it goes live, and the comments — along with the saves and shares that matter even more — tend to follow on their own.
       </p>
+
+      <p>
+        <em>Want more comments, saves and shares? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing company in Bangalore</a>, builds content that gives people a reason to react.</em>
+      </p>
     </div>
   )
 };

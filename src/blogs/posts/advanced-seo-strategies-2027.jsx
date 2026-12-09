@@ -121,6 +121,10 @@ const post = {
       <p>
         Advanced SEO isn&apos;t a secret tactic your competitors haven&apos;t found yet. It&apos;s the accumulation of small, deliberate decisions — clearer structure, consistent information, faster answers, better-organized content — that compound over time into a site search engines and AI tools genuinely trust to reference. The basics get you in the race. This is what actually keeps you moving once everyone else has caught up to the basics too.
       </p>
+
+      <p>
+        <em>Want this done for your site? Our <a href="/seo">SEO team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, handles structure, content and technical fixes together.</em>
+      </p>
     </div>
   )
 };

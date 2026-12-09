@@ -93,7 +93,7 @@ const post = {
 
       <h2>Get someone to find the cause for you</h2>
       <p>
-        If you&apos;ve been publishing and promoting with no traffic to show for it, our <a href="/seo">SEO</a> team can find where the problem sits and fix it in the right order. We work on the technical side, the content, and the structure together, so you&apos;re not paying separate people to fix separate parts of the same problem.
+        If you&apos;ve been publishing and promoting with no traffic to show for it, the <a href="/seo">SEO</a> team at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, can find where the problem sits and fix it in the right order. We work on the technical side, the content, and the structure together, so you&apos;re not paying separate people to fix separate parts of the same problem.
       </p>
       <p>
         <strong><a href="/contact">Start a Project →</a></strong> or explore our <a href="/content-solution">content solutions</a>.

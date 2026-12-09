@@ -162,6 +162,12 @@ const post = {
       <p>
         Up to five, and only specific ones that describe your content.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Want help growing your Instagram? Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a>, and our <a href="/social-media">social media team</a> runs Instagram growth for brands across the city.</em>
+      </p>
     </div>
   )
 };

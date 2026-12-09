@@ -68,6 +68,10 @@ const post = {
       <p>
         Every piece of content is really two decisions stacked on top of each other: will they stop, and will they stay. The hook only has to win the first one. Nail that, and even simple content gets watched. Skip it, and even great content never gets the chance to be seen.
       </p>
+
+      <p>
+        <em>Want hooks written and tested for your brand? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing company in Bangalore</a>, scripts, shoots and tests Reels every week.</em>
+      </p>
     </div>
   )
 };

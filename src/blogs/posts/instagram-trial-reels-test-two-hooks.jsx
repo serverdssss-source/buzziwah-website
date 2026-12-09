@@ -175,7 +175,7 @@ const post = {
         Run it as a habit, one test a week, and in a month you&apos;ll know how your audience likes to be opened to. That&apos;s worth more than any single viral Reel.
       </p>
       <p>
-        <em>Want a second pair of eyes on your hooks? <a href="/contact">Send us two openings</a> for your next Reel and our <a href="/social-media">social media team</a> will tell you which one we&apos;d trial first, and why. If your Reels are getting reach but no reaction, read <a href="/blog/why-your-reels-get-views-but-no-comments-and-how-to-fix-it">why your Reels get views but no comments</a> next.</em>
+        <em>Want a second pair of eyes on your hooks? <a href="/contact">Send us two openings</a> for your next Reel and our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing company in Bangalore</a>, will tell you which one we&apos;d trial first, and why. If your Reels are getting reach but no reaction, read <a href="/blog/why-your-reels-get-views-but-no-comments-and-how-to-fix-it">why your Reels get views but no comments</a> next.</em>
       </p>
     </div>
   )

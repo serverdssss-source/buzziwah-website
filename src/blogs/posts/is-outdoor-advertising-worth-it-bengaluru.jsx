@@ -153,6 +153,12 @@ const post = {
       <p>
         Outdoor advertising is regulated by local authorities. Working with an agency that handles media buying through legitimate, approved sites avoids problems with illegal hoardings.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a> that plans outdoor campaigns alongside <a href="/performance-marketing">performance marketing</a> and <a href="/social-media">social media</a>, so the hoarding and the ads tell the same story.</em>
+      </p>
     </div>
   )
 };

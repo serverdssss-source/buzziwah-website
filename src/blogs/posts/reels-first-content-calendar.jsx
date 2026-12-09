@@ -130,6 +130,10 @@ const post = {
       <p>
         Your pillars tell you <em>what</em> to post about. Your general calendar tells you <em>when</em>. This Reels-first version tells you <em>how</em> to actually produce it — format, effort, and timing — which is where most content plans quietly fall apart. Pair this with your Reels Idea Bank, and shoot day becomes: open the bank, filter by today&apos;s pillar and format, film, done.
       </p>
+
+      <p>
+        <em>Want your calendar filled and shot for you? Our <a href="/social-media">social media team</a> at Buzziwah, a <a href="/">digital marketing agency in Bengaluru</a>, plans and produces Reels for brands every week.</em>
+      </p>
     </div>
   )
 };

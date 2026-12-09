@@ -195,6 +195,12 @@ const post = {
       <p>
         Reels can be turned around in days. Ad films typically take one to three weeks, and brand films take longer depending on script, locations and post-production.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing agency in Bengaluru</a> with an in-house <a href="/video-production">video production</a> team, so the film and the campaign it runs in are planned together.</em>
+      </p>
     </div>
   )
 };

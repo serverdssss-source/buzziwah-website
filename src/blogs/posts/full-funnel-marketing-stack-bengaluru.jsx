@@ -109,7 +109,7 @@ const post = {
       <hr className="my-8 border-gray-700" />
 
       <p>
-        <em>Need this stack figured out for your business? That&apos;s exactly the kind of connected strategy we build at Buzziwah.</em>
+        <em>Need this stack figured out for your business? That&apos;s exactly the kind of connected strategy we build at Buzziwah, a <a href="/">digital marketing company in Bangalore</a>. See all our <a href="/services">digital marketing services</a>.</em>
       </p>
     </div>
   )

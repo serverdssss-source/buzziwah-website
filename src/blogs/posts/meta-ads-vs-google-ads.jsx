@@ -184,6 +184,12 @@ const post = {
       <p>
         Not always. Meta lead forms and WhatsApp ads work without one. But a fast, focused landing page usually improves results and is essential for Google Ads.
       </p>
+
+      <hr className="my-8 border-gray-700" />
+
+      <p>
+        <em>Buzziwah is a <a href="/">digital marketing company in Bangalore</a> that runs Meta and Google campaigns for local brands. See our <a href="/performance-marketing">performance marketing</a> services.</em>
+      </p>
     </div>
   )
 };
