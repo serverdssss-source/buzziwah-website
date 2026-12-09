@@ -153,7 +153,7 @@ export default function CaseStudyPage({ id }) {
         </section>
 
         {/* ── EXTRA DETAILS (only for case studies that have them) ── */}
-        {(data.keywordRankings || data.projectOverview || data.aboutClient || data.servicesList || data.keyResultsList || data.visuals?.palette) && (
+        {(data.keywordRankings || data.projectOverview || data.funnelPerformance || data.aboutClient || data.servicesList || data.keyResultsList || data.visuals?.palette) && (
           <section className="mt-[clamp(80px,9vw,130px)]">
             <Heading kicker="The details">Behind the numbers</Heading>
             <div className="grid gap-7 md:grid-cols-2">
@@ -183,6 +183,13 @@ export default function CaseStudyPage({ id }) {
                       </div>
                     ))}
                   </dl>
+                </Panel>
+              )}
+
+              {data.funnelPerformance && (
+                <Panel className="bg-[#efe7ff] md:col-span-2">
+                  <Label>Funnel performance</Label>
+                  <p className="mt-4 max-w-4xl text-[length:clamp(16px,1.3vw,19px)] leading-relaxed">{data.funnelPerformance}</p>
                 </Panel>
               )}
 

@@ -24,7 +24,7 @@ const thumbFor = (id) => `/case-studies/thumbs/${id.replace(/-seo$/, "")}.webp`;
 
 const fanImgFor = (id) => creativeFor(id) || thumbFor(id);
 // Hero fan order, left to right (the grid below keeps the data order)
-const FAN_ORDER = ["aanya-hospital", "hearfon", "wmn-healthcare", "ramesh-arvind", "tent-cinema", "kovedaa", "cini-mini", "sindoor-collection"];
+const FAN_ORDER = ["aanya-hospital", "hearfon", "wmn-healthcare", "ramesh-arvind", "tent-cinema", "kovedaa", "cini-mini", "lavi-farm-stay", "sindoor-collection"];
 
 // Headline: "Stories" stays, the ending is typed, deleted and retyped
 const ENDINGS = ["in Motion", "that Sell", "that Scale"];
@@ -255,8 +255,9 @@ export default function CaseStudiesList() {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Cini Mini leads the list; the rest keep their order from data.js
-  const ids = ["cini-mini", ...Object.keys(CASE_STUDIES_DATA).filter((id) => id !== "cini-mini")].filter((id) => CASE_STUDIES_DATA[id]);
+  // Cini Mini and Lavi Farm Stay lead the list; the rest keep their order from data.js
+  const LEAD = ["cini-mini", "lavi-farm-stay"];
+  const ids = [...LEAD, ...Object.keys(CASE_STUDIES_DATA).filter((id) => !LEAD.includes(id))].filter((id) => CASE_STUDIES_DATA[id]);
   const fanIds = [...FAN_ORDER.filter((id) => CASE_STUDIES_DATA[id]), ...ids.filter((id) => !id.endsWith("-seo") && !FAN_ORDER.includes(id))];
   const filtered = ids.filter(
     (key) => selectedFilter === "all" || getFilterCategory(CASE_STUDIES_DATA[key].category) === selectedFilter

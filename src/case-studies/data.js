@@ -328,6 +328,51 @@ export const CASE_STUDIES_DATA = {
       hasVisuals: false
     }
   },
+  "lavi-farm-stay": {
+    client: "Lavi Farm Stay",
+    category: "Hospitality",
+    subCategory: "Meta Ads • Performance Marketing",
+    tagline: "Turning digital visibility into confirmed bookings.",
+    image: "/case-studies/thumbs/lavi-farm-stay.webp",
+    video: "/PROJECTS HOME PAGE /lavi farm stay.mp4",
+    problem: "Lavi Farm Stay wanted to grow its online visibility and attract more potential guests. The challenge was to reach the right audience, generate genuine booking enquiries and convert digital interest into confirmed stays.",
+    assessment: "The opportunity was a focused advertising strategy that connected Lavi Farm Stay with people interested in travel, holidays and weekend getaways. The priority was not impressions or engagement, but WhatsApp conversations that could turn into actual bookings.",
+    actionTitle: "Solution: A booking-focused performance campaign",
+    actions: [
+      {
+        num: "01",
+        title: "Awareness — Audience Reach",
+        desc: "A targeted Meta Ads strategy introduced Lavi Farm Stay to a wider audience and built visibility among potential visitors."
+      },
+      {
+        num: "02",
+        title: "Engagement — WhatsApp Enquiries",
+        desc: "Engaging promotional creatives and WhatsApp-focused ads encouraged interested audiences to enquire about the property and its stay experiences."
+      },
+      {
+        num: "03",
+        title: "Conversion — Booking Generation",
+        desc: "Each WhatsApp conversation was followed up with the goal of a confirmed stay, while performance was monitored against the primary objective: bookings."
+      }
+    ],
+    result: "A focused one-month Meta Ads campaign turned digital visibility into customer conversations and confirmed bookings, delivering measurable results for Lavi Farm Stay.",
+    stats: [
+      { value: "139.7K", label: "Total Reach" },
+      { value: "488", label: "WhatsApp Conversations" },
+      { value: "112", label: "Confirmed Bookings" }
+    ],
+    projectOverview: {
+      "Campaign Duration": "30 Days",
+      "Advertising Spend": "₹6,978.92",
+      "Cost per Conversation": "₹14.30",
+      "Cost per Confirmed Booking": "₹62.31",
+      "Conversation-to-Booking Rate": "22.95%"
+    },
+    funnelPerformance: "The campaign reached 139,732 people, started 488 WhatsApp conversations (0.35% of reach) and closed 112 confirmed bookings (22.95% of conversations). Put another way, every 1,000 people reached cost ₹49.94, about 3.5 of them started a chat, and roughly one in four chats became a booking.",
+    visuals: {
+      hasVisuals: false
+    }
+  },
   "hearfon-seo": {
     client: "HearFon — Hearing & Speech Clinic",
     category: "healthcare",
