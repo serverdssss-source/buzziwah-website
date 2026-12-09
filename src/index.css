@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Copy protection: visitors can't select page text or drag/save images.
+   Form fields stay fully usable (typing, selecting, pasting). Clicks, links
+   and buttons are unaffected. Copy/cut and image right-click are blocked in main.jsx. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+img, video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none; /* iOS long-press "Save image" */
+}
+
 html, body {
   margin: 0;
   padding: 0;

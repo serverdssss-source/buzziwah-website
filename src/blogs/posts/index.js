@@ -1,5 +1,6 @@
 // Blog registry. To add a post: create posts/<slug>.jsx (copy an existing one),
 // then add it below. Order here = order shown on the homepage (newest first).
+import p_how_to_measure_marketing_roi_small_business from './how-to-measure-marketing-roi-small-business';
 import p_logo_vs_brand_identity from './logo-vs-brand-identity';
 import p_brand_film_vs_ad_film_vs_reels from './brand-film-vs-ad-film-vs-reels';
 import p_micro_vs_macro_influencers from './micro-vs-macro-influencers';
@@ -33,6 +34,7 @@ import p_reels_first_content_calendar from './reels-first-content-calendar';
 import p_the_real_cost_of_an_outdated_website_beyond_how_it_looks from './the-real-cost-of-an-outdated-website-beyond-how-it-looks';
 
 export const BLOGS_DATA = {
+  "how-to-measure-marketing-roi-small-business": p_how_to_measure_marketing_roi_small_business,
   "logo-vs-brand-identity": p_logo_vs_brand_identity,
   "brand-film-vs-ad-film-vs-reels": p_brand_film_vs_ad_film_vs_reels,
   "micro-vs-macro-influencers": p_micro_vs_macro_influencers,
