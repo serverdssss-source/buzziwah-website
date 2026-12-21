@@ -1,5 +1,6 @@
 // Blog registry. To add a post: create posts/<slug>.jsx (copy an existing one),
 // then add it below. Order here = order shown on the homepage (newest first).
+import p_meta_ads_or_google_ads_bengaluru_service_business from './meta-ads-or-google-ads-bengaluru-service-business';
 import p_why_ads_stop_working_creative_fatigue from './why-ads-stop-working-creative-fatigue';
 import p_how_to_measure_marketing_roi_small_business from './how-to-measure-marketing-roi-small-business';
 import p_logo_vs_brand_identity from './logo-vs-brand-identity';
@@ -35,6 +36,7 @@ import p_reels_first_content_calendar from './reels-first-content-calendar';
 import p_the_real_cost_of_an_outdated_website_beyond_how_it_looks from './the-real-cost-of-an-outdated-website-beyond-how-it-looks';
 
 export const BLOGS_DATA = {
+  "meta-ads-or-google-ads-bengaluru-service-business": p_meta_ads_or_google_ads_bengaluru_service_business,
   "why-ads-stop-working-creative-fatigue": p_why_ads_stop_working_creative_fatigue,
   "how-to-measure-marketing-roi-small-business": p_how_to_measure_marketing_roi_small_business,
   "logo-vs-brand-identity": p_logo_vs_brand_identity,
