@@ -1,8 +1,13 @@
 // Blog registry. To add a post: create posts/<slug>.jsx (copy an existing one),
 // then add it below. Order here = order shown on the homepage (newest first).
+import p_why_brand_videos_dont_get_watched_production_vs_storytelling from './why-brand-videos-dont-get-watched-production-vs-storytelling';
 import p_meta_ads_or_google_ads_bengaluru_service_business from './meta-ads-or-google-ads-bengaluru-service-business';
 import p_why_ads_stop_working_creative_fatigue from './why-ads-stop-working-creative-fatigue';
+import p_why_you_rank_for_your_own_name_not_your_service from './why-you-rank-for-your-own-name-not-your-service';
+import p_why_instagram_gets_likes_but_no_dms from './why-instagram-gets-likes-but-no-dms';
 import p_how_to_measure_marketing_roi_small_business from './how-to-measure-marketing-roi-small-business';
+import p_why_social_media_looks_active_but_brings_no_business from './why-social-media-looks-active-but-brings-no-business';
+import p_why_website_gets_visitors_but_no_enquiries from './why-website-gets-visitors-but-no-enquiries';
 import p_logo_vs_brand_identity from './logo-vs-brand-identity';
 import p_brand_film_vs_ad_film_vs_reels from './brand-film-vs-ad-film-vs-reels';
 import p_micro_vs_macro_influencers from './micro-vs-macro-influencers';
@@ -36,9 +41,14 @@ import p_reels_first_content_calendar from './reels-first-content-calendar';
 import p_the_real_cost_of_an_outdated_website_beyond_how_it_looks from './the-real-cost-of-an-outdated-website-beyond-how-it-looks';
 
 export const BLOGS_DATA = {
+  "why-brand-videos-dont-get-watched-production-vs-storytelling": p_why_brand_videos_dont_get_watched_production_vs_storytelling,
   "meta-ads-or-google-ads-bengaluru-service-business": p_meta_ads_or_google_ads_bengaluru_service_business,
   "why-ads-stop-working-creative-fatigue": p_why_ads_stop_working_creative_fatigue,
+  "why-you-rank-for-your-own-name-not-your-service": p_why_you_rank_for_your_own_name_not_your_service,
+  "why-instagram-gets-likes-but-no-dms": p_why_instagram_gets_likes_but_no_dms,
   "how-to-measure-marketing-roi-small-business": p_how_to_measure_marketing_roi_small_business,
+  "why-social-media-looks-active-but-brings-no-business": p_why_social_media_looks_active_but_brings_no_business,
+  "why-website-gets-visitors-but-no-enquiries": p_why_website_gets_visitors_but_no_enquiries,
   "logo-vs-brand-identity": p_logo_vs_brand_identity,
   "brand-film-vs-ad-film-vs-reels": p_brand_film_vs_ad_film_vs_reels,
   "micro-vs-macro-influencers": p_micro_vs_macro_influencers,
