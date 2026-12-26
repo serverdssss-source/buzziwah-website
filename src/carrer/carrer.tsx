@@ -283,7 +283,7 @@ export default function Careers() {
                                 <h3 className="m-0 mt-5 text-[length:clamp(28px,3vw,42px)] font-extrabold leading-[1.02] tracking-[-0.03em]">{job.role}</h3>
                                 <p className="mt-4 text-[16px] leading-relaxed text-white/80">{job.blurb}</p>
                                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                                    <a href="#contact" className="inline-flex items-center gap-2 rounded-full bg-[#adfa3b] px-6 py-3 text-[15px] font-bold text-[#0b0b0f] no-underline transition-transform duration-200 hover:-translate-y-0.5">
+                                    <a href={`mailto:connect@sripadastudios.in?subject=${encodeURIComponent(`Application for ${job.role}`)}`} className="inline-flex items-center gap-2 rounded-full bg-[#adfa3b] px-6 py-3 text-[15px] font-bold text-[#0b0b0f] no-underline transition-transform duration-200 hover:-translate-y-0.5">
                                         Apply now <span aria-hidden="true">↗</span>
                                     </a>
                                     <span className="text-[13px] text-white/60">Ready to shape culture?</span>
